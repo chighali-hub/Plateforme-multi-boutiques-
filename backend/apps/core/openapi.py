@@ -1,6 +1,15 @@
 """Aides a la documentation Swagger. Voir 05-aspects-transversaux.md section 14."""
 
-from drf_spectacular.utils import OpenApiResponse
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse
+
+# Parametre `lang` des endpoints du site public (03-reference-api.md section 10).
+LANG_PARAMETER = OpenApiParameter(
+    "lang",
+    str,
+    enum=["fr", "ar"],
+    description="Langue des champs traduits et de la recherche ; prioritaire sur "
+    "`Accept-Language`.",
+)
 
 
 def error_responses(*codes: str) -> dict[int, OpenApiResponse]:

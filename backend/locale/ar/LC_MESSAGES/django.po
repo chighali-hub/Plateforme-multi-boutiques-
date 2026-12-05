@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: plateforme-multi-boutiques\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 19:00+0000\n"
+"POT-Creation-Date: 2026-12-05 11:23+0000\n"
 "PO-Revision-Date: 2026-11-21 14:02+0000\n"
 "Last-Translator: \n"
 "Language-Team: ar\n"
@@ -229,6 +229,9 @@ msgstr "طلبات كثيرة جدًا. أعد المحاولة لاحقًا."
 msgid "Une erreur inattendue est survenue."
 msgstr "حدث خطأ غير متوقع."
 
+msgid "Langue inconnue : utilisez « fr » ou « ar »."
+msgstr "لغة غير معروفة: استخدم « fr » أو « ar »."
+
 msgid "paramètres de la plateforme"
 msgstr "إعدادات المنصة"
 
@@ -410,6 +413,9 @@ msgstr "سطر طلب"
 
 msgid "lignes de commande"
 msgstr "أسطر الطلب"
+
+msgid "Un même produit ne peut apparaître qu'une fois dans le panier."
+msgstr "لا يمكن أن يظهر المنتج نفسه إلا مرة واحدة في السلة."
 
 msgid "Grille"
 msgstr "شبكة"

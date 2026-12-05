@@ -5,9 +5,25 @@ Voir docs/Documentation-API/03-reference-api.md section 5.
 
 from django.urls import path
 
-from . import views
+from . import public_views, views
+
+# Site public (section 10) : `suggest/` est declaree avant `<slug>/`.
+PUBLIC_ROUTES = [
+    path("public/shops/", public_views.PublicShopListView.as_view(), name="public-shops-list"),
+    path(
+        "public/shops/suggest/",
+        public_views.PublicShopSuggestView.as_view(),
+        name="public-shops-suggest",
+    ),
+    path(
+        "public/shops/<slug:slug>/",
+        public_views.PublicShopDetailView.as_view(),
+        name="public-shops-detail",
+    ),
+]
 
 urlpatterns = [
+    *PUBLIC_ROUTES,
     path("public/themes/", views.ThemeListView.as_view(), name="shops-themes-list"),
     path(
         "shop/onboarding/design/",

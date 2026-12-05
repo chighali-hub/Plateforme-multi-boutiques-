@@ -7,7 +7,7 @@ dans PRODUCT_LITERAL_ROUTES, donc avant `shop/products/<int:pk>/` (section 1).
 
 from django.urls import path
 
-from . import views
+from . import public_views, views
 
 CATEGORY_ROUTES = [
     path(
@@ -50,4 +50,17 @@ PRODUCT_ROUTES = [
     ),
 ]
 
-urlpatterns = [*CATEGORY_ROUTES, *PRODUCT_ROUTES]
+PUBLIC_ROUTES = [
+    path(
+        "public/shops/<slug:slug>/products/",
+        public_views.PublicProductListView.as_view(),
+        name="public-products-list",
+    ),
+    path(
+        "public/shops/<slug:slug>/products/<int:pk>/",
+        public_views.PublicProductDetailView.as_view(),
+        name="public-products-detail",
+    ),
+]
+
+urlpatterns = [*CATEGORY_ROUTES, *PRODUCT_ROUTES, *PUBLIC_ROUTES]

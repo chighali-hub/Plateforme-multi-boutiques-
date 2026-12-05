@@ -14,6 +14,8 @@ from django.utils.translation import gettext_lazy as _
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema_field
 
+from apps.core.search import SEARCH_MAX_LENGTH as PUBLIC_SEARCH_MAX_LENGTH
+from apps.core.search import filter_by_words, parse_search, product_relevance
 from apps.core.text import normalize_search_text
 
 from .models import Category, Product
@@ -142,3 +144,77 @@ class ProductFilterSet(django_filters.FilterSet):
     def filter_ordering(self, queryset: QuerySet, name: str, value: str) -> QuerySet:
         """Tri demande, puis `id` dans le meme sens (ordre stable entre les pages)."""
         return queryset.order_by(value, "-id" if value.startswith("-") else "id")
+
+
+# --- Site public ------------------------------------------------------------------
+PUBLIC_PRODUCT_ORDERINGS = ("-published_at", "price", "-price")
+
+
+def _public_shop_categories(request) -> QuerySet[Category]:
+    """Seules les categories de la boutique affichee sont acceptees."""
+    return Category.objects.filter(shop=request.public_shop)
+
+
+class PublicProductFilterSet(django_filters.FilterSet):
+    """Parametres de GET /public/shops/{slug}/products/ ; ils se combinent (ET logique).
+
+    La vue fixe `request.public_shop` et `request.public_lang` avant le filtrage.
+    Une valeur invalide (`min_price=abc`, categorie d'une autre boutique ou
+    inexistante, `min_price > max_price`) renvoie 400 VALIDATION_ERROR.
+    """
+
+    category = django_filters.ModelChoiceFilter(
+        queryset=_public_shop_categories,
+        error_messages={"invalid_choice": PRODUCT_CATEGORY_UNKNOWN},
+        label="Identifiant d'une catégorie de la boutique.",
+    )
+    uncategorized = django_filters.ChoiceFilter(
+        choices=(("true", "true"),),
+        method="filter_uncategorized",
+        label="`true` : produits sans catégorie.",
+    )
+    min_price = IntegerFilter(
+        field_name="price", lookup_expr="gte", min_value=0, label="Prix minimum (inclus)."
+    )
+    max_price = IntegerFilter(
+        field_name="price", lookup_expr="lte", min_value=0, label="Prix maximum (inclus)."
+    )
+    search = django_filters.CharFilter(
+        method="apply_later",
+        max_length=PUBLIC_SEARCH_MAX_LENGTH,
+        label="Recherche dans le nom et la description, dans la langue `lang` (tolère les "
+        "fautes de frappe).",
+    )
+    ordering = django_filters.ChoiceFilter(
+        choices=[(value, value) for value in PUBLIC_PRODUCT_ORDERINGS],
+        method="apply_later",
+        label="Tri : `-published_at` (défaut), `price`, `-price` ; avec `search`, défaut = "
+        "pertinence.",
+    )
+
+    class Meta:
+        model = Product
+        fields: list = []
+        form = ProductFilterForm
+
+    def filter_uncategorized(self, queryset: QuerySet, name: str, value: str) -> QuerySet:
+        return queryset.filter(category__isnull=True)
+
+    def apply_later(self, queryset: QuerySet, name: str, value: str) -> QuerySet:
+        """`search` et `ordering` sont appliques ensemble, a la fin (filter_queryset)."""
+        return queryset
+
+    def filter_queryset(self, queryset: QuerySet) -> QuerySet:
+        queryset = super().filter_queryset(queryset)
+        query = parse_search(self.form.cleaned_data.get("search"))
+        ordering = self.form.cleaned_data.get("ordering")
+        if query:
+            field = "search_text_ar" if self.request.public_lang == "ar" else "search_text_fr"
+            queryset = filter_by_words(queryset, field, query).annotate(
+                relevance=product_relevance(query, field)
+            )
+        if ordering:
+            return queryset.order_by(ordering, "-id" if ordering.startswith("-") else "id")
+        if query:
+            return queryset.order_by("-relevance", "-published_at", "-id")
+        return queryset
