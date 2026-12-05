@@ -21,3 +21,22 @@ class HealthView(APIView):
         with connection.cursor() as cursor:
             cursor.execute("SELECT 1")
         return Response({"status": "ok"})
+
+
+class PublicEndpointMixin:
+    """Endpoints du site public (🌐) : sans compte, ni authentification.
+
+    `authentication_classes` est vide : un jeton perime envoye par le navigateur
+    ne transforme pas une page publique en 401. La limite de debit `anon` (par
+    adresse IP) s'applique.
+    """
+
+    permission_classes = [AllowAny]
+    authentication_classes: list = []
+
+
+def absolute_url(request, url: str | None) -> str | None:
+    """URL absolue d'un fichier public (03 section 0.7), ou None."""
+    if not url:
+        return None
+    return request.build_absolute_uri(url) if request is not None else url

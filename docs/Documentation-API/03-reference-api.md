@@ -1142,7 +1142,9 @@ Un utilisateur ne voit que **ses** notifications (`404 NOT_FOUND` sinon). Une va
 
 ## 10. Site public
 
-Tous les endpoints de cette section sont 🌐. Le paramètre `lang` (`fr` ou `ar`) choisit la langue des champs traduits et de la recherche ; s'il est absent, la langue de `Accept-Language` est utilisée.
+Tous les endpoints de cette section sont 🌐. Le paramètre `lang` (`fr` ou `ar`) choisit la langue des champs traduits et de la recherche ; s'il est absent, la langue de `Accept-Language` est utilisée. Une autre valeur de `lang` renvoie `400 VALIDATION_ERROR`.
+
+Ces endpoints n'authentifient pas : un en-tête `Authorization` (même périmé) est ignoré, la page publique ne répond jamais `401`. La limite de débit `anon` (par adresse IP) s'applique.
 
 **Visibilité (RG-40, RG-41)** : une boutique non visible renvoie `404 NOT_FOUND` sur toutes ses routes ; un produit brouillon ou indisponible renvoie `404 NOT_FOUND`.
 
@@ -1172,7 +1174,9 @@ Page d'accueil : cartes des boutiques.
 | `lang` | `fr` / `ar` |
 | `page`, `page_size` | Défaut `page_size = 24` |
 
-Tri : par **pertinence** si `search` est fourni, sinon par date de validation (plus récentes d'abord).
+Tri : par **pertinence** si `search` est fourni, sinon par date de validation (plus récentes d'abord). À pertinence égale, la boutique validée le plus récemment passe d'abord. `search` de plus de 100 caractères → `400`.
+
+Sans `search`, la réponse est mise en cache **60 s** (par langue, page et taille de page) : une boutique nouvellement visible peut mettre jusqu'à une minute à apparaître sur la page d'accueil. Les recherches ne sont jamais mises en cache.
 
 **200** (élément de `results`)
 ```json
@@ -1191,7 +1195,7 @@ Tri : par **pertinence** si `search` est fourni, sinon par date de validation (p
 Fonctionnement de la recherche : voir [05-aspects-transversaux.md §9](05-aspects-transversaux.md).
 
 ### `GET /public/shops/suggest/`
-Autocomplétion pendant la frappe. Paramètres `q` (2 à 100 caractères) et `lang`. Maximum 8 résultats, triés par pertinence.
+Autocomplétion pendant la frappe. Paramètres `q` (2 à 100 caractères, sinon `400`) et `lang`. Maximum 8 résultats, triés par pertinence. Une saisie sans mot utile (ex. `a b`) renvoie `[]`.
 
 **200**
 ```json
@@ -1235,8 +1239,9 @@ Autocomplétion pendant la frappe. Paramètres `q` (2 à 100 caractères) et `la
 | Paramètre | Description |
 |---|---|
 | `category` | Identifiant de catégorie (de cette boutique) |
+| `uncategorized` | `true` : produits sans catégorie (à utiliser quand `has_uncategorized_products` est vrai) |
 | `min_price`, `max_price` | Entiers ≥ 0, bornes **incluses** ; `min_price > max_price` → `400 VALIDATION_ERROR` |
-| `search` | Recherche dans le nom et la description, dans la langue `lang` |
+| `search` | Recherche dans le nom et la description, dans la langue `lang` (100 caractères max, ignorée sous 2 caractères), avec la même tolérance aux fautes que les boutiques |
 | `lang` | `fr` / `ar` |
 | `ordering` | `-published_at` (défaut), `price`, `-price` ; avec `search`, défaut = pertinence |
 | `page`, `page_size` | Défaut `page_size = 24` |
@@ -1286,7 +1291,8 @@ Règles : 1 à 50 lignes, `quantity` de 1 à 99, un même `product_id` ne peut a
 }
 ```
 
-- `unavailable_product_ids` : produits du panier supprimés, dépubliés, indisponibles ou d'une autre boutique. Ils sont exclus du total ; le front les retire du panier et prévient le client.
+- `unavailable_product_ids` : produits du panier supprimés, dépubliés, indisponibles ou d'une autre boutique, dans l'ordre du panier. Ils sont exclus du total ; le front les retire du panier et prévient le client.
+- Seuls `product_id` et `quantity` sont lus : un prix ou un total envoyé par le client est ignoré. `name` suit `lang` avec repli sur l'autre langue.
 - `deposit_amount = ceil(total_amount × deposit_percent / 100)`. Le front affiche directement ce montant (le client n'a rien à calculer).
 
 **Erreurs** : `400 VALIDATION_ERROR`, `404 NOT_FOUND` (boutique non visible).

@@ -287,7 +287,8 @@ Tolérance `k` selon la longueur de `q` :
 |---|---|---|
 | 2 | 0 | 0 |
 | 3 | 0 | 1 (les mots arabes sont courts : `عطر` → `عطور`) |
-| 4–5 | 1 | 1 |
+| 4 | 1 | 1 |
+| 5 | 1 | 2 (pluriels irréguliers : `ملحفه` → `ملاحف`, distance 2) |
 | 6 et plus | 2 | 2 |
 
 Les cas 2 et 3 sont implémentés par une expression SQL personnalisée `apps.core.search.FuzzyWordMatch(field, token, k)` :
