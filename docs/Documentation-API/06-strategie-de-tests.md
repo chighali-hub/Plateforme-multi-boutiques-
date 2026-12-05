@@ -233,11 +233,26 @@ def test_shop_cannot_delete_other_shop_product(shop_client, other_shop_client, m
 
 ## 6. Données de test pour la recherche et la charge (phase 7)
 
-Commande `python manage.py seed_demo --shops 50 --products 30` : crée des boutiques actives réalistes (noms et descriptions FR/AR, catégories, produits avec images générées), un admin `admin@demo.local` et quelques commandes. Elle sert :
+Les deux commandes refusent de s'exécuter si `DEBUG` est faux (option `--force` pour passer outre). Elles sont reproductibles (générateur aléatoire à graine fixe).
+
+Commande `python manage.py seed_demo --shops 50 --products 30 [--orders 4]` : crée des boutiques actives réalistes (noms et descriptions FR/AR, design, couleurs, deux banques, catégories, produits avec images générées, dont quelques brouillons et produits indisponibles), un admin `admin@demo.local` (mot de passe `DemoAdmin-2026`), des commandes dans les quatre statuts, ainsi que deux boutiques en attente et une refusée pour le dashboard admin. Les boutiques se connectent avec `boutique1@demo.local`… et le mot de passe `DemoBoutique-2026`. Relancer la commande ignore les boutiques déjà créées. Elle sert :
 - au front pour développer avec des données ;
 - à la recette manuelle via Swagger.
 
-Commande `python manage.py seed_load --shops 10000 --products-per-shop 5000` (**uniquement en local**) : jeu de données de charge pour mesurer les temps de recherche (objectif : 95 % des requêtes < 300 ms).
+Commande `python manage.py seed_load --shops 10000 --products-per-shop 5000` (**uniquement en local**) : jeu de données de charge, inséré par lots (`bulk_create`), avec un logo et une image produit partagés. Chaque exécution ajoute des boutiques à la suite des précédentes. `python manage.py seed_load --measure [--runs 20]` mesure les recherches (première page + comptage, comme la vue paginée) et affiche p50, p95 et max par requête, puis le p95 global (objectif : 95 % des requêtes < 300 ms).
+
+Pour ne pas remplir la base de développement, utiliser une base dédiée :
+
+```bash
+docker compose exec db createdb -U plateforme plateforme_load
+docker compose exec -e POSTGRES_DB=plateforme_load backend python manage.py migrate
+docker compose exec -e POSTGRES_DB=plateforme_load backend python manage.py seed_load --shops 10000 --products-per-shop 20
+docker compose exec -e POSTGRES_DB=plateforme_load backend python manage.py seed_load --shops 1 --products-per-shop 5000
+docker compose exec -e POSTGRES_DB=plateforme_load backend python manage.py seed_load --measure
+docker compose exec db dropdb -U plateforme plateforme_load
+```
+
+Mesure de référence (phase 7, PostgreSQL 16 en Docker sur un poste de développement, 10 001 boutiques et 205 000 produits) : p95 global **188,6 ms**. Recherche de boutiques : p95 de 22 à 254 ms selon la requête (`voiture`, sans résultat, est la plus lente : chaque ligne est examinée) ; liste sans recherche : 32 ms. Recherche de produits dans une boutique de 5 000 produits : p95 de 53 à 63 ms.
 
 ---
 

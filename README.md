@@ -172,6 +172,7 @@ docker compose exec backend ruff check .                             # lint
 docker compose exec backend python manage.py makemigrations <app>    # nouvelle migration
 docker compose exec backend python manage.py migrate                 # appliquer les migrations
 docker compose exec backend python manage.py shell                   # shell Django
+docker compose exec backend python manage.py seed_demo               # données de démonstration
 docker compose logs -f backend worker                                # journaux
 docker compose down                                                  # arrêter
 docker compose down -v                                               # arrêter et effacer la base

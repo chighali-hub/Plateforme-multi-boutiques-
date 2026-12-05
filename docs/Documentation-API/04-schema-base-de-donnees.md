@@ -434,7 +434,7 @@ Contrainte supplémentaire : `CHECK (duration_months IS NULL OR duration_months 
 ## 9. Règles de génération et de maintenance
 
 ### 9.1 Slug d'une boutique
-`slug = slugify(name)` (translittération des caractères arabes impossible : si le résultat est vide, on utilise `boutique`). En cas de doublon, on ajoute `-2`, `-3`… Le slug **ne change pas** quand le nom est modifié (les liens partagés restent valides).
+`slug = slugify(name)` (translittération des caractères arabes impossible : si le résultat est vide, on utilise `boutique`). En cas de doublon, on ajoute `-2`, `-3`… Les slugs réservés aux routes du site public (`suggest`, car `/public/shops/suggest/` précède `/public/shops/{slug}/`) ne sont jamais attribués : une boutique nommée « Suggest » reçoit `suggest-2`. Le slug **ne change pas** quand le nom est modifié (les liens partagés restent valides).
 
 ### 9.2 Référence de commande
 Après l'insertion : `reference = "CMD-" + année(created_at) + "-" + id complété à 6 chiffres`, ex. `CMD-2026-000042`. L'insertion et la mise à jour se font dans la **même transaction**.
