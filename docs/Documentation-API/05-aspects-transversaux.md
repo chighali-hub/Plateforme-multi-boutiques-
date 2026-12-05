@@ -392,6 +392,7 @@ Le nom de la boutique est commun aux deux langues, donc une boutique nommée « 
 - Planification dans `CELERY_BEAT_SCHEDULE` (`config/settings/base.py`).
 - Une tâche reçoit des **identifiants**, jamais des objets (`process_import_job.delay(job.id)`).
 - Une tâche doit être **idempotente** : la relancer ne crée pas de doublon.
+- Import (phase 6, `apps.catalog.services.run_import_job`) : seul un import `PENDING` est pris en charge (passage atomique en `PROCESSING`), puis les lignes sont traitées par lots de 100, chaque lot dans une transaction courte sous le verrou de la boutique. Un import `PENDING` ou `PROCESSING` depuis plus d'une heure est considéré comme perdu et passé en `FAILED` (`fail_stale_import_jobs`, appelée au dépôt d'un nouvel import et par `catalog.cleanup_import_files`). Les raisons d'échec sont stockées en français (chaînes source du catalogue) et traduites à la lecture.
 - En test, `CELERY_TASK_ALWAYS_EAGER = True` (déjà configuré) : les tâches s'exécutent immédiatement.
 - Rappels d'expiration (RG-25, `apps.administration.services.send_expiry_reminders`) : pour chaque boutique `ACTIVE` qui expire dans les 7 jours, le palier atteint est le plus petit de 7, 3 et 1 qui est ≥ `days_left`. Le rappel (notification `EXPIRY_REMINDER` + e-mail) n'est envoyé que si ce palier est plus petit que `last_expiry_reminder_days` (ou si ce champ est vide), puis le champ prend la valeur du palier, sous verrou de ligne. Une exécution manquée est donc rattrapée par le palier suivant, sans doublon ; une recharge remet le champ à `NULL`.
 
