@@ -4,6 +4,10 @@ Voir 03-reference-api.md section 6. Les champs sont listes explicitement :
 `shop` n'est jamais lu depuis la requete (07-securite.md section 3).
 """
 
+from dataclasses import dataclass
+
+from django.core.files.uploadedfile import UploadedFile
+from django.utils.translation import gettext
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
@@ -11,7 +15,15 @@ from rest_framework import serializers
 from apps.accounts.serializers import ImageUploadField
 from apps.shops.models import Shop
 
-from .models import PRODUCT_PRICE_MAX, PRODUCT_PRICE_MIN, Category, Product
+from . import import_files
+from .models import (
+    PRODUCT_PRICE_MAX,
+    PRODUCT_PRICE_MIN,
+    Category,
+    ImportErrorRow,
+    ImportJob,
+    Product,
+)
 from .services import (
     BULK_MAX_IDS,
     BULK_UPDATE_NOTHING,
@@ -228,3 +240,193 @@ class BulkUpdateResultSerializer(serializers.Serializer):
 
 class BulkDeleteResultSerializer(serializers.Serializer):
     deleted_count = serializers.IntegerField()
+
+
+# --- Import en masse Excel + ZIP --------------------------------------------------
+class ImportJobSerializer(serializers.ModelSerializer):
+    """Objet `ImportJob` (sortie uniquement). `failure_reason` est traduit a la lecture."""
+
+    failure_reason = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ImportJob
+        fields = [
+            "id",
+            "status",
+            "total_rows",
+            "success_count",
+            "error_count",
+            "failure_reason",
+            "created_at",
+            "started_at",
+            "finished_at",
+        ]
+        read_only_fields = fields
+
+    def get_failure_reason(self, job: ImportJob) -> str:
+        return gettext(job.failure_reason) if job.failure_reason else ""
+
+
+@dataclass(frozen=True)
+class ExcelUpload:
+    """Excel deja controle, avec son nombre de lignes de donnees."""
+
+    file: UploadedFile
+    row_count: int
+
+
+class ImportUploadSerializer(serializers.Serializer):
+    """Corps de POST /shop/products/import/ (multipart) : controles immediats.
+
+    Excel : extension `.xlsx`, 5 Mo, lisible, feuille `Produits`, 7 en-tetes,
+    1 a 1 000 lignes. ZIP : extension `.zip`, 200 Mo, valide et non dangereux
+    (07-securite.md section 4.1). Un fichier trop gros leve FileTooLarge (413)
+    avec le champ et la limite ; les autres refus donnent 400 par champ.
+    """
+
+    excel_file = serializers.FileField(
+        help_text="Classeur .xlsx rempli à partir du modèle (5 Mo max)."
+    )
+    zip_file = serializers.FileField(
+        help_text="Archive .zip des photos (200 Mo max, 500 Mo décompressée, 2 000 fichiers max)."
+    )
+
+    def validate_excel_file(self, upload: UploadedFile) -> ExcelUpload:
+        import_files.ensure_max_size(upload, import_files.EXCEL_MAX_BYTES, "excel_file")
+        if not import_files.has_extension(upload.name, import_files.EXCEL_EXTENSION):
+            raise serializers.ValidationError(import_files.EXCEL_BAD_EXTENSION)
+        try:
+            rows = import_files.read_product_rows(upload)
+        except import_files.ImportFileError as error:
+            raise serializers.ValidationError(error.message) from None
+        return ExcelUpload(file=upload, row_count=len(rows))
+
+    def validate_zip_file(self, upload: UploadedFile) -> UploadedFile:
+        import_files.ensure_max_size(upload, import_files.ZIP_MAX_BYTES, "zip_file")
+        if not import_files.has_extension(upload.name, import_files.ZIP_EXTENSION):
+            raise serializers.ValidationError(import_files.ZIP_BAD_EXTENSION)
+        try:
+            import_files.check_zip_archive(upload)
+        except import_files.ImportFileError as error:
+            raise serializers.ValidationError(error.message) from None
+        return upload
+
+
+class ImportRowErrorSerializer(serializers.Serializer):
+    """Une erreur d'une ligne d'import ; `message` est traduit a la lecture."""
+
+    field = serializers.CharField()
+    code = serializers.ChoiceField(
+        choices=sorted(import_files.ROW_ERROR_MESSAGES),
+        help_text="Code stable (03-reference-api.md section 7).",
+    )
+    message = serializers.CharField()
+
+
+def _optional_absolute(request, field_file) -> str | None:
+    return _absolute(request, field_file.url) if field_file else None
+
+
+class ImportErrorRowSerializer(serializers.ModelSerializer):
+    """Objet `ImportErrorRow` (sortie uniquement)."""
+
+    job_id = serializers.IntegerField(read_only=True)
+    image_url = serializers.SerializerMethodField()
+    thumbnail_url = serializers.SerializerMethodField()
+    errors = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ImportErrorRow
+        fields = [
+            "id",
+            "job_id",
+            "row_number",
+            "name_fr",
+            "name_ar",
+            "description_fr",
+            "description_ar",
+            "price_raw",
+            "category_raw",
+            "image_filename",
+            "image_url",
+            "thumbnail_url",
+            "errors",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = fields
+
+    @extend_schema_field(serializers.URLField(allow_null=True))
+    def get_image_url(self, row: ImportErrorRow) -> str | None:
+        return _optional_absolute(self.context.get("request"), row.image)
+
+    @extend_schema_field(serializers.URLField(allow_null=True))
+    def get_thumbnail_url(self, row: ImportErrorRow) -> str | None:
+        return _optional_absolute(self.context.get("request"), row.thumbnail)
+
+    @extend_schema_field(ImportRowErrorSerializer(many=True))
+    def get_errors(self, row: ImportErrorRow) -> list[dict]:
+        return import_files.render_row_errors(row.errors)
+
+
+class ImportErrorRowUpdateSerializer(serializers.Serializer):
+    """Corps de PATCH /shop/products/import/errors/{id}/ : tous les champs facultatifs.
+
+    Les longueurs maximales sont celles des colonnes ; la ligne est ensuite
+    revalidee par le service (le prix reste du texte brut, controle a ce moment).
+    """
+
+    name_fr = serializers.CharField(
+        max_length=import_files.NAME_MAX_LENGTH, required=False, allow_blank=True
+    )
+    name_ar = serializers.CharField(
+        max_length=import_files.NAME_MAX_LENGTH, required=False, allow_blank=True
+    )
+    description_fr = serializers.CharField(
+        max_length=import_files.DESCRIPTION_MAX_LENGTH, required=False, allow_blank=True
+    )
+    description_ar = serializers.CharField(
+        max_length=import_files.DESCRIPTION_MAX_LENGTH, required=False, allow_blank=True
+    )
+    price_raw = serializers.CharField(
+        max_length=import_files.PRICE_RAW_MAX_LENGTH, required=False, allow_blank=True
+    )
+    category_raw = serializers.CharField(
+        max_length=import_files.CATEGORY_MAX_LENGTH, required=False, allow_blank=True
+    )
+    image = ImageUploadField(required=False)
+
+    def row_fields(self) -> dict:
+        """Champs texte de la ligne, sans le fichier image."""
+        return {name: value for name, value in self.validated_data.items() if name != "image"}
+
+
+class ImportErrorPublishSerializer(serializers.Serializer):
+    """`ids` facultatif : 1 a 1 000 entiers, dedoublonnes. Absent : toutes les lignes."""
+
+    ids = serializers.ListField(
+        child=serializers.IntegerField(min_value=1),
+        allow_empty=False,
+        max_length=BULK_MAX_IDS,
+        required=False,
+    )
+
+    def validate_ids(self, value: list[int]) -> list[int]:
+        return list(dict.fromkeys(value))
+
+
+class ImportRemainingRowSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    errors = serializers.SerializerMethodField()
+
+    @extend_schema_field(ImportRowErrorSerializer(many=True))
+    def get_errors(self, item: dict) -> list[dict]:
+        return import_files.render_row_errors(item["errors"])
+
+
+class ImportErrorPublishResultSerializer(serializers.Serializer):
+    """Reponse de « Publier cette collection » (03-reference-api.md section 7)."""
+
+    published_count = serializers.IntegerField()
+    product_ids = serializers.ListField(child=serializers.IntegerField())
+    remaining = ImportRemainingRowSerializer(many=True)
