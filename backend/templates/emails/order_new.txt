@@ -1,0 +1,7 @@
+{% load i18n %}{% autoescape off %}{% translate "Bonjour," %}
+
+{% blocktranslate %}Votre boutique {{ shop_name }} a reçu une nouvelle commande : {{ reference }}.{% endblocktranslate %}
+
+{% blocktranslate %}Client : {{ customer_name }} ({{ customer_phone }}). Total : {{ total_amount }} MRU. Montant payé déclaré : {{ amount_paid }} MRU.{% endblocktranslate %}
+
+{% translate "Vérifiez la capture du paiement dans votre tableau de bord, puis confirmez ou refusez la commande." %}{% endautoescape %}
