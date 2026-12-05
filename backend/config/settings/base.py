@@ -166,6 +166,8 @@ REST_FRAMEWORK = {
         "admin_auth": "5/min",
         "otp": "5/min",
         "order_submit": "5/hour",
+        # Commandes enregistrees par numero de telephone (apps.orders.throttling).
+        "order_phone": "10/day",
         "order_track": "30/min",
     },
 }
@@ -196,6 +198,7 @@ SPECTACULAR_SETTINGS = {
     "ENUM_NAME_OVERRIDES": {
         "ShopStatusEnum": "apps.shops.models.Shop.Status",
         "ProductStatusEnum": "apps.catalog.models.Product.Status",
+        "OrderStatusEnum": "apps.orders.models.Order.Status",
     },
 }
 

@@ -158,7 +158,7 @@ C'est la règle de sécurité la plus importante du projet.
 - Chaque endpoint de l'espace boutique a un test d'isolation (voir [06-strategie-de-tests.md](06-strategie-de-tests.md) §4).
 
 ### 4.4 Limitation de débit
-Les limites sont déclarées dans `REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]` et appliquées avec `ScopedRateThrottle` (`throttle_scope = "auth"`, `"otp"`, `"order_submit"`…). `ScopedRateThrottle` fait partie des classes par défaut : une vue n'a qu'à déclarer `throttle_scope`. Les valeurs sont celles de [03-reference-api.md](03-reference-api.md) ; les portées déjà déclarées dans `config/settings/base.py` sont `auth` (10/min), `admin_auth` (5/min), `otp` (5/min), `order_submit` (5/h) et `order_track` (30/min). La limite « 10 commandes/jour par téléphone » est une classe dédiée (`PhoneRateThrottle`) dont la clé est le numéro normalisé.
+Les limites sont déclarées dans `REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]` et appliquées avec `ScopedRateThrottle` (`throttle_scope = "auth"`, `"otp"`, `"order_submit"`…). `ScopedRateThrottle` fait partie des classes par défaut : une vue n'a qu'à déclarer `throttle_scope`. Les valeurs sont celles de [03-reference-api.md](03-reference-api.md) ; les portées déjà déclarées dans `config/settings/base.py` sont `auth` (10/min), `admin_auth` (5/min), `otp` (5/min), `order_submit` (5/h) et `order_track` (30/min). La limite « 10 commandes/jour par téléphone » est une classe dédiée (`apps.orders.throttling.PhoneRateThrottle`, portée `order_phone` = `10/day`) dont la clé est le numéro normalisé. Elle compte les **commandes enregistrées** en base sur 24 heures glissantes, et non les requêtes : une soumission refusée (erreur de saisie, panier modifié) ne consomme rien, et le compte survit à un vidage du cache.
 
 ---
 
@@ -287,7 +287,8 @@ Tolérance `k` selon la longueur de `q` :
 |---|---|---|
 | 2 | 0 | 0 |
 | 3 | 0 | 1 (les mots arabes sont courts : `عطر` → `عطور`) |
-| 4–5 | 1 | 1 |
+| 4 | 1 | 1 |
+| 5 | 1 | 2 (pluriels irréguliers : `ملحفه` → `ملاحف`, distance 2) |
 | 6 et plus | 2 | 2 |
 
 Les cas 2 et 3 sont implémentés par une expression SQL personnalisée `apps.core.search.FuzzyWordMatch(field, token, k)` :

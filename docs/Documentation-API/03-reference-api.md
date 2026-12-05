@@ -1048,12 +1048,12 @@ Tous ces endpoints exigent l'état `ACTIVE`.
 
 | Paramètre | Description |
 |---|---|
-| `status` | Un ou plusieurs statuts séparés par des virgules, ex. `SUBMITTED,CONFIRMED` |
-| `search` | Référence, nom ou téléphone du client |
-| `created_from`, `created_to` | Dates `AAAA-MM-JJ` (bornes incluses) |
+| `status` | Un ou plusieurs statuts séparés par des virgules, ex. `SUBMITTED,CONFIRMED` (casse ignorée ; statut inconnu → `400`) |
+| `search` | Référence, nom ou téléphone du client (100 caractères max) ; insensible à la casse et aux accents ; les chiffres saisis sont cherchés dans le téléphone (`99 88` trouve `36998877`) |
+| `created_from`, `created_to` | Dates `AAAA-MM-JJ` (bornes incluses, journées en heure de Nouakchott) ; `created_from > created_to` → `400` |
 | `ordering` | `-created_at` (défaut), `created_at`, `total_amount`, `-total_amount` |
 
-**200** : page de `OrderSummary`.
+**200** : page de `OrderSummary`. Les filtres se combinent ; une valeur invalide renvoie `400 VALIDATION_ERROR`.
 
 ### `GET /shop/orders/{id}/` 🔒 SHOP
 **200** : `OrderDetail`.
@@ -1078,7 +1078,7 @@ Onglet « Tableau de bord ».
 
 | Paramètre | Description |
 |---|---|
-| `month` | Facultatif, `AAAA-MM` ; défaut : mois en cours (fuseau `Africa/Nouakchott`) |
+| `month` | Facultatif, `AAAA-MM` (année ≥ 2000) ; défaut : mois en cours (fuseau `Africa/Nouakchott`). Un mois futur ou mal formé → `400 VALIDATION_ERROR` |
 
 **200**
 ```json
@@ -1105,8 +1105,10 @@ Onglet « Tableau de bord ».
 ```
 
 - `revenue.amount` : somme des `total_amount` des commandes `DELIVERED` dont `delivered_at` est dans le mois (RG-50).
-- `revenue.daily` : un élément par jour du mois (jusqu'à aujourd'hui pour le mois en cours).
-- `subscription.level` : `OK` (plus de 7 jours), `WARNING` (4 à 7 jours), `DANGER` (3 jours ou moins). Le front affiche le bandeau d'alerte si `level ≠ OK`.
+- `revenue.daily` : un élément par jour du mois (jusqu'à aujourd'hui pour le mois en cours, tous les jours pour un mois passé), jours comptés en heure de Nouakchott.
+- `revenue.previous_month_amount` : même calcul pour le mois précédent (décembre de l'année précédente pour janvier).
+- `subscription.level` : `OK` (plus de 7 jours), `WARNING` (4 à 7 jours), `DANGER` (3 jours ou moins). Le front affiche le bandeau d'alerte si `level ≠ OK`. `subscription.whatsapp_url` (message de recharge pré-rempli) vaut `""` tant que l'administrateur n'a pas renseigné son numéro.
+- `products.published` compte tous les produits publiés, disponibles ou non ; `products.import_errors` les lignes de la liste 2 de l'import.
 
 ---
 
@@ -1142,7 +1144,9 @@ Un utilisateur ne voit que **ses** notifications (`404 NOT_FOUND` sinon). Une va
 
 ## 10. Site public
 
-Tous les endpoints de cette section sont 🌐. Le paramètre `lang` (`fr` ou `ar`) choisit la langue des champs traduits et de la recherche ; s'il est absent, la langue de `Accept-Language` est utilisée.
+Tous les endpoints de cette section sont 🌐. Le paramètre `lang` (`fr` ou `ar`) choisit la langue des champs traduits et de la recherche ; s'il est absent, la langue de `Accept-Language` est utilisée. Une autre valeur de `lang` renvoie `400 VALIDATION_ERROR`.
+
+Ces endpoints n'authentifient pas : un en-tête `Authorization` (même périmé) est ignoré, la page publique ne répond jamais `401`. La limite de débit `anon` (par adresse IP) s'applique.
 
 **Visibilité (RG-40, RG-41)** : une boutique non visible renvoie `404 NOT_FOUND` sur toutes ses routes ; un produit brouillon ou indisponible renvoie `404 NOT_FOUND`.
 
@@ -1172,7 +1176,9 @@ Page d'accueil : cartes des boutiques.
 | `lang` | `fr` / `ar` |
 | `page`, `page_size` | Défaut `page_size = 24` |
 
-Tri : par **pertinence** si `search` est fourni, sinon par date de validation (plus récentes d'abord).
+Tri : par **pertinence** si `search` est fourni, sinon par date de validation (plus récentes d'abord). À pertinence égale, la boutique validée le plus récemment passe d'abord. `search` de plus de 100 caractères → `400`.
+
+Sans `search`, la réponse est mise en cache **60 s** (par langue, page et taille de page) : une boutique nouvellement visible peut mettre jusqu'à une minute à apparaître sur la page d'accueil. Les recherches ne sont jamais mises en cache.
 
 **200** (élément de `results`)
 ```json
@@ -1191,7 +1197,7 @@ Tri : par **pertinence** si `search` est fourni, sinon par date de validation (p
 Fonctionnement de la recherche : voir [05-aspects-transversaux.md §9](05-aspects-transversaux.md).
 
 ### `GET /public/shops/suggest/`
-Autocomplétion pendant la frappe. Paramètres `q` (2 à 100 caractères) et `lang`. Maximum 8 résultats, triés par pertinence.
+Autocomplétion pendant la frappe. Paramètres `q` (2 à 100 caractères, sinon `400`) et `lang`. Maximum 8 résultats, triés par pertinence. Une saisie sans mot utile (ex. `a b`) renvoie `[]`.
 
 **200**
 ```json
@@ -1235,8 +1241,9 @@ Autocomplétion pendant la frappe. Paramètres `q` (2 à 100 caractères) et `la
 | Paramètre | Description |
 |---|---|
 | `category` | Identifiant de catégorie (de cette boutique) |
+| `uncategorized` | `true` : produits sans catégorie (à utiliser quand `has_uncategorized_products` est vrai) |
 | `min_price`, `max_price` | Entiers ≥ 0, bornes **incluses** ; `min_price > max_price` → `400 VALIDATION_ERROR` |
-| `search` | Recherche dans le nom et la description, dans la langue `lang` |
+| `search` | Recherche dans le nom et la description, dans la langue `lang` (100 caractères max, ignorée sous 2 caractères), avec la même tolérance aux fautes que les boutiques |
 | `lang` | `fr` / `ar` |
 | `ordering` | `-published_at` (défaut), `price`, `-price` ; avec `search`, défaut = pertinence |
 | `page`, `page_size` | Défaut `page_size = 24` |
@@ -1286,7 +1293,8 @@ Règles : 1 à 50 lignes, `quantity` de 1 à 99, un même `product_id` ne peut a
 }
 ```
 
-- `unavailable_product_ids` : produits du panier supprimés, dépubliés, indisponibles ou d'une autre boutique. Ils sont exclus du total ; le front les retire du panier et prévient le client.
+- `unavailable_product_ids` : produits du panier supprimés, dépubliés, indisponibles ou d'une autre boutique, dans l'ordre du panier. Ils sont exclus du total ; le front les retire du panier et prévient le client.
+- Seuls `product_id` et `quantity` sont lus : un prix ou un total envoyé par le client est ignoré. `name` suit `lang` avec repli sur l'autre langue.
 - `deposit_amount = ceil(total_amount × deposit_percent / 100)`. Le front affiche directement ce montant (le client n'a rien à calculer).
 
 **Erreurs** : `400 VALIDATION_ERROR`, `404 NOT_FOUND` (boutique non visible).
@@ -1304,7 +1312,14 @@ Soumission du paiement (RG-45). Limites : 5 requêtes/heure par IP et 10 command
 | `bank_account_id` | non | Banque **de cette boutique** |
 | `delivery_address` | non | 255 caractères max |
 
-Traitement, dans une transaction : recalcul des prix, vérification de la disponibilité de chaque produit, création de la commande et de ses lignes (copies nom/prix/miniature), génération de la référence, notification `ORDER_NEW` à la boutique, e-mail à la boutique.
+Traitement, dans une transaction : verrouillage des produits commandés, recalcul des prix, vérification de la disponibilité de chaque produit, création de la commande et de ses lignes (copies nom/prix/miniature), génération de la référence, notification `ORDER_NEW` à la boutique, e-mail à la boutique (en français et en arabe, envoyé après la validation de la transaction). La capture est enregistrée dans le stockage privé, sans métadonnées ; si la transaction échoue, elle est supprimée.
+
+Précisions :
+- `amount_paid` supérieur au total recalculé → `400` sur `amount_paid` ; inférieur à l'acompte → accepté (RG-44).
+- `409 CART_CHANGED` : `details = {"unavailable_product_ids": [...], "current_total": 5000}` (total des produits encore disponibles).
+- `bank_account_id` d'une autre boutique ou inexistant → `400` sur `bank_account_id`. `bank_name_snapshot` garde le nom de la banque choisie.
+- `deposit_percent` en vigueur est copié dans la commande : un changement ultérieur ne modifie pas les commandes existantes.
+- Limite par téléphone : ce sont les **commandes enregistrées** dans les dernières 24 heures pour le numéro normalisé qui comptent (une soumission refusée pour une erreur de saisie ne consomme rien). Au-delà de 10 : `429 THROTTLED` avec `retry_after`.
 
 **201**
 ```json
@@ -1336,7 +1351,7 @@ Suivi des commandes par le client sans compte (RG-49). Le front l'appelle à l'o
 {"customer_phone": "36998877", "references": ["CMD-2026-000042", "CMD-2026-000051"]}
 ```
 
-Règles : 1 à 20 références. Limite : 30 requêtes/minute par IP.
+Règles : 1 à 20 références (20 caractères max chacune), téléphone mauritanien (normalisé comme à la commande). Les références sont débarrassées des espaces et mises en majuscules ; les doublons sont ignorés. Les résultats suivent l'ordre des références demandées. Une commande reste consultable même si la boutique a depuis expiré ou été bloquée. Limite : 30 requêtes/minute par IP.
 
 **200**
 ```json

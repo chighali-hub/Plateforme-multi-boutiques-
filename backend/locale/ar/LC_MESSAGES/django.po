@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: plateforme-multi-boutiques\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 19:00+0000\n"
+"POT-Creation-Date: 2026-12-05 12:09+0000\n"
 "PO-Revision-Date: 2026-11-21 14:02+0000\n"
 "Last-Translator: \n"
 "Language-Team: ar\n"
@@ -229,6 +229,9 @@ msgstr "طلبات كثيرة جدًا. أعد المحاولة لاحقًا."
 msgid "Une erreur inattendue est survenue."
 msgstr "حدث خطأ غير متوقع."
 
+msgid "Langue inconnue : utilisez « fr » ou « ar »."
+msgstr "لغة غير معروفة: استخدم « fr » أو « ar »."
+
 msgid "paramètres de la plateforme"
 msgstr "إعدادات المنصة"
 
@@ -387,6 +390,13 @@ msgstr "سحب المسؤول المنتج %(product_name)s: %(reason)s"
 msgid "Notification"
 msgstr "إشعار"
 
+#, python-format
+msgid "Statut inconnu : %(value)s."
+msgstr "حالة الطلب غير معروفة: %(value)s."
+
+msgid "La date de début doit être antérieure ou égale à la date de fin."
+msgstr "يجب أن يكون تاريخ البداية قبل تاريخ النهاية أو مساويًا له."
+
 msgid "Nouvelle"
 msgstr "جديد"
 
@@ -410,6 +420,34 @@ msgstr "سطر طلب"
 
 msgid "lignes de commande"
 msgstr "أسطر الطلب"
+
+msgid "Un même produit ne peut apparaître qu'une fois dans le panier."
+msgstr "لا يمكن أن يظهر المنتج نفسه إلا مرة واحدة في السلة."
+
+msgid "Le panier doit être une liste JSON de produits."
+msgstr "يجب أن تكون السلة قائمة منتجات بصيغة JSON."
+
+msgid "Cette banque n'existe pas dans cette boutique."
+msgstr "هذا البنك غير موجود في هذا المتجر."
+
+#, python-format
+msgid "Bonjour, j'ai passé la commande %(reference)s."
+msgstr "مرحبا، لقد قدمت الطلب %(reference)s."
+
+#, python-format
+msgid "Bonjour %(name)s, concernant votre commande %(reference)s."
+msgstr "مرحبا %(name)s، بخصوص طلبك %(reference)s."
+
+msgid "Saisissez un mois au format AAAA-MM."
+msgstr "أدخل شهرًا بصيغة AAAA-MM."
+
+msgid "Le mois demandé n'a pas encore commencé."
+msgstr "الشهر المطلوب لم يبدأ بعد."
+
+#, python-format
+msgid ""
+"Le montant payé ne peut pas dépasser le total de la commande (%(total)s MRU)."
+msgstr "لا يمكن أن يتجاوز المبلغ المدفوع إجمالي الطلب (%(total)s أوقية)."
 
 msgid "Grille"
 msgstr "شبكة"
@@ -513,6 +551,28 @@ msgid ""
 "Pour éviter l'interruption de votre boutique, rechargez votre compte depuis "
 "l'onglet « Charger mon compte »."
 msgstr "لتجنب توقف متجرك، جدّد حسابك من تبويب « تجديد حسابي »."
+
+#, python-format
+msgid ""
+"Votre boutique %(shop_name)s a reçu une nouvelle commande : %(reference)s."
+msgstr "تلقى متجرك %(shop_name)s طلبًا جديدًا: %(reference)s."
+
+#, python-format
+msgid ""
+"Client : %(customer_name)s (%(customer_phone)s). Total : %(total_amount)s "
+"MRU. Montant payé déclaré : %(amount_paid)s MRU."
+msgstr ""
+"الزبون: %(customer_name)s (%(customer_phone)s). الإجمالي: %(total_amount)s "
+"أوقية. المبلغ المدفوع المصرح به: %(amount_paid)s أوقية."
+
+msgid ""
+"Vérifiez la capture du paiement dans votre tableau de bord, puis confirmez "
+"ou refusez la commande."
+msgstr "تحقق من صورة إيصال الدفع في لوحة التحكم، ثم أكد الطلب أو ارفضه."
+
+#, python-format
+msgid "Nouvelle commande %(reference)s"
+msgstr "طلب جديد %(reference)s"
 
 #, python-format
 msgid "Votre code pour confirmer cette nouvelle adresse est : %(code)s"

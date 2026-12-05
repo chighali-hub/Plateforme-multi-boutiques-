@@ -22,6 +22,8 @@ from apps.core.validators import HEX_COLOR_PATTERN, PHONE_PATTERN
 
 SLUG_MAX_LENGTH = 100
 SLUG_FALLBACK = "boutique"
+# Segments litteraux des routes /public/shops/... : jamais attribues a une boutique.
+RESERVED_SLUGS = frozenset({"suggest"})
 EXPIRY_REMINDER_DAYS = (7, 3, 1)
 
 
@@ -290,13 +292,16 @@ def generate_unique_slug(name: str) -> str:
     """Slug derive du nom, rendu unique par un suffixe -2, -3...
 
     Un nom entierement en lettres arabes donne un slug vide : on utilise alors
-    `boutique`. L'unicite finale est garantie par la contrainte UNIQUE ; un
-    appelant concurrent recoit une IntegrityError et recommence.
+    `boutique`. Les slugs reserves (RESERVED_SLUGS, ex. `suggest`) prennent un
+    suffixe, pour ne pas etre masques par une route du site public. L'unicite
+    finale est garantie par la contrainte UNIQUE ; un appelant concurrent recoit
+    une IntegrityError et recommence.
     """
     base = slugify(name)[:SLUG_MAX_LENGTH].strip("-") or SLUG_FALLBACK
     taken = set(
         Shop.objects.filter(slug__regex=rf"^{base}(-[0-9]+)?$").values_list("slug", flat=True)
     )
+    taken |= RESERVED_SLUGS
     if base not in taken:
         return base
     index = 2
