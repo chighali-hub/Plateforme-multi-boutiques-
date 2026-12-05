@@ -196,6 +196,7 @@ SPECTACULAR_SETTINGS = {
     "ENUM_NAME_OVERRIDES": {
         "ShopStatusEnum": "apps.shops.models.Shop.Status",
         "ProductStatusEnum": "apps.catalog.models.Product.Status",
+        "ImportJobStatusEnum": "apps.catalog.models.ImportJob.Status",
     },
 }
 
@@ -222,6 +223,10 @@ CELERY_BEAT_SCHEDULE = {
     "administration.send_expiry_reminders": {
         "task": "administration.send_expiry_reminders",
         "schedule": crontab(hour=8, minute=0),
+    },
+    "catalog.cleanup_import_files": {
+        "task": "catalog.cleanup_import_files",
+        "schedule": crontab(hour=3, minute=0),
     },
 }
 

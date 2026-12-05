@@ -274,8 +274,8 @@ Limite : **5 000** produits par boutique (brouillons compris).
 |---|---|---|---|
 | `id` | bigint | PK | |
 | `shop_id` | bigint | FK → `shops_shop.id`, ON DELETE CASCADE, NOT NULL | |
-| `excel_file` | varchar(255) | NOT NULL | Fichier **privé**, supprimé 7 jours après la fin |
-| `zip_file` | varchar(255) | NOT NULL | Fichier **privé**, supprimé 7 jours après la fin |
+| `excel_file` | varchar(255) | NOT NULL | Fichier **privé**, supprimé 7 jours après la fin (la colonne passe alors à `''`) |
+| `zip_file` | varchar(255) | NOT NULL | Fichier **privé**, supprimé 7 jours après la fin (la colonne passe alors à `''`) |
 | `status` | varchar(12) | NOT NULL, défaut `PENDING` | `PENDING`, `PROCESSING`, `COMPLETED`, `FAILED` |
 | `total_rows` | integer | NOT NULL, défaut 0 | Lignes de données lues |
 | `success_count` | integer | NOT NULL, défaut 0 | Brouillons créés |
@@ -305,7 +305,7 @@ Règle : une boutique ne peut avoir qu'**un seul** import `PENDING` ou `PROCESSI
 | `image_filename` | varchar(255) | NOT NULL, défaut `''` | Nom de fichier indiqué dans l'Excel |
 | `image` | varchar(255) | NOT NULL, défaut `''` | Image traitée si elle a été trouvée dans le ZIP ou envoyée lors de la correction (fichier public) |
 | `thumbnail` | varchar(255) | NOT NULL, défaut `''` | |
-| `errors` | jsonb | NOT NULL, défaut `[]` | Liste `[{"field": "price", "code": "INVALID_PRICE", "message": "..."}]` |
+| `errors` | jsonb | NOT NULL, défaut `[]` | Liste `[{"field": "image", "code": "IMAGE_NOT_FOUND_IN_ZIP", "params": {"filename": "voile9.jpg"}}]` ; `params` est facultatif. Le `message` n'est pas stocké : il est produit à la lecture, dans la langue de la requête |
 | `created_at` | timestamptz | NOT NULL | |
 | `updated_at` | timestamptz | NOT NULL | |
 

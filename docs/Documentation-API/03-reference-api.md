@@ -109,7 +109,7 @@ Toutes les erreurs ont la même forme :
 | 409 | `ALREADY_VERIFIED` | E-mail déjà vérifié | — |
 | 409 | `INVALID_STATE_TRANSITION` | Transition de statut impossible | `{"current_status": "DELIVERED"}` ou `{"current_state": "ACTIVE"}` |
 | 409 | `ONBOARDING_STEP_MISMATCH` | Étape d'onboarding incorrecte | `{"onboarding_step": "CHOOSE_DESIGN"}` |
-| 409 | `LIMIT_REACHED` | Limite atteinte (produits, catégories, banques) | `{"limit": 10}` |
+| 409 | `LIMIT_REACHED` | Limite atteinte (produits, catégories, banques) | `{"limit": 10}` ; pour l'import : `{"limit": 5000, "remaining": 12}` |
 | 409 | `IMPORT_ALREADY_RUNNING` | Un import est déjà en cours | `{"job_id": 12}` |
 | 409 | `CART_CHANGED` | Produits devenus indisponibles depuis l'ajout au panier | `{"unavailable_product_ids": [5], "current_total": 4500}` |
 | 413 | `FILE_TOO_LARGE` | Fichier trop volumineux | `{"field": "zip_file", "max_bytes": 209715200}` |
@@ -871,6 +871,10 @@ Feuille **`Produits`** (ligne 1 = en-têtes, données à partir de la ligne 2) :
 
 Feuille **`Instructions`** : explications en français et en arabe, avec un exemple.
 
+Feuille **`Catégories`** : les catégories existantes de la boutique (`name_fr`, `name_ar`), pour aider à remplir la colonne `categorie`. Toute valeur commençant par `=`, `+`, `-`, `@`, une tabulation ou un retour chariot y est préfixée par une apostrophe (injection de formules, [07-securite.md §4.2](07-securite.md)).
+
+Lecture de l'Excel envoyé : la feuille `Produits` est trouvée sans tenir compte de la casse ; les colonnes sont repérées par leur en-tête, sans tenir compte de l'ordre, de la casse, des accents ni des espaces (`Catégorie`, ` PRIX `) ; les colonnes supplémentaires sont ignorées. Les formules ne sont pas évaluées : une cellule qui contient une formule est lue vide.
+
 ### `POST /shop/products/import/` 🔒 SHOP 📎
 
 | Champ | Règles |
@@ -878,7 +882,11 @@ Feuille **`Instructions`** : explications en français et en arabe, avec un exem
 | `excel_file` | `.xlsx`, 5 Mo max |
 | `zip_file` | `.zip`, 200 Mo max, 500 Mo max décompressé, 2 000 fichiers max |
 
-**Contrôles immédiats** (réponse `400 VALIDATION_ERROR` avec `details` par champ si l'un échoue) : fichiers lisibles, feuille `Produits` présente, en-têtes `nom_fr`…`image` présents, entre 1 et 1 000 lignes de données, ZIP valide et non dangereux (voir [07-securite.md](07-securite.md)).
+**Ordre des contrôles**
+1. Import déjà en cours → `409 IMPORT_ALREADY_RUNNING`, **avant** la lecture des fichiers. Un import `PENDING` ou `PROCESSING` bloqué depuis plus d'une heure (tâche perdue) est d'abord passé en `FAILED`, avec la notification `IMPORT_FAILED`, et ne bloque plus la boutique.
+2. Taille des fichiers → `413 FILE_TOO_LARGE` (`{"field": "excel_file", "max_bytes": 5242880}`).
+3. **Contrôles immédiats** (réponse `400 VALIDATION_ERROR` avec `details` par champ si l'un échoue) : extensions `.xlsx` et `.zip`, Excel lisible (50 Mo au plus une fois décompressé), feuille `Produits` présente, en-têtes `nom_fr`…`image` présents, entre 1 et 1 000 lignes de données, ZIP valide et non dangereux : 2 000 entrées et 500 Mo décompressés au plus, aucun chemin absolu, `..` ni lien symbolique, aucune entrée protégée par mot de passe (voir [07-securite.md](07-securite.md)).
+4. Quota → `409 LIMIT_REACHED` si le nombre de lignes dépasse le quota restant de produits (`{"limit": 5000, "remaining": 12}`).
 
 Le traitement des lignes (lecture, recherche de chaque photo dans le ZIP, conversion des images, création des brouillons) se fait ensuite **en arrière-plan** (Celery).
 
@@ -902,10 +910,12 @@ Le traitement des lignes (lecture, recherche de chaque photo dans le ZIP, conver
 ### Règles de traitement d'une ligne
 
 - Les cellules vides en fin de fichier sont ignorées ; une ligne entièrement vide est ignorée.
-- Le prix accepte `2500`, `2 500`, `2500.0` ; il refuse `2500.5`, `abc`, `0` et les valeurs négatives.
-- La recherche de la photo dans le ZIP ignore la casse et les dossiers (`Photos/MELHFA1.JPG` correspond à `melhfa1.jpg`). Si deux fichiers du ZIP portent le même nom, la ligne est en erreur `IMAGE_AMBIGUOUS`.
+- Le prix accepte `2500`, `2 500`, `2500.0`, `2500,00` (nombre ou texte) ; il refuse `2500.5`, `abc`, `0` et les valeurs négatives.
+- La recherche de la photo dans le ZIP ignore la casse et les dossiers (`Photos/MELHFA1.JPG` correspond à `melhfa1.jpg`), y compris un dossier écrit dans la cellule `image`. Si deux fichiers du ZIP portent le même nom, la ligne est en erreur `IMAGE_AMBIGUOUS`. Seules les entrées `.jpg`, `.jpeg`, `.png` et `.webp` sont lues ; le dossier technique `__MACOSX/` est ignoré ; une cellule `image` avec une autre extension donne `IMAGE_INVALID`.
+- Catégorie (RG-36) : la valeur est comparée sans tenir compte de la casse à `name_fr` **et** à `name_ar` des catégories de la boutique. Une catégorie inconnue est créée une seule fois pour tout l'import, dans `name_ar` si elle contient des lettres arabes, sinon dans `name_fr`. Si la boutique a déjà 100 catégories, la ligne est en erreur `CATEGORY_LIMIT_REACHED`.
 - Une ligne valide → produit `DRAFT`, `source = IMPORT`, `import_job_id` renseigné.
 - Une ligne invalide → `catalog_import_error_row` avec **toutes** ses erreurs (pas seulement la première). Si la photo a été trouvée et est valide, elle est conservée dans la ligne d'erreur pour éviter de la renvoyer.
+- Les lignes sont traitées par lots de 100 ; le quota de 5 000 produits est revu à chaque lot (des produits créés à la main pendant l'import comptent). Si un lot échoue de façon inattendue, l'import passe en `FAILED` ; les lots déjà enregistrés sont conservés et comptés.
 
 Codes d'erreur de ligne :
 
@@ -918,6 +928,7 @@ Codes d'erreur de ligne :
 | `INVALID_PRICE` | `price` | Prix non entier ou non numérique |
 | `PRICE_OUT_OF_RANGE` | `price` | Hors de 1 à 100 000 000 |
 | `CATEGORY_TOO_LONG` | `category` | Plus de 60 caractères |
+| `CATEGORY_LIMIT_REACHED` | `category` | La boutique a déjà 100 catégories : la catégorie ne peut pas être créée |
 | `IMAGE_REQUIRED` | `image` | Colonne `image` vide et aucune image envoyée |
 | `IMAGE_NOT_FOUND_IN_ZIP` | `image` | Fichier absent du ZIP |
 | `IMAGE_AMBIGUOUS` | `image` | Plusieurs fichiers du ZIP portent ce nom |
@@ -926,7 +937,7 @@ Codes d'erreur de ligne :
 | `PRODUCT_LIMIT_REACHED` | `product` | Limite de 5 000 produits atteinte |
 
 ### Objet `ImportJob`
-Voir la réponse `202` ci-dessus. `status` : `PENDING`, `PROCESSING`, `COMPLETED`, `FAILED`.
+Voir la réponse `202` ci-dessus. `status` : `PENDING`, `PROCESSING`, `COMPLETED`, `FAILED`. `total_rows` est rempli au début du traitement. `failure_reason` (vide sauf si `FAILED`) est traduit selon `Accept-Language` : fichiers de l'import illisibles, erreur inattendue, ou import interrompu (bloqué plus d'une heure).
 
 ### `GET /shop/products/import/jobs/` 🔒 SHOP — *paginé*
 Imports de la boutique, du plus récent au plus ancien. **200** : page de `ImportJob`.
@@ -959,18 +970,28 @@ Imports de la boutique, du plus récent au plus ancien. **200** : page de `Impor
 }
 ```
 
-Les `message` sont traduits selon `Accept-Language` au moment de la lecture.
+Les `message` sont traduits selon `Accept-Language` au moment de la lecture. `image_url` et `thumbnail_url` valent `null` tant qu'aucune image n'est enregistrée pour la ligne.
 
 ### `GET /shop/products/import/errors/` 🔒 SHOP — *paginé*
-Liste 2. Paramètre facultatif `job` (identifiant d'import). Tri par `job_id` puis `row_number`.
+Liste 2. Paramètre facultatif `job` (identifiant d'import, entier ≥ 1, sinon `400`) ; l'import d'une autre boutique donne une liste vide. Tri par `job_id` puis `row_number`.
+
+### `GET /shop/products/import/errors/{id}/` 🔒 SHOP
+**200** : `ImportErrorRow`. Une ligne d'une autre boutique renvoie `404`.
 
 ### `PATCH /shop/products/import/errors/{id}/` 🔒 SHOP 📎
 Corrige une ligne. Champs facultatifs : `name_fr`, `name_ar`, `description_fr`, `description_ar`, `price_raw`, `category_raw`, `image` (fichier). Après la modification, la ligne est **revalidée** et `errors` est recalculé (vide si la ligne est désormais valide).
 
+Règles de la revalidation :
+- longueurs maximales des colonnes contrôlées par le serializer (`400`) : noms 150, descriptions 2 000, `price_raw` 50, `category_raw` 60 ;
+- image : une image enregistrée sur la ligne suffit ; sinon, l'erreur constatée dans le ZIP (`IMAGE_NOT_FOUND_IN_ZIP`, `IMAGE_AMBIGUOUS`, `IMAGE_INVALID`, `IMAGE_TOO_LARGE`) est conservée tant qu'aucune image n'est envoyée ; à défaut, `IMAGE_REQUIRED` ;
+- les limites (`PRODUCT_LIMIT_REACHED`, `CATEGORY_LIMIT_REACHED`) sont contrôlées à la publication, pas ici.
+
+Une nouvelle image remplace l'ancienne (supprimée après la validation de la transaction). Erreurs : `400 VALIDATION_ERROR`, `404 NOT_FOUND`, `413 FILE_TOO_LARGE`.
+
 **200** : `ImportErrorRow`.
 
 ### `DELETE /shop/products/import/errors/{id}/` 🔒 SHOP
-Abandonne la ligne. **204**.
+Abandonne la ligne et supprime son image. **204**.
 
 ### `POST /shop/products/import/errors/publish/` 🔒 SHOP
 « Publier cette collection » (RG-35). Revalide les lignes, crée un produit **publié** pour chaque ligne valide et supprime ces lignes de la liste 2.
@@ -979,7 +1000,9 @@ Abandonne la ligne. **204**.
 {"ids": [301, 302, 303]}
 ```
 
-`ids` est facultatif : s'il est absent, **toutes** les lignes de la liste 2 de la boutique sont traitées (dans la limite de 1 000 par appel).
+`ids` est facultatif : s'il est absent, **toutes** les lignes de la liste 2 de la boutique sont traitées (dans la limite de 1 000 par appel, par import puis numéro de ligne). S'il est présent : 1 à 1 000 entiers, doublons ignorés ; un identifiant inexistant ou d'une autre boutique est ignoré.
+
+Chaque produit créé reprend l'image de la ligne (sans copie), `source = IMPORT` et l'import d'origine ; la catégorie est trouvée ou créée comme à l'import (RG-36). Une ligne valide qui dépasse la limite de 5 000 produits ou de 100 catégories reste dans la liste avec `PRODUCT_LIMIT_REACHED` ou `CATEGORY_LIMIT_REACHED`. Les erreurs des lignes restantes sont enregistrées.
 
 **200**
 ```json

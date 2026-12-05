@@ -141,6 +141,9 @@ def _texts(notification_type: str, params: _Params) -> tuple[str, str]:
             % params,
         )
     if notification_type == NotificationType.IMPORT_FAILED:
+        # La raison est stockee en francais (chaine source du catalogue) : traduite ici.
+        reason = params["failure_reason"]
+        params["failure_reason"] = _(reason) if reason else reason
         return (
             _("Import échoué"),
             _("L'import n'a pas pu être traité : %(failure_reason)s") % params,
