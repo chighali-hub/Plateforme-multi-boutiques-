@@ -22,6 +22,41 @@ CATEGORY_ROUTES = [
     ),
 ]
 
+# `errors/publish/` est declaree avant `errors/<int:pk>/` (section 1).
+IMPORT_ROUTES = [
+    path(
+        "shop/products/import/template/",
+        views.ImportTemplateView.as_view(),
+        name="catalog-import-template",
+    ),
+    path("shop/products/import/", views.ImportCreateView.as_view(), name="catalog-import"),
+    path(
+        "shop/products/import/jobs/",
+        views.ImportJobListView.as_view(),
+        name="catalog-import-jobs-list",
+    ),
+    path(
+        "shop/products/import/jobs/<int:pk>/",
+        views.ImportJobDetailView.as_view(),
+        name="catalog-import-jobs-detail",
+    ),
+    path(
+        "shop/products/import/errors/",
+        views.ImportErrorListView.as_view(),
+        name="catalog-import-errors-list",
+    ),
+    path(
+        "shop/products/import/errors/publish/",
+        views.ImportErrorPublishView.as_view(),
+        name="catalog-import-errors-publish",
+    ),
+    path(
+        "shop/products/import/errors/<int:pk>/",
+        views.ImportErrorDetailView.as_view(),
+        name="catalog-import-errors-detail",
+    ),
+]
+
 PRODUCT_LITERAL_ROUTES = [
     path(
         "shop/products/bulk-publish/",
@@ -38,6 +73,7 @@ PRODUCT_LITERAL_ROUTES = [
         views.ProductBulkDeleteView.as_view(),
         name="catalog-products-bulk-delete",
     ),
+    *IMPORT_ROUTES,
 ]
 
 PRODUCT_ROUTES = [

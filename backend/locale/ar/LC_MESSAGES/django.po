@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: plateforme-multi-boutiques\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 11:23+0000\n"
+"POT-Creation-Date: 2026-12-10 16:06+0000\n"
 "PO-Revision-Date: 2026-11-21 14:02+0000\n"
 "Last-Translator: \n"
 "Language-Team: ar\n"
@@ -82,6 +82,104 @@ msgid ""
 msgstr ""
 "يجب أن يكون التاريخ المستهدف بعد تاريخ انتهاء الصلاحية الحالي وبعد اليوم."
 
+msgid "Le fichier doit être un classeur Excel .xlsx."
+msgstr "يجب أن يكون الملف مصنف Excel بصيغة .xlsx."
+
+msgid "Le fichier Excel est illisible ou endommagé."
+msgstr "ملف Excel غير قابل للقراءة أو تالف."
+
+msgid "Le fichier Excel est trop volumineux une fois décompressé."
+msgstr "حجم ملف Excel كبير جدًا بعد فك ضغطه."
+
+msgid "La feuille « Produits » est absente du fichier Excel."
+msgstr "ورقة « Produits » غير موجودة في ملف Excel."
+
+#, python-format
+msgid "Colonnes manquantes dans la feuille « Produits » : %(columns)s."
+msgstr "أعمدة ناقصة في ورقة « Produits »: %(columns)s."
+
+msgid "La feuille « Produits » ne contient aucune ligne de produit."
+msgstr "لا تحتوي ورقة « Produits » على أي سطر منتج."
+
+#, python-format
+msgid "La feuille « Produits » contient plus de %(max)s lignes de produits."
+msgstr "تحتوي ورقة « Produits » على أكثر من %(max)s سطر منتجات."
+
+msgid "Le fichier des photos doit être une archive .zip."
+msgstr "يجب أن يكون ملف الصور أرشيفًا بصيغة .zip."
+
+msgid "L'archive ZIP est illisible ou endommagée."
+msgstr "أرشيف ZIP غير قابل للقراءة أو تالف."
+
+msgid "L'archive ZIP est protégée par un mot de passe."
+msgstr "أرشيف ZIP محمي بكلمة مرور."
+
+#, python-format
+msgid "L'archive ZIP contient plus de %(max)s fichiers."
+msgstr "يحتوي أرشيف ZIP على أكثر من %(max)s ملف."
+
+#, python-format
+msgid "Une fois décompressée, l'archive ZIP dépasse %(max)s Mo."
+msgstr "يتجاوز حجم أرشيف ZIP بعد فك ضغطه %(max)s ميغابايت."
+
+#, python-format
+msgid ""
+"L'archive ZIP contient une entrée interdite (chemin absolu, « .. » ou lien "
+"symbolique) : %(name)s"
+msgstr ""
+"يحتوي أرشيف ZIP على عنصر ممنوع (مسار مطلق أو « .. » أو رابط رمزي): %(name)s"
+
+msgid "Renseignez au moins un nom, en français ou en arabe."
+msgstr "أدخل اسمًا واحدًا على الأقل، بالفرنسية أو بالعربية."
+
+msgid "Le nom ne doit pas dépasser 150 caractères."
+msgstr "يجب ألا يتجاوز الاسم 150 حرفًا."
+
+msgid "La description ne doit pas dépasser 2 000 caractères."
+msgstr "يجب ألا يتجاوز الوصف 2000 حرف."
+
+msgid "Le prix est obligatoire."
+msgstr "السعر إلزامي."
+
+msgid "Le prix doit être un nombre entier."
+msgstr "يجب أن يكون السعر عددًا صحيحًا."
+
+msgid "Le prix doit être compris entre 1 et 100 000 000 MRU."
+msgstr "يجب أن يكون السعر بين 1 و100000000 أوقية."
+
+msgid "Le nom de la catégorie ne doit pas dépasser 60 caractères."
+msgstr "يجب ألا يتجاوز اسم الفئة 60 حرفًا."
+
+#, python-format
+msgid ""
+"La limite de 100 catégories est atteinte : la catégorie « %(category)s » ne "
+"peut pas être créée."
+msgstr ""
+"تم بلوغ الحد الأقصى البالغ 100 فئة: لا يمكن إنشاء الفئة « %(category)s »."
+
+msgid "Une image est obligatoire."
+msgstr "الصورة إلزامية."
+
+#, python-format
+msgid "Le fichier « %(filename)s » est absent du ZIP."
+msgstr "الملف « %(filename)s » غير موجود في أرشيف ZIP."
+
+#, python-format
+msgid "Plusieurs fichiers du ZIP portent le nom « %(filename)s »."
+msgstr "عدة ملفات في أرشيف ZIP تحمل الاسم « %(filename)s »."
+
+#, python-format
+msgid ""
+"Le fichier « %(filename)s » n'est pas une image JPEG, PNG ou WebP valide."
+msgstr "الملف « %(filename)s » ليس صورة صالحة بصيغة JPEG أو PNG أو WebP."
+
+#, python-format
+msgid "Le fichier « %(filename)s » dépasse 5 Mo."
+msgstr "يتجاوز حجم الملف « %(filename)s » 5 ميغابايت."
+
+msgid "La limite de 5 000 produits de la boutique est atteinte."
+msgstr "تم بلوغ الحد الأقصى البالغ 5000 منتج في المتجر."
+
 msgid "catégorie"
 msgstr "فئة"
 
@@ -133,14 +231,20 @@ msgstr "أسطر استيراد بها أخطاء"
 msgid "Cette catégorie n'existe pas dans votre boutique."
 msgstr "هذه الفئة غير موجودة في متجرك."
 
-msgid "Renseignez au moins un nom, en français ou en arabe."
-msgstr "أدخل اسمًا واحدًا على الأقل، بالفرنسية أو بالعربية."
-
 msgid "Une catégorie porte déjà ce nom dans votre boutique."
 msgstr "توجد فئة بهذا الاسم في متجرك بالفعل."
 
 msgid "Indiquez au moins un champ à modifier : category_id ou is_available."
 msgstr "حدّد حقلًا واحدًا على الأقل لتعديله: category_id أو is_available."
+
+msgid "Les fichiers de l'import sont illisibles."
+msgstr "ملفات الاستيراد غير قابلة للقراءة."
+
+msgid "Une erreur inattendue a interrompu l'import."
+msgstr "أوقف خطأ غير متوقع عملية الاستيراد."
+
+msgid "L'import a été interrompu avant la fin. Relancez-le."
+msgstr "توقف الاستيراد قبل اكتماله. أعد تشغيله."
 
 msgid "Opération impossible."
 msgstr "لا يمكن إجراء هذه العملية."

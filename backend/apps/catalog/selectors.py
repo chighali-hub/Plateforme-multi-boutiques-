@@ -9,7 +9,7 @@ from django.db.models.functions import Coalesce
 
 from apps.shops.models import Shop
 
-from .models import Category, Product
+from .models import Category, ImportErrorRow, ImportJob, Product
 
 
 def get_shop_categories(shop: Shop) -> QuerySet[Category]:
@@ -96,3 +96,13 @@ def get_public_catalog_summary(shop: Shop) -> dict:
         "has_uncategorized_products": summary["uncategorized_count"] > 0,
         "price_range": price_range,
     }
+
+
+def get_shop_import_jobs(shop: Shop) -> QuerySet[ImportJob]:
+    """Imports de la boutique, du plus recent au plus ancien (ordre stable par `id`)."""
+    return ImportJob.objects.filter(shop=shop).order_by("-created_at", "-id")
+
+
+def get_shop_import_error_rows(shop: Shop) -> QuerySet[ImportErrorRow]:
+    """Lignes d'import en erreur de la boutique (liste 2), par import puis numero de ligne."""
+    return ImportErrorRow.objects.filter(shop=shop).order_by("job_id", "row_number", "id")

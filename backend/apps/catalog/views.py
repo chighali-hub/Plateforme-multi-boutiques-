@@ -4,9 +4,11 @@ Voir 03-reference-api.md section 6. Tous ces endpoints exigent l'etat ACTIVE
 (matrice de la section 0.3) et partent toujours de `request.shop`.
 """
 
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django_filters.rest_framework import DjangoFilterBackend
-from drf_spectacular.utils import OpenApiParameter, extend_schema
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import status
 from rest_framework.generics import ListAPIView
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
@@ -17,12 +19,13 @@ from apps.core.openapi import error_responses
 from apps.core.permissions import IsShopOwner, ShopStateAllowed
 from apps.shops.models import ShopState
 
-from . import selectors, serializers, services
-from .filters import ProductFilterSet
-from .models import Category, Product
+from . import import_files, selectors, serializers, services
+from .filters import ImportErrorRowFilterSet, ProductFilterSet
+from .models import Category, ImportErrorRow, ImportJob, Product
 
 TAG_CATEGORIES = "Boutique - Catégories"
 TAG_PRODUCTS = "Boutique - Produits"
+TAG_IMPORT = "Boutique - Import de produits"
 
 SHOP_ERRORS = (
     "401 AUTHENTICATION_REQUIRED",
@@ -300,3 +303,212 @@ class ProductBulkDeleteView(APIView):
         serializer.is_valid(raise_exception=True)
         deleted = services.bulk_delete_products(request.shop, serializer.validated_data["ids"])
         return Response({"deleted_count": deleted})
+
+
+# --- Import en masse Excel + ZIP --------------------------------------------------
+class ImportTemplateView(APIView):
+    permission_classes = [IsShopOwner, ShopStateAllowed(ShopState.ACTIVE)]
+
+    @extend_schema(
+        tags=[TAG_IMPORT],
+        summary="Télécharger le modèle Excel",
+        description="Fichier `modele-import-produits.xlsx` : feuille `Produits` (en-têtes "
+        "`nom_fr`, `nom_ar`, `description_fr`, `description_ar`, `prix`, `categorie`, "
+        "`image`), feuille `Instructions` (français et arabe, avec un exemple) et feuille "
+        "`Catégories` (catégories existantes de la boutique).",
+        responses={
+            (200, import_files.XLSX_CONTENT_TYPE): OpenApiResponse(OpenApiTypes.BINARY),
+            **error_responses(*SHOP_ERRORS),
+        },
+    )
+    def get(self, request):
+        names = selectors.get_shop_categories(request.shop).values_list("name_fr", "name_ar")
+        content = import_files.build_template(names)
+        response = HttpResponse(content, content_type=import_files.XLSX_CONTENT_TYPE)
+        response["Content-Disposition"] = f'attachment; filename="{import_files.TEMPLATE_FILENAME}"'
+        response["Cache-Control"] = "private, no-store"
+        return response
+
+
+class ImportCreateView(APIView):
+    permission_classes = [IsShopOwner, ShopStateAllowed(ShopState.ACTIVE)]
+    parser_classes = [MultiPartParser, FormParser]
+
+    @extend_schema(
+        tags=[TAG_IMPORT],
+        summary="Importer des produits (Excel + ZIP)",
+        description="Contrôle immédiat des fichiers (structure de l'Excel, sûreté du ZIP), "
+        "puis traitement des lignes en arrière-plan. Le front interroge "
+        "`GET /shop/products/import/jobs/{id}/` jusqu'à `COMPLETED` ou `FAILED`. Un import "
+        "déjà en cours est signalé avant la lecture des fichiers.",
+        request={"multipart/form-data": serializers.ImportUploadSerializer},
+        responses={
+            202: serializers.ImportJobSerializer,
+            **error_responses(
+                "400 VALIDATION_ERROR",
+                *SHOP_ERRORS,
+                "409 IMPORT_ALREADY_RUNNING",
+                "409 LIMIT_REACHED",
+                "413 FILE_TOO_LARGE",
+            ),
+        },
+    )
+    def post(self, request):
+        services.ensure_no_active_import(request.shop)
+        serializer = serializers.ImportUploadSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        excel = serializer.validated_data["excel_file"]
+        job = services.start_import(
+            request.shop, excel.file, serializer.validated_data["zip_file"], excel.row_count
+        )
+        return Response(serializers.ImportJobSerializer(job).data, status=status.HTTP_202_ACCEPTED)
+
+
+class ImportJobListView(ListAPIView):
+    permission_classes = [IsShopOwner, ShopStateAllowed(ShopState.ACTIVE)]
+    serializer_class = serializers.ImportJobSerializer
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return ImportJob.objects.none()
+        return selectors.get_shop_import_jobs(self.request.shop)
+
+    @extend_schema(
+        tags=[TAG_IMPORT],
+        summary="Mes imports",
+        description="Imports de la boutique, du plus récent au plus ancien.",
+        responses={
+            200: serializers.ImportJobSerializer(many=True),
+            **error_responses(*SHOP_ERRORS, "404 NOT_FOUND"),
+        },
+    )
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
+
+
+class ImportJobDetailView(APIView):
+    permission_classes = [IsShopOwner, ShopStateAllowed(ShopState.ACTIVE)]
+
+    @extend_schema(
+        tags=[TAG_IMPORT],
+        summary="Suivre un import",
+        description="État et compteurs d'un import ; à interroger toutes les 3 s pendant "
+        "le traitement.",
+        responses={
+            200: serializers.ImportJobSerializer,
+            **error_responses(*SHOP_ERRORS, "404 NOT_FOUND"),
+        },
+    )
+    def get(self, request, pk: int):
+        job = get_object_or_404(selectors.get_shop_import_jobs(request.shop), pk=pk)
+        return Response(serializers.ImportJobSerializer(job).data)
+
+
+def _get_error_row(request, pk: int) -> ImportErrorRow:
+    """Ligne d'erreur de la boutique connectee ; celle d'une autre boutique renvoie 404."""
+    return get_object_or_404(selectors.get_shop_import_error_rows(request.shop), pk=pk)
+
+
+def _error_row_response(request, row: ImportErrorRow) -> Response:
+    return Response(serializers.ImportErrorRowSerializer(row, context={"request": request}).data)
+
+
+class ImportErrorListView(ListAPIView):
+    permission_classes = [IsShopOwner, ShopStateAllowed(ShopState.ACTIVE)]
+    serializer_class = serializers.ImportErrorRowSerializer
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = ImportErrorRowFilterSet
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return ImportErrorRow.objects.none()
+        return selectors.get_shop_import_error_rows(self.request.shop)
+
+    @extend_schema(
+        tags=[TAG_IMPORT],
+        summary="Lignes en erreur (liste 2)",
+        description="Lignes d'import à corriger, triées par import puis numéro de ligne. Les "
+        "messages d'erreur sont traduits selon `Accept-Language`.",
+        parameters=[
+            OpenApiParameter("job", int, description="Identifiant d'un import (entier ≥ 1).")
+        ],
+        responses={
+            200: serializers.ImportErrorRowSerializer(many=True),
+            **error_responses("400 VALIDATION_ERROR", *SHOP_ERRORS, "404 NOT_FOUND"),
+        },
+    )
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
+
+
+class ImportErrorDetailView(APIView):
+    permission_classes = [IsShopOwner, ShopStateAllowed(ShopState.ACTIVE)]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+    @extend_schema(
+        tags=[TAG_IMPORT],
+        summary="Détail d'une ligne en erreur",
+        responses={
+            200: serializers.ImportErrorRowSerializer,
+            **error_responses(*SHOP_ERRORS, "404 NOT_FOUND"),
+        },
+    )
+    def get(self, request, pk: int):
+        return _error_row_response(request, _get_error_row(request, pk))
+
+    @extend_schema(
+        tags=[TAG_IMPORT],
+        summary="Corriger une ligne en erreur",
+        description="Champs facultatifs ; la ligne est ensuite revalidée et `errors` "
+        "recalculé (vide si la ligne est valide). JSON accepté si aucune image n'est envoyée.",
+        request={
+            "multipart/form-data": serializers.ImportErrorRowUpdateSerializer,
+            "application/json": serializers.ImportErrorRowUpdateSerializer,
+        },
+        responses={
+            200: serializers.ImportErrorRowSerializer,
+            **error_responses(*PRODUCT_WRITE_ERRORS, "404 NOT_FOUND"),
+        },
+    )
+    def patch(self, request, pk: int):
+        row = _get_error_row(request, pk)
+        serializer = serializers.ImportErrorRowUpdateSerializer(data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        row = services.update_import_error_row(
+            row, serializer.row_fields(), serializer.validated_data.get("image")
+        )
+        return _error_row_response(request, row)
+
+    @extend_schema(
+        tags=[TAG_IMPORT],
+        summary="Abandonner une ligne en erreur",
+        responses={204: None, **error_responses(*SHOP_ERRORS, "404 NOT_FOUND")},
+    )
+    def delete(self, request, pk: int):
+        services.delete_import_error_row(_get_error_row(request, pk))
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ImportErrorPublishView(APIView):
+    permission_classes = [IsShopOwner, ShopStateAllowed(ShopState.ACTIVE)]
+
+    @extend_schema(
+        tags=[TAG_IMPORT],
+        summary="Publier cette collection",
+        description="Revalide les lignes (`ids`, ou toutes les lignes de la boutique si `ids` "
+        "est absent, 1 000 au plus) et crée un produit publié pour chaque ligne valide, qui "
+        "quitte la liste 2 (RG-35). Les lignes encore invalides restent avec leurs erreurs "
+        "dans `remaining`. Les identifiants inexistants ou d'une autre boutique sont ignorés.",
+        request=serializers.ImportErrorPublishSerializer,
+        responses={
+            200: serializers.ImportErrorPublishResultSerializer,
+            **error_responses(*BULK_ERRORS),
+        },
+    )
+    def post(self, request):
+        serializer = serializers.ImportErrorPublishSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        result = services.publish_import_error_rows(
+            request.shop, serializer.validated_data.get("ids")
+        )
+        return Response(serializers.ImportErrorPublishResultSerializer(result).data)

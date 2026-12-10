@@ -18,7 +18,7 @@ from apps.core.search import SEARCH_MAX_LENGTH as PUBLIC_SEARCH_MAX_LENGTH
 from apps.core.search import filter_by_words, parse_search, product_relevance
 from apps.core.text import normalize_search_text
 
-from .models import Category, Product
+from .models import Category, ImportErrorRow, Product
 from .services import PRODUCT_CATEGORY_UNKNOWN
 
 SEARCH_MAX_LENGTH = 100
@@ -218,3 +218,19 @@ class PublicProductFilterSet(django_filters.FilterSet):
         if query:
             return queryset.order_by("-relevance", "-published_at", "-id")
         return queryset
+
+
+class ImportErrorRowFilterSet(django_filters.FilterSet):
+    """Parametres de GET /shop/products/import/errors/ (liste 2).
+
+    Le queryset recu part deja de `request.shop` : l'import d'une autre boutique
+    donne une liste vide, sans divulguer son existence.
+    """
+
+    job = IntegerFilter(
+        field_name="job_id", min_value=1, label="Identifiant d'un import (entier ≥ 1)."
+    )
+
+    class Meta:
+        model = ImportErrorRow
+        fields: list = []
