@@ -8,7 +8,7 @@
 
 | # | Phase | Branche | Dépend de | Vague |
 |---|---|---|---|---|
-| 1 | Socle technique | `feat/front-01-socle` | — | 1 |
+| 1 | Compléments du socle technique | `feat/front-01-socle` | — | 1 |
 | 2 | Système de design et composants | `feat/front-02-design-system` | 1 | 2 |
 | 3 | Socle applicatif : routes, langues, API, session | `feat/front-03-socle-applicatif` | 1 | 2 |
 | 4 | Illustrations et états | `feat/front-04-illustrations-etats` | 1 | 2 |
