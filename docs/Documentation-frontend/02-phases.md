@@ -84,7 +84,7 @@ Déjà livré avec cette documentation, à ne pas refaire :
 ### Phase 1 — Compléments du socle technique
 **Branche :** `feat/front-01-socle` · **Dev A** · **Vague 1**
 
-1. Règle ESLint de **frontières entre dossiers** (`features/` n'importe pas une autre feature, `shared/` n'importe pas `features/`) ([04](04-architecture.md) §3).
+1. Règle ESLint de **frontières entre dossiers** (`design-system/` et `shared/` n'importent pas `features/` ; une feature n'importe une autre feature que par son `index.ts`) ([04](04-architecture.md) §3).
 2. MSW configuré pour les tests (serveur Node, gestionnaires vides) ; Playwright configuré (navigateurs, captures en cas d'échec) sans encore de scénario.
 3. Script `api:types` et premier `src/shared/api/schema.d.ts` généré depuis le backend.
 4. Fonction `cn()` (`clsx` + `tailwind-merge`) et `class-variance-authority`.
