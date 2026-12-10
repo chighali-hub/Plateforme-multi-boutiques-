@@ -10,11 +10,16 @@ import { defineConfig } from "vite";
 // http://backend:8000 dans Docker (variable posée par docker-compose.yml).
 const apiTarget = process.env.VITE_DEV_API_TARGET ?? "http://localhost:8000";
 
+// Mesure de couverture (`npm run test -- --coverage`) : sans le React Compiler. Ses emplacements
+// de cache ajoutent des branches qui n'existent pas dans le code source (code généré, exclu de la
+// mesure par 06). `npm run test`, le serveur de développement et le build gardent le compilateur.
+const measuringCoverage = process.argv.includes("--coverage");
+
 export default defineConfig({
   plugins: [
     react(),
     // React Compiler (babel-plugin-react-compiler 1.x) : mémoïsation automatique.
-    babel({ presets: [reactCompilerPreset()] }),
+    ...(measuringCoverage ? [] : [babel({ presets: [reactCompilerPreset()] })]),
     tailwindcss(),
   ],
   resolve: {
@@ -36,9 +41,9 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
-    // Tests Vitest : code de src/ et test de la règle de frontières.
+    // Tests Vitest : code de src/, test de la règle de frontières et des scripts.
     // Les scénarios Playwright de e2e/ sont lancés par Playwright, jamais par Vitest.
-    include: ["src/**/*.test.{ts,tsx}", "eslint-rules/**/*.test.ts"],
+    include: ["src/**/*.test.{ts,tsx}", "eslint-rules/**/*.test.ts", "scripts/**/*.test.ts"],
     exclude: ["e2e/**", "node_modules/**"],
     css: true,
     coverage: {

@@ -15,6 +15,8 @@
 import type { RequestHandler } from "msw";
 import { setupServer } from "msw/node";
 
-export const handlers: RequestHandler[] = [];
+import { authHandlers } from "@/shared/auth/handlers";
+
+export const handlers: RequestHandler[] = [...authHandlers];
 
 export const server = setupServer(...handlers);
