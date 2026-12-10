@@ -180,7 +180,7 @@ Chaque règle est référencée dans le code, les tests et les revues par son id
 | RG-45 | La soumission d'une commande exige : au moins un produit, la capture du paiement (image), le nom et le téléphone du client, le montant payé. La banque utilisée et l'adresse de livraison sont facultatives. |
 | RG-46 | Une commande conserve une copie du nom et du prix de chaque produit au moment de l'achat. Modifier ou supprimer un produit ensuite ne change pas les commandes existantes. |
 | RG-47 | Statuts d'une commande : `SUBMITTED` (nouvelle) → `CONFIRMED` (capture vérifiée) → `DELIVERED` (livrée, solde payé en main propre). Depuis `SUBMITTED` ou `CONFIRMED`, la boutique peut **refuser** (`REJECTED`) avec un motif obligatoire. `DELIVERED` et `REJECTED` sont définitifs. |
-| RG-48 | Chaque nouvelle commande crée une notification pour la boutique. |
+| RG-48 | Chaque nouvelle commande crée une notification pour la boutique, visible dans son tableau de bord. Aucun e-mail n'est envoyé pour une nouvelle commande. |
 | RG-49 | Le client (sans compte) suit ses commandes avec leur **référence** et son **numéro de téléphone**. Le front garde les références dans le navigateur et interroge l'API pour afficher les changements de statut, notamment un **refus avec son motif**. |
 
 ### Revenus

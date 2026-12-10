@@ -1335,7 +1335,7 @@ Soumission du paiement (RG-45). Limites : 5 requêtes/heure par IP et 10 command
 | `bank_account_id` | non | Banque **de cette boutique** |
 | `delivery_address` | non | 255 caractères max |
 
-Traitement, dans une transaction : verrouillage des produits commandés, recalcul des prix, vérification de la disponibilité de chaque produit, création de la commande et de ses lignes (copies nom/prix/miniature), génération de la référence, notification `ORDER_NEW` à la boutique, e-mail à la boutique (en français et en arabe, envoyé après la validation de la transaction). La capture est enregistrée dans le stockage privé, sans métadonnées ; si la transaction échoue, elle est supprimée.
+Traitement, dans une transaction : verrouillage des produits commandés, recalcul des prix, vérification de la disponibilité de chaque produit, création de la commande et de ses lignes (copies nom/prix/miniature), génération de la référence, notification `ORDER_NEW` à la boutique. **Aucun e-mail n'est envoyé** : la boutique voit la nouvelle commande uniquement par la cloche de son tableau de bord (RG-48). La capture est enregistrée dans le stockage privé, sans métadonnées ; si la transaction échoue, elle est supprimée.
 
 Précisions :
 - `amount_paid` supérieur au total recalculé → `400` sur `amount_paid` ; inférieur à l'acompte → accepté (RG-44).

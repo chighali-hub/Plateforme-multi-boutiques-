@@ -195,7 +195,7 @@ def test_payment_proof_is_private_and_stripped_of_metadata(shop, api_client, pro
         assert not stored.getexif()
 
 
-def test_submit_notifies_shop_and_emails_it_after_commit(
+def test_submit_notifies_shop_without_sending_an_email(
     shop, submit, django_capture_on_commit_callbacks
 ):
     with django_capture_on_commit_callbacks(execute=True):
@@ -211,12 +211,8 @@ def test_submit_notifies_shop_and_emails_it_after_commit(
         "total_amount": 6000,
         "customer_name": "Mohamed Salem",
     }
-    [message] = mail.outbox
-    assert message.to == [shop.owner.email]
-    assert reference in message.subject
-    assert "Mohamed Salem" in message.body and "36998877" in message.body
-    # Declenche par le client : la boutique recoit le message en francais et en arabe.
-    assert "Bonjour," in message.body and "طلب" in message.body
+    # RG-48 : la boutique est prevenue uniquement par la notification du tableau de bord.
+    assert mail.outbox == []
 
 
 # --- Montants (RG-44) ---------------------------------------------------------------
