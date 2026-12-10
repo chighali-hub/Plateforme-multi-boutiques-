@@ -36,10 +36,10 @@ Une seule instance axios pour toute l'application :
 |---|---|
 | Requête | Ajoute `Authorization: Bearer <access>` si une session existe, et `Accept-Language: fr` ou `ar` (langue active) |
 | Réponse `401 TOKEN_INVALID` | Rafraîchit le jeton (§4) puis rejoue la requête **une seule fois** |
-| Réponse `403 SHOP_EXPIRED` / `SHOP_BLOCKED` | Vide la session et redirige vers `/compte-expire` ou `/compte-bloque` en transmettant `details` (numéro et lien WhatsApp) |
+| Réponse `403 SHOP_EXPIRED` / `SHOP_BLOCKED` | Vide la session et redirige vers `/compte-expire` ou `/compte-bloque` en transmettant `details` (numéro et lien WhatsApp), gardés dans `sessionStorage` (`pmb:shop-lock`) |
 | Toute erreur | Convertit la réponse en `ApiError` (§5) |
 
-Les fonctionnalités n'utilisent jamais axios directement : elles exposent des hooks TanStack Query (`useShopOrders`, `useSubmitOrder`…) définis dans `features/<f>/api.ts`.
+Les fonctionnalités n'utilisent jamais axios directement : elles exposent des hooks TanStack Query (`useShopOrders`, `useSubmitOrder`…) définis dans `features/<f>/api.ts`. Ces hooks appellent les fonctions typées de `src/shared/api/http.ts` (`apiGet`, `apiPost`, `apiPatch`, `apiPut`, `apiDelete`) : chemin sans `/api/v1`, paramètres et réponse déduits de `schema.d.ts`.
 
 ### Clés de requêtes
 
@@ -77,10 +77,10 @@ La langue fait partie des paramètres des requêtes publiques (`lang`) : changer
 ### Rafraîchissement unique
 Plusieurs requêtes peuvent recevoir `401` en même temps. Le client lance **un seul** rafraîchissement, garde en mémoire la promesse en cours, et toutes les requêtes l'attendent puis sont rejouées. Ceci est obligatoire : le backend invalide l'ancien `refresh` dès sa première utilisation, donc deux rafraîchissements simultanés feraient échouer le second et déconnecteraient l'utilisateur.
 
-Si le rafraîchissement échoue (`401`) : session vidée, redirection vers la page de connexion de l'espace, avec le message « Votre session a expiré ».
+Si le rafraîchissement échoue (`401`) : session vidée, redirection vers la page de connexion de l'espace, avec le message « Votre session a expiré ». S'il renvoie `403 SHOP_EXPIRED` / `SHOP_BLOCKED` (au démarrage ou plus tard) : session vidée et redirection vers `/compte-expire` ou `/compte-bloque`.
 
 ### Déconnexion
-`POST /auth/logout/` avec le `refresh`, puis effacement de la mémoire, du `localStorage` de session et du cache TanStack Query (`queryClient.clear()`). Le panier et les préférences du site public sont conservés.
+`POST /auth/logout/` avec le `refresh`, puis effacement de la mémoire, du `localStorage` de session et du cache TanStack Query (`queryClient.clear()`). Le panier et les préférences du site public sont conservés. Si le jeton `access` a expiré, il est d'abord rafraîchi, puis l'appel est refait avec le **nouveau** `refresh` (l'ancien est invalidé par la rotation). La session locale est vidée quel que soit le résultat de l'appel.
 
 ### Synchronisation entre onglets
 L'événement `storage` sur `pmb:auth:refresh` propage la déconnexion et les nouveaux jetons aux autres onglets ouverts.
