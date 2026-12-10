@@ -2,7 +2,7 @@
 
 Marketplace **web** (aucune application mobile) où chaque commerçant crée sa **boutique en ligne** personnalisée, où les **clients achètent sans créer de compte**, et où un **administrateur** valide les boutiques et gère leur durée d'utilisation.
 
-> **État actuel :** le socle backend est prêt et dockerisé (Django + DRF + PostgreSQL + Redis + Celery). Les fonctionnalités sont développées en 8 phases décrites dans [docs/Documentation-API/02-phases.md](docs/Documentation-API/02-phases.md). Le front (React + Vite + Tailwind CSS) sera réalisé après le backend.
+> **État actuel :** le backend est terminé (8 phases, [docs/Documentation-API/02-phases.md](docs/Documentation-API/02-phases.md)). Le socle du frontend (React + Vite + Tailwind CSS) est prêt et dockerisé ; ses écrans sont développés en 14 phases décrites dans [docs/Documentation-frontend/02-phases.md](docs/Documentation-frontend/02-phases.md).
 
 ---
 
@@ -115,7 +115,9 @@ Liste complète et numérotée (RG-01 à RG-50) : [docs/Documentation-API/01-vue
 | Documentation API | drf-spectacular (OpenAPI 3, Swagger) |
 | Tests / qualité | pytest, pytest-django, factory-boy, pytest-cov, ruff |
 | Conteneurs | Docker, Docker Compose |
-| Frontend (après le backend) | React + Vite + Tailwind CSS |
+| Frontend | **React 19** (React Compiler), **TypeScript 6**, **Vite 8**, **Tailwind CSS 4** |
+| Tests / qualité frontend | Vitest, Testing Library, ESLint, Prettier |
+| Serveur web de production du frontend | nginx |
 
 ---
 
@@ -125,7 +127,7 @@ Liste complète et numérotée (RG-01 à RG-50) : [docs/Documentation-API/01-vue
 - Docker et Docker Compose (v2)
 - Git
 
-Aucune installation de Python, PostgreSQL ou Redis n'est nécessaire sur la machine.
+Aucune installation de Python, Node.js, PostgreSQL ou Redis n'est nécessaire sur la machine.
 
 ### Lancement
 
@@ -136,12 +138,13 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Au démarrage, le service `backend` attend PostgreSQL puis applique les migrations automatiquement.
+Au démarrage, le service `backend` attend PostgreSQL puis applique les migrations automatiquement. Le service `frontend` installe ses dépendances dans son image et lance le serveur Vite.
 
 ### Adresses
 
 | Service | Adresse |
 |---|---|
+| **Frontend (site)** | http://localhost:5173/ (les appels `/api` et `/media` sont transmis au backend) |
 | API | http://localhost:8000/api/v1/ |
 | Santé de l'API | http://localhost:8000/api/v1/health/ → `{"status": "ok"}` |
 | Documentation Swagger | http://localhost:8000/api/docs/ |
@@ -156,6 +159,7 @@ Au démarrage, le service `backend` attend PostgreSQL puis applique les migratio
 
 | Service | Rôle |
 |---|---|
+| `frontend` | Serveur Vite du site React (rechargement à chaud du code) |
 | `backend` | API Django (rechargement automatique du code) |
 | `worker` | Exécute les tâches Celery (e-mails, import Excel + ZIP) |
 | `beat` | Planifie les tâches récurrentes (rappels d'expiration) |
@@ -173,6 +177,10 @@ docker compose exec backend python manage.py makemigrations <app>    # nouvelle 
 docker compose exec backend python manage.py migrate                 # appliquer les migrations
 docker compose exec backend python manage.py shell                   # shell Django
 docker compose exec backend python manage.py seed_demo               # données de démonstration
+docker compose exec frontend npm run lint                           # lint frontend (ESLint)
+docker compose exec frontend npm run typecheck                      # types TypeScript
+docker compose exec frontend npm run test                           # tests frontend (Vitest)
+docker compose up -d --build --renew-anon-volumes frontend          # après un changement de package.json
 docker compose logs -f backend worker                                # journaux
 docker compose down                                                  # arrêter
 docker compose down -v                                               # arrêter et effacer la base
@@ -188,7 +196,16 @@ docker compose down -v                                               # arrêter 
 ├── docker-compose.yml          services de développement
 ├── .env.example                variables d'environnement (copier en .env)
 ├── docs/
-│   └── Documentation-API/      documentation technique du backend (8 fichiers)
+│   ├── Documentation-API/      documentation technique du backend (8 fichiers)
+│   └── Documentation-frontend/ documentation technique du frontend (10 fichiers)
+├── frontend/
+│   ├── Dockerfile              étapes dev, build et prod (nginx)
+│   ├── nginx/                  configuration nginx de production
+│   ├── package.json · vite.config.ts · eslint.config.js · tsconfig*.json
+│   ├── public/                 fichiers statiques (theme-init.js, favicon)
+│   └── src/
+│       ├── design-system/      jetons de couleur (thèmes Oasis et Registre)
+│       └── shared/             outils communs (thème, API)
 └── backend/
     ├── Dockerfile · entrypoint.sh
     ├── requirements.txt · requirements-dev.txt
@@ -219,6 +236,8 @@ docker compose down -v                                               # arrêter 
 | [07-securite.md](docs/Documentation-API/07-securite.md) | Protection de l'application et des données |
 | [08-regles-du-travail.md](docs/Documentation-API/08-regles-du-travail.md) | Git, commits, demandes de fusion, revues |
 
+Documentation du frontend : [docs/Documentation-frontend/](docs/Documentation-frontend/01-vue-d-ensemble.md) (vue d'ensemble, 14 phases, pages et parcours, architecture, règles de travail, tests, intégration de l'API, sécurité, système de design, illustrations et états).
+
 ---
 
 ## 9. Organisation du travail
@@ -233,6 +252,8 @@ docker compose down -v                                               # arrêter 
 | 6 | Import en masse Excel + ZIP | `feat/phase-6-import-produits` |
 | 7 | Site public et recherche | `feat/phase-7-site-public` |
 | 8 | Commandes, paiement et tableau de bord boutique | `feat/phase-8-commandes` |
+
+Le frontend suit ses propres phases (branches `feat/front-NN-…`) : [docs/Documentation-frontend/02-phases.md](docs/Documentation-frontend/02-phases.md).
 
 Chaque branche part de `dev` et revient dans `dev` par une demande de fusion (PR), fusionnable dès que la CI est verte. Personne ne pousse directement sur `main` ni sur `dev`. Règles complètes : [08-regles-du-travail.md](docs/Documentation-API/08-regles-du-travail.md).
 
