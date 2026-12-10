@@ -1,0 +1,782 @@
+# Catalogue arabe du backend de la plateforme multi-boutiques.
+msgid ""
+msgstr ""
+"Project-Id-Version: plateforme-multi-boutiques\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-10 16:07+0000\n"
+"PO-Revision-Date: 2026-11-21 14:02+0000\n"
+"Last-Translator: \n"
+"Language-Team: ar\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
+"&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+msgid "Administrateur"
+msgstr "المسؤول"
+
+msgid "Boutique"
+msgstr "متجر"
+
+msgid "e-mail"
+msgstr "البريد الإلكتروني"
+
+msgid "utilisateur"
+msgstr "مستخدم"
+
+msgid "utilisateurs"
+msgstr "المستخدمون"
+
+msgid "Inscription"
+msgstr "التسجيل"
+
+msgid "Réinitialisation du mot de passe"
+msgstr "إعادة تعيين كلمة المرور"
+
+msgid "Changement d'e-mail"
+msgstr "تغيير البريد الإلكتروني"
+
+msgid "code à usage unique"
+msgstr "رمز للاستخدام مرة واحدة"
+
+msgid "codes à usage unique"
+msgstr "رموز للاستخدام مرة واحدة"
+
+msgid "Le code comporte 6 chiffres."
+msgstr "يتكون الرمز من 6 أرقام."
+
+msgid "Les deux mots de passe ne correspondent pas."
+msgstr "كلمتا المرور غير متطابقتين."
+
+msgid "Le mot de passe actuel est incorrect."
+msgstr "كلمة المرور الحالية غير صحيحة."
+
+msgid "La nouvelle adresse doit être différente de l'adresse actuelle."
+msgstr "يجب أن يختلف العنوان الجديد عن العنوان الحالي."
+
+msgid "recharge"
+msgstr "تجديد"
+
+msgid "recharges"
+msgstr "التجديدات"
+
+msgid ""
+"Indiquez soit une durée en mois, soit une date cible, mais pas les deux."
+msgstr "حدد إما مدة بالأشهر أو تاريخًا مستهدفًا، وليس كليهما."
+
+msgid "La date de début doit précéder la date de fin."
+msgstr "يجب أن يسبق تاريخ البداية تاريخ النهاية."
+
+msgid "Le prix minimum doit être inférieur ou égal au prix maximum."
+msgstr "يجب أن يكون السعر الأدنى أقل من السعر الأقصى أو مساويًا له."
+
+#, python-format
+msgid "État inconnu : %(value)s."
+msgstr "حالة غير معروفة: %(value)s."
+
+msgid ""
+"La date cible doit être postérieure à la date d'expiration actuelle et à "
+"aujourd'hui."
+msgstr ""
+"يجب أن يكون التاريخ المستهدف بعد تاريخ انتهاء الصلاحية الحالي وبعد اليوم."
+
+msgid "Le fichier doit être un classeur Excel .xlsx."
+msgstr "يجب أن يكون الملف مصنف Excel بصيغة .xlsx."
+
+msgid "Le fichier Excel est illisible ou endommagé."
+msgstr "ملف Excel غير قابل للقراءة أو تالف."
+
+msgid "Le fichier Excel est trop volumineux une fois décompressé."
+msgstr "حجم ملف Excel كبير جدًا بعد فك ضغطه."
+
+msgid "La feuille « Produits » est absente du fichier Excel."
+msgstr "ورقة « Produits » غير موجودة في ملف Excel."
+
+#, python-format
+msgid "Colonnes manquantes dans la feuille « Produits » : %(columns)s."
+msgstr "أعمدة ناقصة في ورقة « Produits »: %(columns)s."
+
+msgid "La feuille « Produits » ne contient aucune ligne de produit."
+msgstr "لا تحتوي ورقة « Produits » على أي سطر منتج."
+
+#, python-format
+msgid "La feuille « Produits » contient plus de %(max)s lignes de produits."
+msgstr "تحتوي ورقة « Produits » على أكثر من %(max)s سطر منتجات."
+
+msgid "Le fichier des photos doit être une archive .zip."
+msgstr "يجب أن يكون ملف الصور أرشيفًا بصيغة .zip."
+
+msgid "L'archive ZIP est illisible ou endommagée."
+msgstr "أرشيف ZIP غير قابل للقراءة أو تالف."
+
+msgid "L'archive ZIP est protégée par un mot de passe."
+msgstr "أرشيف ZIP محمي بكلمة مرور."
+
+#, python-format
+msgid "L'archive ZIP contient plus de %(max)s fichiers."
+msgstr "يحتوي أرشيف ZIP على أكثر من %(max)s ملف."
+
+#, python-format
+msgid "Une fois décompressée, l'archive ZIP dépasse %(max)s Mo."
+msgstr "يتجاوز حجم أرشيف ZIP بعد فك ضغطه %(max)s ميغابايت."
+
+#, python-format
+msgid ""
+"L'archive ZIP contient une entrée interdite (chemin absolu, « .. » ou lien "
+"symbolique) : %(name)s"
+msgstr ""
+"يحتوي أرشيف ZIP على عنصر ممنوع (مسار مطلق أو « .. » أو رابط رمزي): %(name)s"
+
+msgid "Renseignez au moins un nom, en français ou en arabe."
+msgstr "أدخل اسمًا واحدًا على الأقل، بالفرنسية أو بالعربية."
+
+msgid "Le nom ne doit pas dépasser 150 caractères."
+msgstr "يجب ألا يتجاوز الاسم 150 حرفًا."
+
+msgid "La description ne doit pas dépasser 2 000 caractères."
+msgstr "يجب ألا يتجاوز الوصف 2000 حرف."
+
+msgid "Le prix est obligatoire."
+msgstr "السعر إلزامي."
+
+msgid "Le prix doit être un nombre entier."
+msgstr "يجب أن يكون السعر عددًا صحيحًا."
+
+msgid "Le prix doit être compris entre 1 et 100 000 000 MRU."
+msgstr "يجب أن يكون السعر بين 1 و100000000 أوقية."
+
+msgid "Le nom de la catégorie ne doit pas dépasser 60 caractères."
+msgstr "يجب ألا يتجاوز اسم الفئة 60 حرفًا."
+
+#, python-format
+msgid ""
+"La limite de 100 catégories est atteinte : la catégorie « %(category)s » ne "
+"peut pas être créée."
+msgstr ""
+"تم بلوغ الحد الأقصى البالغ 100 فئة: لا يمكن إنشاء الفئة « %(category)s »."
+
+msgid "Une image est obligatoire."
+msgstr "الصورة إلزامية."
+
+#, python-format
+msgid "Le fichier « %(filename)s » est absent du ZIP."
+msgstr "الملف « %(filename)s » غير موجود في أرشيف ZIP."
+
+#, python-format
+msgid "Plusieurs fichiers du ZIP portent le nom « %(filename)s »."
+msgstr "عدة ملفات في أرشيف ZIP تحمل الاسم « %(filename)s »."
+
+#, python-format
+msgid ""
+"Le fichier « %(filename)s » n'est pas une image JPEG, PNG ou WebP valide."
+msgstr "الملف « %(filename)s » ليس صورة صالحة بصيغة JPEG أو PNG أو WebP."
+
+#, python-format
+msgid "Le fichier « %(filename)s » dépasse 5 Mo."
+msgstr "يتجاوز حجم الملف « %(filename)s » 5 ميغابايت."
+
+msgid "La limite de 5 000 produits de la boutique est atteinte."
+msgstr "تم بلوغ الحد الأقصى البالغ 5000 منتج في المتجر."
+
+msgid "catégorie"
+msgstr "فئة"
+
+msgid "catégories"
+msgstr "الفئات"
+
+msgid "En attente"
+msgstr "قيد الانتظار"
+
+msgid "En cours"
+msgstr "قيد المعالجة"
+
+msgid "Terminé"
+msgstr "مكتمل"
+
+msgid "Échoué"
+msgstr "فشل"
+
+msgid "import de produits"
+msgstr "استيراد المنتجات"
+
+msgid "imports de produits"
+msgstr "عمليات استيراد المنتجات"
+
+msgid "Brouillon"
+msgstr "مسودة"
+
+msgid "Publié"
+msgstr "منشور"
+
+msgid "Saisie manuelle"
+msgstr "إدخال يدوي"
+
+msgid "Import"
+msgstr "استيراد"
+
+msgid "produit"
+msgstr "منتج"
+
+msgid "produits"
+msgstr "المنتجات"
+
+msgid "ligne d'import en erreur"
+msgstr "سطر استيراد به خطأ"
+
+msgid "lignes d'import en erreur"
+msgstr "أسطر استيراد بها أخطاء"
+
+msgid "Cette catégorie n'existe pas dans votre boutique."
+msgstr "هذه الفئة غير موجودة في متجرك."
+
+msgid "Une catégorie porte déjà ce nom dans votre boutique."
+msgstr "توجد فئة بهذا الاسم في متجرك بالفعل."
+
+msgid "Indiquez au moins un champ à modifier : category_id ou is_available."
+msgstr "حدّد حقلًا واحدًا على الأقل لتعديله: category_id أو is_available."
+
+msgid "Les fichiers de l'import sont illisibles."
+msgstr "ملفات الاستيراد غير قابلة للقراءة."
+
+msgid "Une erreur inattendue a interrompu l'import."
+msgstr "أوقف خطأ غير متوقع عملية الاستيراد."
+
+msgid "L'import a été interrompu avant la fin. Relancez-le."
+msgstr "توقف الاستيراد قبل اكتماله. أعد تشغيله."
+
+msgid "Opération impossible."
+msgstr "لا يمكن إجراء هذه العملية."
+
+msgid "Le code saisi est incorrect."
+msgstr "الرمز المدخل غير صحيح."
+
+msgid "Ce code a expiré ou n'est plus valable. Demandez un nouveau code."
+msgstr "انتهت صلاحية هذا الرمز أو لم يعد صالحًا. اطلب رمزًا جديدًا."
+
+msgid "Trop d'essais incorrects. Demandez un nouveau code."
+msgstr "عدد كبير من المحاولات الخاطئة. اطلب رمزًا جديدًا."
+
+msgid "Ce lien de réinitialisation est invalide ou a expiré."
+msgstr "رابط إعادة التعيين غير صالح أو منتهي الصلاحية."
+
+msgid "E-mail ou mot de passe incorrect."
+msgstr "البريد الإلكتروني أو كلمة المرور غير صحيحة."
+
+msgid "Session invalide ou expirée."
+msgstr "الجلسة غير صالحة أو منتهية."
+
+msgid "Votre adresse e-mail n'est pas encore vérifiée."
+msgstr "لم يتم التحقق من بريدك الإلكتروني بعد."
+
+msgid "Ce compte est bloqué. Contactez l'administrateur."
+msgstr "هذا الحساب محظور. تواصل مع المسؤول."
+
+msgid "Ce compte a expiré. Pour le recharger, contactez l'administrateur."
+msgstr "انتهت صلاحية هذا الحساب. لتجديده، تواصل مع المسؤول."
+
+msgid "Cette action n'est pas disponible dans l'état actuel de la boutique."
+msgstr "هذا الإجراء غير متاح في الحالة الحالية للمتجر."
+
+msgid "Cette adresse e-mail est déjà utilisée."
+msgstr "هذا البريد الإلكتروني مستخدم بالفعل."
+
+msgid "Cette adresse e-mail est déjà vérifiée."
+msgstr "تم التحقق من هذا البريد الإلكتروني بالفعل."
+
+msgid "Cette action n'est pas possible dans l'état actuel."
+msgstr "هذا الإجراء غير ممكن في الحالة الحالية."
+
+msgid "Cette étape de l'inscription n'est pas disponible maintenant."
+msgstr "هذه المرحلة من التسجيل غير متاحة الآن."
+
+msgid "La limite autorisée est atteinte."
+msgstr "تم بلوغ الحد المسموح به."
+
+msgid "Un import est déjà en cours."
+msgstr "هناك عملية استيراد جارية بالفعل."
+
+msgid "Certains produits du panier ne sont plus disponibles."
+msgstr "بعض منتجات السلة لم تعد متوفرة."
+
+msgid "Le fichier est trop volumineux."
+msgstr "حجم الملف كبير جدًا."
+
+msgid "Veuillez patienter avant de demander un nouveau code."
+msgstr "يرجى الانتظار قبل طلب رمز جديد."
+
+msgid "Les données envoyées sont invalides."
+msgstr "البيانات المرسلة غير صالحة."
+
+msgid "Authentification requise."
+msgstr "تسجيل الدخول مطلوب."
+
+msgid "Vous n'avez pas accès à cette ressource."
+msgstr "ليس لديك صلاحية الوصول إلى هذا المورد."
+
+msgid "Ressource introuvable."
+msgstr "المورد غير موجود."
+
+msgid "Méthode non autorisée."
+msgstr "الطريقة غير مسموح بها."
+
+msgid "Format de requête non pris en charge."
+msgstr "صيغة الطلب غير مدعومة."
+
+msgid "Format de réponse non disponible."
+msgstr "صيغة الرد غير متاحة."
+
+msgid "Trop de requêtes. Réessayez plus tard."
+msgstr "طلبات كثيرة جدًا. أعد المحاولة لاحقًا."
+
+msgid "Une erreur inattendue est survenue."
+msgstr "حدث خطأ غير متوقع."
+
+msgid "Langue inconnue : utilisez « fr » ou « ar »."
+msgstr "لغة غير معروفة: استخدم « fr » أو « ar »."
+
+msgid "paramètres de la plateforme"
+msgstr "إعدادات المنصة"
+
+msgid "Paramètres de la plateforme"
+msgstr "إعدادات المنصة"
+
+msgid "Boutique soumise"
+msgstr "تم إرسال المتجر"
+
+msgid "Boutique soumise à nouveau"
+msgstr "تمت إعادة إرسال المتجر"
+
+msgid "Boutique validée"
+msgstr "تم قبول المتجر"
+
+msgid "Boutique refusée"
+msgstr "تم رفض المتجر"
+
+msgid "Boutique bloquée"
+msgstr "تم حظر المتجر"
+
+msgid "Boutique débloquée"
+msgstr "تم رفع الحظر عن المتجر"
+
+msgid "Boutique rechargée"
+msgstr "تم تجديد المتجر"
+
+msgid "Produit retiré par l'administrateur"
+msgstr "منتج سحبه المسؤول"
+
+msgid "Paramètres modifiés"
+msgstr "تم تعديل الإعدادات"
+
+msgid "Connexion administrateur"
+msgstr "دخول المسؤول"
+
+msgid "Mot de passe réinitialisé"
+msgstr "تمت إعادة تعيين كلمة المرور"
+
+msgid "E-mail modifié"
+msgstr "تم تغيير البريد الإلكتروني"
+
+msgid "entrée d'audit"
+msgstr "سجل تدقيق"
+
+msgid "journal d'audit"
+msgstr "سجل التدقيق"
+
+#, python-format
+msgid ""
+"Bonjour, je souhaite recharger le compte de la boutique %(name)s (%(email)s)."
+msgstr "مرحبًا، أرغب في تجديد حساب المتجر %(name)s (%(email)s)."
+
+msgid "Saisissez un numéro mauritanien de 8 chiffres commençant par 2, 3 ou 4."
+msgstr "أدخل رقمًا موريتانيًا من 8 أرقام يبدأ بـ 2 أو 3 أو 4."
+
+msgid "Saisissez une couleur au format #RRGGBB."
+msgstr "أدخل لونًا بصيغة ‎#RRGGBB."
+
+msgid "Le fichier doit être une image JPEG, PNG ou WebP valide."
+msgstr "يجب أن يكون الملف صورة صالحة بصيغة JPEG أو PNG أو WebP."
+
+msgid "L'image dépasse les dimensions autorisées."
+msgstr "أبعاد الصورة تتجاوز الحد المسموح به."
+
+msgid "Nouvelle boutique à valider"
+msgstr "متجر جديد بانتظار القبول"
+
+msgid "Compte rechargé"
+msgstr "تم تجديد الحساب"
+
+msgid "Rappel d'expiration"
+msgstr "تذكير بانتهاء الصلاحية"
+
+msgid "Nouvelle commande"
+msgstr "طلب جديد"
+
+msgid "Import terminé"
+msgstr "اكتمل الاستيراد"
+
+msgid "Import échoué"
+msgstr "فشل الاستيراد"
+
+msgid "Produit retiré"
+msgstr "تم سحب المنتج"
+
+msgid "notification"
+msgstr "إشعار"
+
+msgid "notifications"
+msgstr "الإشعارات"
+
+msgid "Valeur attendue : true ou false."
+msgstr "القيمة المتوقعة: true أو false."
+
+#, python-format
+msgid "La boutique %(shop_name)s attend votre validation."
+msgstr "المتجر %(shop_name)s بانتظار قبولك."
+
+#, python-format
+msgid "La boutique %(shop_name)s a renvoyé sa demande de validation."
+msgstr "أعاد المتجر %(shop_name)s إرسال طلب القبول."
+
+#, python-format
+msgid "Votre boutique est validée. Elle est active jusqu'au %(expires_at)s."
+msgstr "تم قبول متجرك. وهو نشط حتى %(expires_at)s."
+
+msgid "Demande refusée"
+msgstr "تم رفض الطلب"
+
+#, python-format
+msgid "Votre demande a été refusée : %(reason)s"
+msgstr "تم رفض طلبك: %(reason)s"
+
+msgid "Votre boutique a été débloquée."
+msgstr "تم رفع الحظر عن متجرك."
+
+#, python-format
+msgid "Votre compte est rechargé jusqu'au %(new_expires_at)s."
+msgstr "تم تجديد حسابك حتى %(new_expires_at)s."
+
+msgid "Votre compte expire bientôt"
+msgstr "تنتهي صلاحية حسابك قريبًا"
+
+#, python-format
+msgid "Votre compte expire dans %(days_left)s jour, le %(expires_at)s."
+msgid_plural "Votre compte expire dans %(days_left)s jours, le %(expires_at)s."
+msgstr[0] "تنتهي صلاحية حسابك اليوم، %(expires_at)s."
+msgstr[1] "تنتهي صلاحية حسابك خلال يوم واحد، في %(expires_at)s."
+msgstr[2] "تنتهي صلاحية حسابك خلال يومين، في %(expires_at)s."
+msgstr[3] "تنتهي صلاحية حسابك خلال %(days_left)s أيام، في %(expires_at)s."
+msgstr[4] "تنتهي صلاحية حسابك خلال %(days_left)s يومًا، في %(expires_at)s."
+msgstr[5] "تنتهي صلاحية حسابك خلال %(days_left)s يوم، في %(expires_at)s."
+
+#, python-format
+msgid "Commande %(reference)s de %(customer_name)s : %(total_amount)s MRU."
+msgstr "الطلب %(reference)s من %(customer_name)s: %(total_amount)s أوقية."
+
+#, python-format
+msgid ""
+"Produits créés en brouillon : %(success_count)s. Lignes en erreur : "
+"%(error_count)s."
+msgstr ""
+"المنتجات المنشأة كمسودات: %(success_count)s. الأسطر التي بها أخطاء: "
+"%(error_count)s."
+
+#, python-format
+msgid "L'import n'a pas pu être traité : %(failure_reason)s"
+msgstr "تعذرت معالجة الاستيراد: %(failure_reason)s"
+
+#, python-format
+msgid ""
+"Le produit %(product_name)s a été retiré par l'administrateur : %(reason)s"
+msgstr "سحب المسؤول المنتج %(product_name)s: %(reason)s"
+
+msgid "Notification"
+msgstr "إشعار"
+
+#, python-format
+msgid "Statut inconnu : %(value)s."
+msgstr "حالة الطلب غير معروفة: %(value)s."
+
+msgid "La date de début doit être antérieure ou égale à la date de fin."
+msgstr "يجب أن يكون تاريخ البداية قبل تاريخ النهاية أو مساويًا له."
+
+msgid "Nouvelle"
+msgstr "جديد"
+
+msgid "Confirmée"
+msgstr "مؤكد"
+
+msgid "Livrée"
+msgstr "تم التسليم"
+
+msgid "Refusée"
+msgstr "مرفوض"
+
+msgid "commande"
+msgstr "طلب"
+
+msgid "commandes"
+msgstr "الطلبات"
+
+msgid "ligne de commande"
+msgstr "سطر طلب"
+
+msgid "lignes de commande"
+msgstr "أسطر الطلب"
+
+msgid "Un même produit ne peut apparaître qu'une fois dans le panier."
+msgstr "لا يمكن أن يظهر المنتج نفسه إلا مرة واحدة في السلة."
+
+msgid "Le panier doit être une liste JSON de produits."
+msgstr "يجب أن تكون السلة قائمة منتجات بصيغة JSON."
+
+msgid "Cette banque n'existe pas dans cette boutique."
+msgstr "هذا البنك غير موجود في هذا المتجر."
+
+#, python-format
+msgid "Bonjour, j'ai passé la commande %(reference)s."
+msgstr "مرحبا، لقد قدمت الطلب %(reference)s."
+
+#, python-format
+msgid "Bonjour %(name)s, concernant votre commande %(reference)s."
+msgstr "مرحبا %(name)s، بخصوص طلبك %(reference)s."
+
+msgid "Saisissez un mois au format AAAA-MM."
+msgstr "أدخل شهرًا بصيغة AAAA-MM."
+
+msgid "Le mois demandé n'a pas encore commencé."
+msgstr "الشهر المطلوب لم يبدأ بعد."
+
+#, python-format
+msgid ""
+"Le montant payé ne peut pas dépasser le total de la commande (%(total)s MRU)."
+msgstr "لا يمكن أن يتجاوز المبلغ المدفوع إجمالي الطلب (%(total)s أوقية)."
+
+msgid "Grille"
+msgstr "شبكة"
+
+msgid "Liste"
+msgstr "قائمة"
+
+msgid "Magazine"
+msgstr "مجلة"
+
+msgid "Minimal"
+msgstr "بسيط"
+
+msgid "modèle de design"
+msgstr "نموذج تصميم"
+
+msgid "modèles de design"
+msgstr "نماذج التصميم"
+
+msgid "Inscription en cours"
+msgstr "التسجيل جارٍ"
+
+msgid "En attente de validation"
+msgstr "بانتظار القبول"
+
+msgid "Active"
+msgstr "نشط"
+
+msgid "Expirée"
+msgstr "منتهي الصلاحية"
+
+msgid "Bloquée"
+msgstr "محظور"
+
+msgid "Vérification de l'e-mail"
+msgstr "التحقق من البريد الإلكتروني"
+
+msgid "Choix du design"
+msgstr "اختيار التصميم"
+
+msgid "Acceptation des conditions"
+msgstr "قبول الشروط"
+
+msgid "Validée"
+msgstr "مقبول"
+
+msgid "boutique"
+msgstr "متجر"
+
+msgid "boutiques"
+msgstr "المتاجر"
+
+msgid "compte bancaire"
+msgstr "حساب بنكي"
+
+msgid "comptes bancaires"
+msgstr "الحسابات البنكية"
+
+msgid "Ce modèle de design n'existe pas ou n'est plus proposé."
+msgstr "نموذج التصميم هذا غير موجود أو لم يعد متاحًا."
+
+msgid "Envoyez au moins une face de la carte d'identité."
+msgstr "أرسل وجهًا واحدًا على الأقل من بطاقة التعريف."
+
+msgid "Vous devez accepter les conditions pour continuer."
+msgstr "يجب عليك قبول الشروط للمتابعة."
+
+msgid "Cette banque avec ce code de paiement est déjà enregistrée."
+msgstr "هذا البنك مع رمز الدفع هذا مسجل مسبقًا."
+
+msgid "Francais"
+msgstr "الفرنسية"
+
+msgid "Arabe"
+msgstr "العربية"
+
+msgid "Bonjour,"
+msgstr "مرحبًا،"
+
+#, python-format
+msgid "L'adresse e-mail de votre compte a été remplacée par %(new_email)s."
+msgstr "تم تغيير البريد الإلكتروني لحسابك إلى %(new_email)s."
+
+msgid ""
+"Si vous n'êtes pas à l'origine de ce changement, contactez immédiatement "
+"l'administrateur de la plateforme."
+msgstr "إذا لم تقم بهذا التغيير، فتواصل فورًا مع مسؤول المنصة."
+
+msgid "Votre adresse e-mail a été modifiée"
+msgstr "تم تغيير بريدك الإلكتروني"
+
+#, python-format
+msgid ""
+"Le compte de votre boutique %(shop_name)s expire le %(expires_at)s (jours "
+"restants : %(days_left)s)."
+msgstr ""
+"تنتهي صلاحية حساب متجرك %(shop_name)s في %(expires_at)s (الأيام المتبقية: "
+"%(days_left)s)."
+
+msgid ""
+"Pour éviter l'interruption de votre boutique, rechargez votre compte depuis "
+"l'onglet « Charger mon compte »."
+msgstr "لتجنب توقف متجرك، جدّد حسابك من تبويب « تجديد حسابي »."
+
+#, python-format
+msgid ""
+"Votre boutique %(shop_name)s a reçu une nouvelle commande : %(reference)s."
+msgstr "تلقى متجرك %(shop_name)s طلبًا جديدًا: %(reference)s."
+
+#, python-format
+msgid ""
+"Client : %(customer_name)s (%(customer_phone)s). Total : %(total_amount)s "
+"MRU. Montant payé déclaré : %(amount_paid)s MRU."
+msgstr ""
+"الزبون: %(customer_name)s (%(customer_phone)s). الإجمالي: %(total_amount)s "
+"أوقية. المبلغ المدفوع المصرح به: %(amount_paid)s أوقية."
+
+msgid ""
+"Vérifiez la capture du paiement dans votre tableau de bord, puis confirmez "
+"ou refusez la commande."
+msgstr "تحقق من صورة إيصال الدفع في لوحة التحكم، ثم أكد الطلب أو ارفضه."
+
+#, python-format
+msgid "Nouvelle commande %(reference)s"
+msgstr "طلب جديد %(reference)s"
+
+#, python-format
+msgid "Votre code pour confirmer cette nouvelle adresse est : %(code)s"
+msgstr "رمز تأكيد عنوانك الجديد هو: %(code)s"
+
+#, python-format
+msgid "Ce code est valable %(minutes)s minutes. Ne le communiquez à personne."
+msgstr "هذا الرمز صالح لمدة %(minutes)s دقائق. لا تشاركه مع أي شخص."
+
+msgid "Si vous n'avez pas demandé ce changement, ignorez ce message."
+msgstr "إذا لم تطلب هذا التغيير، فتجاهل هذه الرسالة."
+
+msgid "Confirmez votre nouvelle adresse e-mail"
+msgstr "أكّد بريدك الإلكتروني الجديد"
+
+#, python-format
+msgid "Votre code pour réinitialiser votre mot de passe est : %(code)s"
+msgstr "رمز إعادة تعيين كلمة المرور هو: %(code)s"
+
+msgid ""
+"Si vous n'avez pas demandé de réinitialisation, ignorez ce message : votre "
+"mot de passe reste inchangé."
+msgstr "إذا لم تطلب إعادة التعيين، فتجاهل هذه الرسالة: كلمة مرورك لم تتغير."
+
+msgid "Réinitialisation de votre mot de passe"
+msgstr "إعادة تعيين كلمة المرور"
+
+#, python-format
+msgid "Votre code de vérification est : %(code)s"
+msgstr "رمز التحقق الخاص بك هو: %(code)s"
+
+msgid "Si vous n'avez pas créé de boutique, ignorez ce message."
+msgstr "إذا لم تقم بإنشاء متجر، فتجاهل هذه الرسالة."
+
+msgid "Votre code de vérification"
+msgstr "رمز التحقق الخاص بك"
+
+#, python-format
+msgid "Votre boutique %(shop_name)s a été validée par l'administrateur."
+msgstr "قبل المسؤول متجرك %(shop_name)s."
+
+#, python-format
+msgid ""
+"Elle est active gratuitement jusqu'au %(expires_at)s. Pour continuer "
+"ensuite, rechargez votre compte depuis l'onglet « Charger mon compte »."
+msgstr ""
+"متجرك نشط مجانًا حتى %(expires_at)s. للاستمرار بعد ذلك، جدّد حسابك من تبويب "
+"« تجديد حسابي »."
+
+msgid "Votre boutique est validée"
+msgstr "تم قبول متجرك"
+
+#, python-format
+msgid "Votre boutique %(shop_name)s a été bloquée par l'administrateur."
+msgstr "حظر المسؤول متجرك %(shop_name)s."
+
+#, python-format
+msgid "Motif : %(reason)s"
+msgstr "السبب: %(reason)s"
+
+msgid ""
+"Vos données sont conservées. Pour plus d'informations, contactez "
+"l'administration."
+msgstr "بياناتك محفوظة. لمزيد من المعلومات، تواصل مع الإدارة."
+
+msgid "Votre boutique a été bloquée"
+msgstr "تم حظر متجرك"
+
+#, python-format
+msgid "Le compte de votre boutique %(shop_name)s a été rechargé."
+msgstr "تم تجديد حساب متجرك %(shop_name)s."
+
+#, python-format
+msgid ""
+"Ancienne date d'expiration : %(previous_expires_at)s. Nouvelle date "
+"d'expiration : %(new_expires_at)s."
+msgstr ""
+"تاريخ الانتهاء السابق: %(previous_expires_at)s. تاريخ الانتهاء الجديد: "
+"%(new_expires_at)s."
+
+msgid "Votre compte a été rechargé"
+msgstr "تم تجديد حسابك"
+
+#, python-format
+msgid "La demande de validation de votre boutique %(shop_name)s a été refusée."
+msgstr "تم رفض طلب قبول متجرك %(shop_name)s."
+
+msgid ""
+"Corrigez votre profil depuis votre espace, puis cliquez sur « Renvoyer la "
+"demande de validation »."
+msgstr "صحّح ملفك من مساحتك، ثم اضغط على « إعادة إرسال طلب القبول »."
+
+msgid "Votre demande de validation a été refusée"
+msgstr "تم رفض طلب القبول"
+
+#, python-format
+msgid ""
+"Votre boutique %(shop_name)s a été débloquée. Vous pouvez de nouveau vous "
+"connecter."
+msgstr "تم رفع الحظر عن متجرك %(shop_name)s. يمكنك تسجيل الدخول من جديد."
+
+msgid "Votre boutique a été débloquée"
+msgstr "تم رفع الحظر عن متجرك"
