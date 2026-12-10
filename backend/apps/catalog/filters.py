@@ -16,7 +16,7 @@ from drf_spectacular.utils import extend_schema_field
 
 from apps.core.text import normalize_search_text
 
-from .models import Category, Product
+from .models import Category, ImportErrorRow, Product
 from .services import PRODUCT_CATEGORY_UNKNOWN
 
 SEARCH_MAX_LENGTH = 100
@@ -142,3 +142,19 @@ class ProductFilterSet(django_filters.FilterSet):
     def filter_ordering(self, queryset: QuerySet, name: str, value: str) -> QuerySet:
         """Tri demande, puis `id` dans le meme sens (ordre stable entre les pages)."""
         return queryset.order_by(value, "-id" if value.startswith("-") else "id")
+
+
+class ImportErrorRowFilterSet(django_filters.FilterSet):
+    """Parametres de GET /shop/products/import/errors/ (liste 2).
+
+    Le queryset recu part deja de `request.shop` : l'import d'une autre boutique
+    donne une liste vide, sans divulguer son existence.
+    """
+
+    job = IntegerFilter(
+        field_name="job_id", min_value=1, label="Identifiant d'un import (entier ≥ 1)."
+    )
+
+    class Meta:
+        model = ImportErrorRow
+        fields: list = []
