@@ -1,0 +1,5 @@
+# Résultats de Playwright (captures, vidéos, traces, rapport HTML).
+/playwright-report/
+/test-results/
+/blob-report/
+/playwright/.cache/

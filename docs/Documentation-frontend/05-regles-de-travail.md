@@ -153,7 +153,7 @@ Si B n'a **pas besoin** du code de A, on crée B **depuis `dev`** (§2) : c'est 
 | Traductions | Chaque fonctionnalité a **ses propres** fichiers `src/features/<f>/locales/fr.json` et `ar.json`. Seuls les textes communs sont dans `src/shared/i18n/` |
 | Routes | Chaque fonctionnalité exporte `routes.tsx` ; `app/router.tsx` ne fait que les assembler (une ligne par fonctionnalité) |
 | Gestionnaires MSW | Un fichier `handlers.ts` par fonctionnalité, assemblés dans `src/test/server.ts` |
-| `package.json` / `package-lock.json` | Une nouvelle dépendance est annoncée à l'équipe. En cas de conflit sur le *lockfile* : prendre la version de `dev`, puis relancer `npm install` (ne jamais résoudre un *lockfile* à la main) |
+| `package.json` / `package-lock.json` | Une nouvelle dépendance est annoncée à l'équipe. En cas de conflit sur le *lockfile* : prendre la version de `dev`, puis relancer `npm install` (ne jamais résoudre un *lockfile* à la main). Après un ajout de dépendance sous Windows, vérifier `docker build --target deps` avant de pousser |
 | `schema.d.ts` (types de l'API) | Jamais modifié à la main : en cas de conflit, le régénérer avec `npm run api:types` |
 | `tokens.css` | Modifié seulement par la phase 2 ou par une branche `chore/design-system-…` annoncée |
 

@@ -162,7 +162,7 @@ frontend/
     └── test/                   configuration Vitest, serveur MSW, utilitaires de rendu
 ```
 
-Règles d'import (vérifiées par ESLint, `import/no-restricted-paths`) :
+Règles d'import (vérifiées par ESLint, plugin `eslint-plugin-boundaries`, règle `boundaries/dependencies`) :
 - `design-system` n'importe rien de `features` ;
 - une fonctionnalité n'importe pas les fichiers internes d'une autre : seulement son `index.ts` ;
 - `shared` n'importe pas `features`.
@@ -284,5 +284,5 @@ Après la fusion du socle, le responsable du dépôt ajoute `front-lint`, `front
 | `test` / `test:watch` | `vitest run` / `vitest` |
 | `check:bundle` | `node scripts/check-bundle-size.mjs` (budget du bundle initial : 200 Ko gzip) |
 | `test:e2e` (phase 14) | `playwright test` |
-| `api:types` (phase 2) | `openapi-typescript http://localhost:8000/api/schema/ -o src/shared/api/schema.d.ts` |
+| `api:types` (phase 1) | `openapi-typescript http://localhost:8000/api/schema/ -o src/shared/api/schema.d.ts` |
 | `i18n:check` (phase 3) | Script qui compare les clés FR et AR |

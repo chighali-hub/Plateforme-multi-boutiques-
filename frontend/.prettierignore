@@ -2,3 +2,7 @@ dist
 coverage
 node_modules
 package-lock.json
+playwright-report
+test-results
+# Fichier généré par npm run api:types : jamais reformaté ni modifié à la main.
+src/shared/api/schema.d.ts
