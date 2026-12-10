@@ -372,7 +372,7 @@ Le nom de la boutique est commun aux deux langues, donc une boutique nommée « 
 |---|---|---|
 | Notification | `notify(user, NotificationType.ORDER_NEW, data={...})` | Crée la ligne ; jamais d'envoi synchrone |
 | Notification aux admins | `notify_admins(type, data)` | Une ligne par admin actif |
-| E-mail | `send_templated_email.delay(to, "emails/order_new", context, language)` | Tâche Celery, 3 tentatives avec attente croissante |
+| E-mail | `send_templated_email.delay(to, "emails/shop_approved", context, language)` | Tâche Celery, 3 tentatives avec attente croissante |
 | Audit | `log_action(actor, AuditAction.SHOP_APPROVED, target=shop, metadata={...}, request=request)` | Enregistre l'IP |
 
 - Les notifications, e-mails et entrées d'audit déclenchés par un service sont émis dans `transaction.on_commit(...)` : rien n'est envoyé si la transaction échoue.

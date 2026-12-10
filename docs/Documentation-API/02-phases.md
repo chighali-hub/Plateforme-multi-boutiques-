@@ -250,7 +250,7 @@ Une phase n'est fusionnée que si **toutes** ces conditions sont remplies :
 `POST /public/shops/{slug}/orders/`, `POST /public/orders/track/`, `GET /shop/orders/`, `GET /shop/orders/{id}/`, `GET /shop/orders/{id}/payment-proof/`, `POST /shop/orders/{id}/confirm/`, `POST /shop/orders/{id}/deliver/`, `POST /shop/orders/{id}/reject/`, `GET /shop/dashboard/`.
 
 **Tâches**
-1. Soumission de commande transactionnelle : recalcul avec `compute_cart` de la phase 1, `409 CART_CHANGED`, copies des produits, référence, capture en stockage privé, notification `ORDER_NEW`, e-mail à la boutique, limites de débit (IP et téléphone).
+1. Soumission de commande transactionnelle : recalcul avec `compute_cart` de la phase 1, `409 CART_CHANGED`, copies des produits, référence, capture en stockage privé, notification `ORDER_NEW` (sans e-mail, RG-48), limites de débit (IP et téléphone).
 2. Suivi public par téléphone + références sans divulgation.
 3. Liste et détail des commandes de la boutique avec filtres ; lien WhatsApp vers le client.
 4. Transitions de statut (RG-47) avec verrou de ligne.

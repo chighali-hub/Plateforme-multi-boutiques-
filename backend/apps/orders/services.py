@@ -18,7 +18,6 @@ from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import ValidationError
 
 from apps.catalog.models import Product
-from apps.core.emails import send_templated_email
 from apps.core.exceptions import CartChanged, InvalidStateTransition
 from apps.core.images import sanitize_private_image
 from apps.core.models import PlatformSettings
@@ -48,24 +47,6 @@ def _process_payment_proof(upload: File):
         return sanitize_private_image(upload)
     except DjangoValidationError as error:
         raise ValidationError({"payment_proof": error.messages}) from None
-
-
-def _email_shop_on_commit(order: Order) -> None:
-    """E-mail « nouvelle commande » a la boutique, apres la validation de la transaction.
-
-    Le client n'est pas l'utilisateur concerne : le message est en francais et en arabe.
-    """
-    shop = order.shop
-    to = shop.owner.email
-    context = {
-        "shop_name": shop.name,
-        "reference": order.reference,
-        "customer_name": order.customer_name,
-        "customer_phone": order.customer_phone,
-        "total_amount": order.total_amount,
-        "amount_paid": order.amount_paid,
-    }
-    transaction.on_commit(lambda: send_templated_email.delay(to, "emails/order_new", context, None))
 
 
 def submit_order(
@@ -150,6 +131,8 @@ def submit_order(
                 )
                 for line in cart.lines
             )
+            # Seule la notification du tableau de bord previent la boutique (RG-48) :
+            # aucun e-mail n'est envoye pour une nouvelle commande.
             notify(
                 shop.owner,
                 NotificationType.ORDER_NEW,
@@ -160,7 +143,6 @@ def submit_order(
                     "customer_name": order.customer_name,
                 },
             )
-            _email_shop_on_commit(order)
     except BaseException:
         if stored:
             stored.storage.delete(stored.name)

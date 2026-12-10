@@ -221,7 +221,7 @@ def test_shop_cannot_delete_other_shop_product(shop_client, other_shop_client, m
 - Devis : prix envoyés par le client ignorés, produits indisponibles, acompte.
 
 ### Phase 8 — Commandes
-- Soumission : commande + lignes + copies, référence au format `CMD-AAAA-NNNNNN`, capture en stockage privé, notification `ORDER_NEW`, e-mail à la boutique.
+- Soumission : commande + lignes + copies, référence au format `CMD-AAAA-NNNNNN`, capture en stockage privé, notification `ORDER_NEW`, **aucun** e-mail envoyé (RG-48).
 - `409 CART_CHANGED` si un produit est dépublié entre le devis et la commande.
 - `amount_paid` inférieur à l'acompte accepté (RG-44) ; supérieur au total refusé.
 - Suivi : bon téléphone → résultat ; mauvais téléphone → absent ; motif de refus visible.

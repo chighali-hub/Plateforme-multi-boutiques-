@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: plateforme-multi-boutiques\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 16:07+0000\n"
+"POT-Creation-Date: 2026-12-10 18:39+0000\n"
 "PO-Revision-Date: 2026-11-21 14:02+0000\n"
 "Last-Translator: \n"
 "Language-Team: ar\n"
@@ -655,28 +655,6 @@ msgid ""
 "Pour éviter l'interruption de votre boutique, rechargez votre compte depuis "
 "l'onglet « Charger mon compte »."
 msgstr "لتجنب توقف متجرك، جدّد حسابك من تبويب « تجديد حسابي »."
-
-#, python-format
-msgid ""
-"Votre boutique %(shop_name)s a reçu une nouvelle commande : %(reference)s."
-msgstr "تلقى متجرك %(shop_name)s طلبًا جديدًا: %(reference)s."
-
-#, python-format
-msgid ""
-"Client : %(customer_name)s (%(customer_phone)s). Total : %(total_amount)s "
-"MRU. Montant payé déclaré : %(amount_paid)s MRU."
-msgstr ""
-"الزبون: %(customer_name)s (%(customer_phone)s). الإجمالي: %(total_amount)s "
-"أوقية. المبلغ المدفوع المصرح به: %(amount_paid)s أوقية."
-
-msgid ""
-"Vérifiez la capture du paiement dans votre tableau de bord, puis confirmez "
-"ou refusez la commande."
-msgstr "تحقق من صورة إيصال الدفع في لوحة التحكم، ثم أكد الطلب أو ارفضه."
-
-#, python-format
-msgid "Nouvelle commande %(reference)s"
-msgstr "طلب جديد %(reference)s"
 
 #, python-format
 msgid "Votre code pour confirmer cette nouvelle adresse est : %(code)s"
