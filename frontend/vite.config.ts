@@ -36,6 +36,10 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
+    // Tests Vitest : code de src/ et test de la règle de frontières.
+    // Les scénarios Playwright de e2e/ sont lancés par Playwright, jamais par Vitest.
+    include: ["src/**/*.test.{ts,tsx}", "eslint-rules/**/*.test.ts"],
+    exclude: ["e2e/**", "node_modules/**"],
     css: true,
     coverage: {
       provider: "v8",

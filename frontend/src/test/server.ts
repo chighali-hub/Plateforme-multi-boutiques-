@@ -1,0 +1,20 @@
+/**
+ * Serveur MSW des tests Vitest : simule l'API au niveau réseau
+ * (docs/Documentation-frontend/06-strategie-de-tests.md §2-3).
+ *
+ * Chaque fonctionnalité déclare ses réponses dans son propre fichier
+ * `src/features/<f>/handlers.ts` et les ajoute ici, une ligne par fonctionnalité
+ * (05-regles-de-travail.md §5) :
+ *
+ *   import { catalogHandlers } from "@/features/shop-catalog/handlers";
+ *   export const handlers = [...catalogHandlers];
+ *
+ * Un test peut remplacer une réponse pour son seul cas avec `server.use(...)` :
+ * les remplacements sont annulés après chaque test (src/test/setup.ts).
+ */
+import type { RequestHandler } from "msw";
+import { setupServer } from "msw/node";
+
+export const handlers: RequestHandler[] = [];
+
+export const server = setupServer(...handlers);

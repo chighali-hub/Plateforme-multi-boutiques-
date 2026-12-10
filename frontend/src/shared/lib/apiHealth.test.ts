@@ -1,35 +1,52 @@
-import { describe, expect, it, vi } from "vitest";
+import { http, HttpResponse } from "msw";
+import { describe, expect, it } from "vitest";
+
+import { server } from "@/test/server";
 
 import { API_BASE_URL, fetchApiStatus } from "./apiHealth";
 
-const respond = (body: unknown, ok = true) =>
-  vi.spyOn(globalThis, "fetch").mockResolvedValue({ ok, json: async () => body } as Response);
+// Exemple de test avec MSW : l'API est simulée au niveau réseau, le vrai `fetch` est appelé
+// (06-strategie-de-tests.md §3, règle 2).
+const HEALTH_URL = "*/api/v1/health/";
 
 describe("état de l'API", () => {
   it("appelle /api/v1/health/ par défaut", async () => {
-    const fetchMock = respond({ status: "ok" });
+    const calls: string[] = [];
+    server.use(
+      http.get(HEALTH_URL, ({ request }) => {
+        calls.push(new URL(request.url).pathname);
+        return HttpResponse.json({ status: "ok" });
+      }),
+    );
     await fetchApiStatus();
     expect(API_BASE_URL).toBe("/api/v1");
-    expect(fetchMock).toHaveBeenCalledWith("/api/v1/health/", { signal: undefined });
+    expect(calls).toEqual(["/api/v1/health/"]);
   });
 
   it("renvoie « ok » quand l'API répond status ok", async () => {
-    respond({ status: "ok" });
+    server.use(http.get(HEALTH_URL, () => HttpResponse.json({ status: "ok" })));
     await expect(fetchApiStatus()).resolves.toBe("ok");
   });
 
   it("renvoie « unreachable » sur une réponse en erreur", async () => {
-    respond({ status: "ok" }, false);
+    server.use(
+      http.get(HEALTH_URL, () =>
+        HttpResponse.json(
+          { error: { code: "SERVER_ERROR", message: "Erreur inattendue." } },
+          { status: 500 },
+        ),
+      ),
+    );
     await expect(fetchApiStatus()).resolves.toBe("unreachable");
   });
 
   it("renvoie « unreachable » sur un corps inattendu", async () => {
-    respond({ etat: "ok" });
+    server.use(http.get(HEALTH_URL, () => HttpResponse.json({ etat: "ok" })));
     await expect(fetchApiStatus()).resolves.toBe("unreachable");
   });
 
   it("renvoie « unreachable » si le réseau échoue", async () => {
-    vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("réseau"));
+    server.use(http.get(HEALTH_URL, () => HttpResponse.error()));
     await expect(fetchApiStatus()).resolves.toBe("unreachable");
   });
 });
