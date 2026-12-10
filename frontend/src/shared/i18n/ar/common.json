@@ -1,0 +1,62 @@
+{
+  "app": {
+    "name": "منصة المتاجر المتعددة",
+    "skipToContent": "الانتقال إلى المحتوى",
+    "documentTitle": "{{page}} · {{app}}"
+  },
+  "language": {
+    "label": "اللغة",
+    "fr": "Français",
+    "ar": "العربية"
+  },
+  "theme": {
+    "label": "المظهر",
+    "system": "النظام",
+    "light": "فاتح",
+    "dark": "داكن"
+  },
+  "space": {
+    "shop": "فضاء المتجر",
+    "admin": "الإدارة"
+  },
+  "nav": {
+    "main": "التنقل الرئيسي",
+    "openMenu": "فتح القائمة",
+    "closeMenu": "إغلاق القائمة",
+    "home": "الرئيسية",
+    "createShop": "أنشئ متجرك",
+    "login": "تسجيل الدخول",
+    "viewMyShop": "عرض متجري",
+    "notifications": "الإشعارات",
+    "shop": {
+      "dashboard": "لوحة التحكم",
+      "orders": "الطلبات",
+      "products": "المنتجات",
+      "categories": "الفئات",
+      "import": "الاستيراد الجماعي",
+      "recharge": "شحن حسابي",
+      "profile": "الملف الشخصي",
+      "settings": "الإعدادات"
+    },
+    "admin": {
+      "dashboard": "لوحة التحكم",
+      "shops": "المتاجر",
+      "recharges": "عمليات الشحن",
+      "audit": "سجل التدقيق",
+      "settings": "الإعدادات"
+    }
+  },
+  "session": {
+    "loading": "جارٍ تحميل جلستك…",
+    "logout": "تسجيل الخروج",
+    "logoutConfirmTitle": "تسجيل الخروج؟",
+    "logoutConfirmText": "سيتعين عليك إدخال بريدك الإلكتروني وكلمة المرور من جديد.",
+    "cancel": "إلغاء"
+  },
+  "placeholder": {
+    "text": "ستتوفر هذه الصفحة قريبًا."
+  },
+  "pages": {
+    "notFound": "الصفحة غير موجودة"
+  }
+}

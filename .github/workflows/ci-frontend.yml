@@ -60,6 +60,9 @@ jobs:
       - name: Verification des types (TypeScript)
         run: npm run typecheck
 
+      - name: Traductions FR et AR identiques
+        run: npm run i18n:check
+
       - name: Audit des dependances (vulnerabilites hautes et critiques)
         run: npm audit --audit-level=high
 
