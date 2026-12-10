@@ -1,0 +1,10 @@
+{
+  "titles": {
+    "register": "أنشئ متجرك",
+    "verifyEmail": "التحقق من البريد الإلكتروني",
+    "login": "تسجيل الدخول",
+    "forgotPassword": "نسيت كلمة المرور",
+    "accountExpired": "الحساب منتهي الصلاحية",
+    "accountBlocked": "الحساب محظور"
+  }
+}

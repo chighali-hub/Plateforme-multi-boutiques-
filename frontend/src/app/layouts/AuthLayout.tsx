@@ -1,0 +1,39 @@
+import { useTranslation } from "react-i18next";
+import { Link, Outlet } from "react-router";
+
+import { LanguageSwitch } from "./controls/LanguageSwitch";
+import { ThemeSelect } from "./controls/ThemeSelect";
+import { MAIN_CONTENT_ID, SkipLink } from "./SkipLink";
+
+/**
+ * Coquille des pages de connexion et d'inscription : en-tête réduit, contenu centré.
+ * `space` donne l'apparence de l'espace concerné (`shop` : Oasis ; `admin` : Registre, 09 §2.4).
+ */
+export function AuthLayout({ space }: { space: "shop" | "admin" }) {
+  const { t } = useTranslation();
+  return (
+    <div data-space={space} className="flex min-h-dvh flex-col bg-bg text-text">
+      <SkipLink />
+      <header className="border-b border-border bg-surface">
+        <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
+          {space === "shop" ? (
+            <Link to="/" className="me-auto text-lg font-bold text-primary">
+              {t("app.name")}
+            </Link>
+          ) : (
+            <p className="me-auto text-lg font-bold text-primary">{t("space.admin")}</p>
+          )}
+          <LanguageSwitch />
+          <ThemeSelect />
+        </div>
+      </header>
+      <main
+        id={MAIN_CONTENT_ID}
+        tabIndex={-1}
+        className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center p-4"
+      >
+        <Outlet />
+      </main>
+    </div>
+  );
+}

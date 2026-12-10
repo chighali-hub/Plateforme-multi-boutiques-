@@ -5,14 +5,26 @@ import "@/design-system/tokens.css";
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { RouterProvider } from "react-router/dom";
 
-import { App } from "@/App";
+import { Providers } from "@/app/providers";
+import { createAppRouter } from "@/app/router";
+import { bootstrapSession, installSession } from "@/shared/auth";
 
 const container = document.getElementById("root");
 if (!container) throw new Error("Élément #root introuvable dans index.html.");
 
+// Session branchée sur le client HTTP et les autres onglets, puis rétablie depuis le
+// `refresh` stocké (07 §4) ; les gardes attendent la fin de ce démarrage.
+installSession();
+void bootstrapSession();
+
+const router = createAppRouter();
+
 createRoot(container).render(
   <StrictMode>
-    <App />
+    <Providers>
+      <RouterProvider router={router} />
+    </Providers>
   </StrictMode>,
 );
