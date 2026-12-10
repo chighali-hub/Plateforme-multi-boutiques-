@@ -1,0 +1,113 @@
+# CI du frontend React (Vite).
+# Declenchement : uniquement sur un push vers les branches listees ci-dessous,
+# comme la CI backend. Les resultats du push s'affichent dans la pull request.
+
+name: CI frontend
+
+on:
+  push:
+    branches:
+      - 'dev'
+      - 'main'
+      - 'feat/**'
+      - 'fix/**'
+      - 'refactor/**'
+      - 'chore/**'
+      - 'sec/**'
+      - 'perf/**'
+      - 'test/**'
+
+# Un nouveau push sur la meme branche annule l'execution precedente.
+concurrency:
+  group: ci-frontend-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '24'
+
+defaults:
+  run:
+    working-directory: frontend
+
+jobs:
+  front-lint:
+    name: front-lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Installer les dependances (versions figees du package-lock.json)
+        run: npm ci
+
+      - name: Analyse statique (ESLint)
+        run: npm run lint
+
+      - name: Verification du formatage (Prettier)
+        run: npm run format:check
+
+      - name: Verification des types (TypeScript)
+        run: npm run typecheck
+
+      - name: Audit des dependances (vulnerabilites hautes et critiques)
+        run: npm audit --audit-level=high
+
+  front-test:
+    name: front-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Installer les dependances
+        run: npm ci
+
+      - name: Tests et couverture (seuil 80 %)
+        run: npm run test -- --coverage
+
+  front-build:
+    name: front-build
+    needs: [front-lint, front-test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Installer les dependances
+        run: npm ci
+
+      - name: Construction de production
+        run: npm run build
+
+      - name: Budget du bundle initial (200 Ko gzip)
+        run: npm run check:bundle
+
+      - name: Construction de l'image Docker de production
+        run: docker build --target prod -t pmb-frontend:ci .

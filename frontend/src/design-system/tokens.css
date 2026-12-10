@@ -1,0 +1,202 @@
+/*
+ * Jetons de design. Source : docs/Documentation-frontend/09-systeme-de-design.md
+ *   - Partie A : thème « Oasis » (site public, espace boutique) ;
+ *   - Partie B : thème « Registre » (espace administrateur, [data-space="admin"]).
+ * Les composants n'utilisent que les rôles (bg-surface, text-muted, bg-primary…),
+ * jamais une couleur de palette ni une valeur en dur.
+ */
+@import "tailwindcss";
+
+/* Mode sombre piloté par data-theme sur <html> (posé par public/theme-init.js). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Palettes de base (Oasis) : bg-emerald-700, text-or-500… */
+@theme {
+  --color-or-50: #fdf8eb;
+  --color-or-100: #faefcd;
+  --color-or-200: #f4dfa0;
+  --color-or-300: #edd27e;
+  --color-or-400: #e2bc4f;
+  --color-or-500: #d4a52a;
+  --color-or-600: #b3871d;
+  --color-or-700: #8a6412;
+  --color-or-800: #6e4f12;
+  --color-or-900: #5a4012;
+  --color-or-950: #33230a;
+
+  --font-sans: "Inter Variable", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-md: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+}
+
+/* ---------- Partie A : Oasis, mode clair (défaut) ---------- */
+:root {
+  --bg: #f7f8f6;
+  --surface: #ffffff;
+  --surface-sunken: #f1f3f0;
+  --border: #e3e7e4;
+  --border-strong: #cbd2cd;
+  --border-input: #829089;
+  --text: #1f2933;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+  --primary: #047857;
+  --primary-hover: #065f46;
+  --primary-fg: #ffffff;
+  --primary-soft: #ecfdf5;
+  --secondary: #d4a52a;
+  --secondary-hover: #b3871d;
+  --secondary-fg: #1f2933;
+  --secondary-soft: #fdf8eb;
+  --ring: #059669;
+  --success: #047857;
+  --warning: #8a6412;
+  --danger: #b91c1c;
+  --danger-solid: #dc2626;
+  --danger-solid-hover: #b91c1c;
+  --font-app: var(--font-sans);
+  color-scheme: light;
+}
+
+/* ---------- Partie A : Oasis, mode sombre ---------- */
+[data-theme="dark"] {
+  --bg: #0b1310;
+  --surface: #121c18;
+  --surface-sunken: #08100d;
+  --border: #24332c;
+  --border-strong: #33463d;
+  --border-input: #64756c;
+  --text: #e8eeea;
+  --text-secondary: #a3b1aa;
+  --text-muted: #7c8a83;
+  --primary: #34d399;
+  --primary-hover: #6ee7b7;
+  --primary-fg: #0b1310;
+  --primary-soft: #0f2a21;
+  --secondary: #e2bc4f;
+  --secondary-hover: #edd27e;
+  --secondary-fg: #0b1310;
+  --secondary-soft: #2a2210;
+  --ring: #34d399;
+  --success: #34d399;
+  --warning: #edd27e;
+  --danger: #f87171;
+  --danger-solid: #dc2626;
+  --danger-solid-hover: #b91c1c;
+  color-scheme: dark;
+}
+
+/* ---------- Partie B : Registre (espace administrateur), mode clair ---------- */
+[data-space="admin"] {
+  --bg: oklch(98.8% 0 0);
+  --surface: oklch(100% 0 0);
+  --surface-sunken: oklch(96.7% 0.003 265);
+  --border: oklch(92.1% 0.005 258);
+  --border-strong: oklch(85.3% 0.008 254);
+  --border-input: oklch(63.5% 0.015 258);
+  --text: oklch(21.3% 0.004 264);
+  --text-secondary: oklch(48.8% 0.011 258);
+  --text-muted: oklch(48.8% 0.011 258);
+  --primary: oklch(42.1% 0.123 259);
+  --primary-hover: oklch(36.2% 0.104 258);
+  --primary-fg: oklch(100% 0 0);
+  --primary-soft: oklch(96.7% 0.003 265);
+  --ring: oklch(42.1% 0.123 259);
+  --success: #0f6b48;
+  --warning: #8a5a00;
+  --danger: #a32118;
+  --danger-solid: #a32118;
+  --danger-solid-hover: #8a1b14;
+  --font-app: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-app);
+  font-size: 14px;
+}
+
+/* ---------- Partie B : Registre, mode sombre ---------- */
+[data-theme="dark"] [data-space="admin"] {
+  --bg: oklch(19.1% 0.004 264);
+  --surface: oklch(23% 0.007 258);
+  --surface-sunken: oklch(16.8% 0.004 264);
+  --border: oklch(29.6% 0.008 256);
+  --border-strong: oklch(36.2% 0.012 258);
+  --border-input: oklch(56.4% 0.016 258);
+  --text: oklch(93.6% 0.005 258);
+  --text-secondary: oklch(70.3% 0.011 248);
+  --text-muted: oklch(70.3% 0.011 248);
+  --primary: oklch(69% 0.124 261);
+  --primary-hover: oklch(75.3% 0.099 260);
+  --primary-fg: oklch(21.8% 0.043 260);
+  --primary-soft: oklch(16.8% 0.004 264);
+  --ring: oklch(69% 0.124 261);
+  --success: #46b98a;
+  --warning: #d99b2e;
+  --danger: #e8756a;
+  --danger-solid: #c43f33;
+  --danger-solid-hover: #b0281c;
+}
+
+/* Les rôles deviennent des classes Tailwind : bg-surface, text-muted, bg-primary… */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-border-input: var(--border-input);
+  --color-text: var(--text);
+  --color-text-secondary: var(--text-secondary);
+  --color-muted: var(--text-muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-fg: var(--primary-fg);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-fg: var(--secondary-fg);
+  --color-secondary-soft: var(--secondary-soft);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-danger-solid: var(--danger-solid);
+  --color-danger-solid-hover: var(--danger-solid-hover);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-app);
+  }
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  :lang(ar) {
+    line-height: 1.65;
+  }
+  table,
+  .tabular,
+  [data-money] {
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
