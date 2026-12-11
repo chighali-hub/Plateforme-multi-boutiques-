@@ -90,3 +90,12 @@ export function ensureContrast(hex: string, min: number = AA_TEXT): string {
   // Seuil supérieur à 21 : impossible à atteindre, le noir donne le meilleur contraste.
   return "#000000";
 }
+
+/**
+ * Couleur saisie par une boutique, mêmes règles que le backend (`normalize_hex_color`) : espaces
+ * retirés, majuscules, exactement `#RRGGBB`. Renvoie `null` si la valeur n'est pas valide.
+ */
+export function normalizeHexColor(value: string): string | null {
+  const color = value.trim().toUpperCase();
+  return /^#[0-9A-F]{6}$/.test(color) ? color : null;
+}

@@ -5,6 +5,7 @@ import {
   DARK_TEXT,
   ensureContrast,
   LIGHT_TEXT,
+  normalizeHexColor,
   parseHex,
   readableOn,
   relativeLuminance,
@@ -116,5 +117,18 @@ describe("ensureContrast", () => {
   it("refuse une couleur invalide", () => {
     expect(() => ensureContrast("vert")).toThrow(RangeError);
     expect(() => readableOn("#12")).toThrow(RangeError);
+  });
+});
+
+describe("normalizeHexColor (règles du backend)", () => {
+  it("met en majuscules et retire les espaces", () => {
+    expect(normalizeHexColor(" #047857 ")).toBe("#047857");
+    expect(normalizeHexColor("#d4a52a")).toBe("#D4A52A");
+  });
+
+  it("refuse la forme courte et tout autre format", () => {
+    for (const value of ["#FFF", "047857", "#0478571", "vert", "", "#GGGGGG"]) {
+      expect(normalizeHexColor(value)).toBeNull();
+    }
   });
 });
