@@ -4,9 +4,7 @@ import { useId } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { components } from "@/shared/api/schema";
-import { useLanguage } from "@/shared/i18n";
 import { cn } from "@/shared/lib/cn";
-import { formatNumber } from "@/shared/lib/format";
 
 import { CARD_SURFACE } from "./Card";
 import { DateTime } from "./DateTime";
@@ -54,15 +52,12 @@ export interface ExpiryCardProps {
  */
 export function ExpiryCard({ subscription, className }: ExpiryCardProps) {
   const { t } = useTranslation();
-  const language = useLanguage();
   const titleId = useId();
   const { level, days_left: daysLeft, expires_at: expiresAt } = subscription;
   const tone = TONES[level];
   const Icon = ICONS[level];
-  const daysText = t("card.daysLeft", {
-    count: daysLeft,
-    formatted: formatNumber(daysLeft, language),
-  });
+  // Formes plurielles de chaque langue (six en arabe), chiffres latins.
+  const daysText = t("card.daysLeft", { count: daysLeft });
   return (
     <section
       aria-labelledby={titleId}

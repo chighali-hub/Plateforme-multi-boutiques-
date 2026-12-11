@@ -14,6 +14,13 @@ describe("animations des fenêtres, menus et bandeaux (09 §7)", () => {
     expect(tokens).toContain("--animate-banner-in: banner-in var(--duration-slow)");
   });
 
+  it("pulsation d'un changement de statut après le fondu de couleur (09 §7.3)", () => {
+    expect(tokens).toMatch(
+      /--animate-status-pulse: status-pulse var\(--duration-normal\) var\(--ease-standard\)\s+var\(--duration-normal\);/,
+    );
+    expect(tokens).toContain("@keyframes status-pulse");
+  });
+
   it("ressort « snappy » en CSS dans Oasis, décélération simple dans le Registre (09 §22)", () => {
     expect(tokens).toMatch(/--ease-spring-snappy: linear\(/);
     expect(tokens).toContain("--ease-spring-snappy: var(--ease-enter);");

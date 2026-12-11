@@ -25,7 +25,7 @@ describe("ExpiryCard", () => {
     const bar = within(card()).getByRole("progressbar", { name: "Temps restant" });
     expect(bar).toHaveAttribute("value", "29");
     expect(bar).toHaveAttribute("max", "30");
-    expect(bar).toHaveAttribute("aria-valuetext", "29 jours restants");
+    expect(bar).toHaveAttribute("aria-valuetext", "Expire dans 29 jours");
     expect(bar).toHaveAttribute("data-tone", "success");
     expect(within(card()).getByText("Votre boutique est en ligne.")).toBeVisible();
     const recharge = within(card()).getByRole("link", { name: /^Recharger/ });
@@ -39,14 +39,14 @@ describe("ExpiryCard", () => {
       5,
       "warning",
       "Votre abonnement expire bientôt : pensez à recharger.",
-      "5 jours restants",
+      "Expire dans 5 jours",
     ],
     [
       "DANGER",
       1,
       "danger",
       "Votre abonnement expire dans quelques jours : rechargez pour rester en ligne.",
-      "1 jour restant",
+      "Expire dans 1 jour",
     ],
   ] as const)("niveau %s : ton, texte et pluriel", async (level, days, tone, text, valueText) => {
     await renderWithProviders(<ExpiryCard subscription={{ ...base, level, days_left: days }} />);
@@ -81,9 +81,31 @@ describe("ExpiryCard", () => {
       { lang: "ar" },
     );
     expect(screen.getByRole("region", { name: "اشتراكي" })).toBeVisible();
-    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "يومان متبقيان");
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "ينتهي بعد يومين");
     expect(screen.getByRole("link", { name: /^تجديد/ })).toBeVisible();
   });
+
+  it.each([
+    [0, "ينتهي اليوم", "Expire aujourd'hui"],
+    [1, "ينتهي بعد يوم واحد", "Expire dans 1 jour"],
+    [2, "ينتهي بعد يومين", "Expire dans 2 jours"],
+    [3, "ينتهي بعد 3 أيام", "Expire dans 3 jours"],
+    [10, "ينتهي بعد 10 أيام", "Expire dans 10 jours"],
+    [11, "ينتهي بعد 11 يومًا", "Expire dans 11 jours"],
+    [100, "ينتهي بعد 100 يومًا", "Expire dans 100 jours"],
+  ] as const)(
+    "%i jour(s) : formes plurielles arabes et françaises, chiffres latins",
+    async (days, ar, fr) => {
+      const subscription = { ...base, days_left: days };
+      const { unmount } = await renderWithProviders(<ExpiryCard subscription={subscription} />, {
+        lang: "ar",
+      });
+      expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuetext", ar);
+      unmount();
+      await renderWithProviders(<ExpiryCard subscription={subscription} />, { lang: "fr" });
+      expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuetext", fr);
+    },
+  );
 
   it("aucune violation axe grave, clair et sombre, trois niveaux", async () => {
     for (const theme of ["light", "dark"] as const) {

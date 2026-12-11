@@ -29,7 +29,10 @@ describe("dictionnaire des états", () => {
     for (const language of ["fr", "ar"]) {
       const t = i18n.getFixedT(language, "common");
       for (const { labelKey } of entries) {
-        expect(i18n.exists(labelKey, { lng: language, ns: "common" }), labelKey).toBe(true);
+        // `count` : « Expire dans N j » n'existe qu'en formes plurielles.
+        expect(i18n.exists(labelKey, { lng: language, ns: "common", count: 3 }), labelKey).toBe(
+          true,
+        );
         expect(t(labelKey, { count: 3 })).not.toBe(labelKey);
       }
     }

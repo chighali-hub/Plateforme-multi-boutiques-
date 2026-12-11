@@ -128,7 +128,12 @@
       "REJECTED": "مرفوض",
       "EXPIRED": "منتهي",
       "BLOCKED": "محظور",
-      "expiring": "الأيام المتبقية: {{count}}"
+      "expiring_zero": "ينتهي اليوم",
+      "expiring_one": "ينتهي بعد يوم واحد",
+      "expiring_two": "ينتهي بعد يومين",
+      "expiring_few": "ينتهي بعد {{count}} أيام",
+      "expiring_many": "ينتهي بعد {{count}} يومًا",
+      "expiring_other": "ينتهي بعد {{count}} يومًا"
     },
     "product": {
       "DRAFT": "مسودة",
@@ -153,12 +158,12 @@
     "expiryTitle": "اشتراكي",
     "expiresOn": "ينتهي في",
     "noExpiry": "لا يوجد تاريخ انتهاء",
-    "daysLeft_zero": "لم يتبقَّ أي يوم",
-    "daysLeft_one": "يوم واحد متبقٍ",
-    "daysLeft_two": "يومان متبقيان",
-    "daysLeft_few": "{{formatted}} أيام متبقية",
-    "daysLeft_many": "{{formatted}} يومًا متبقيًا",
-    "daysLeft_other": "{{formatted}} يوم متبقٍ",
+    "daysLeft_zero": "ينتهي اليوم",
+    "daysLeft_one": "ينتهي بعد يوم واحد",
+    "daysLeft_two": "ينتهي بعد يومين",
+    "daysLeft_few": "ينتهي بعد {{count}} أيام",
+    "daysLeft_many": "ينتهي بعد {{count}} يومًا",
+    "daysLeft_other": "ينتهي بعد {{count}} يومًا",
     "level": {
       "OK": "متجرك متاح على الإنترنت.",
       "WARNING": "ينتهي اشتراكك قريبًا: فكّر في التجديد.",

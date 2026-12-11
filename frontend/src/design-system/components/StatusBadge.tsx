@@ -15,6 +15,7 @@ import {
   PackageCheck,
   PenLine,
 } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "@/shared/lib/cn";
@@ -39,6 +40,9 @@ const badgeStyles = cva(
     "text-xs font-semibold whitespace-nowrap [&_svg]:size-3.5 [&_svg]:shrink-0",
     // Changement de statut : couleurs en fondu (09 §7.3).
     "transition-colors duration-(--duration-normal) ease-standard",
+    // Puis une courte pulsation (`data-changed`), jamais au premier affichage. Coupée avec
+    // « réduire les animations » et dans le Registre, qui n'autorise que les mouvements de 09 §22.
+    "data-changed:animate-status-pulse motion-reduce:animate-none in-data-[space=admin]:animate-none",
     // Registre : rayon unique de 6 px, 12 px, graisse 600 (09 §20).
     "in-data-[space=admin]:rounded-md in-data-[space=admin]:px-2",
   ],
@@ -115,8 +119,18 @@ export function StatusBadge(props: StatusBadgeProps) {
   const entry = entryOf(props);
   const Icon = ICONS[entry.labelKey];
   const count = props.kind === "shop" ? (props.daysLeft ?? 0) : 0;
+  // Nombre de changements d'état depuis le premier affichage : comparé pendant le rendu (sans
+  // effet), il sert de `key` pour rejouer la pulsation à chaque nouveau changement.
+  const [shownLabel, setShownLabel] = useState(entry.labelKey);
+  const [changes, setChanges] = useState(0);
+  if (shownLabel !== entry.labelKey) {
+    setShownLabel(entry.labelKey);
+    setChanges(changes + 1);
+  }
   return (
     <span
+      key={changes}
+      data-changed={changes > 0 || undefined}
       data-status={props.status}
       data-tone={entry.tone}
       className={cn(

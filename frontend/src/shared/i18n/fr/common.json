@@ -128,7 +128,10 @@
       "REJECTED": "Refusée",
       "EXPIRED": "Expirée",
       "BLOCKED": "Bloquée",
-      "expiring": "Expire dans {{count}} j"
+      "expiring_zero": "Expire aujourd'hui",
+      "expiring_one": "Expire dans 1 j",
+      "expiring_many": "Expire dans {{count}} j",
+      "expiring_other": "Expire dans {{count}} j"
     },
     "product": {
       "DRAFT": "Brouillon",
@@ -139,8 +142,6 @@
   "card": {
     "products_zero": "Aucun produit",
     "products_one": "{{formatted}} produit",
-    "products_two": "{{formatted}} produits",
-    "products_few": "{{formatted}} produits",
     "products_many": "{{formatted}} produits",
     "products_other": "{{formatted}} produits",
     "noImage": "Pas de photo",
@@ -153,12 +154,10 @@
     "expiryTitle": "Mon abonnement",
     "expiresOn": "Expire le",
     "noExpiry": "Pas de date d'expiration",
-    "daysLeft_zero": "Aucun jour restant",
-    "daysLeft_one": "{{formatted}} jour restant",
-    "daysLeft_two": "{{formatted}} jours restants",
-    "daysLeft_few": "{{formatted}} jours restants",
-    "daysLeft_many": "{{formatted}} jours restants",
-    "daysLeft_other": "{{formatted}} jours restants",
+    "daysLeft_zero": "Expire aujourd'hui",
+    "daysLeft_one": "Expire dans 1 jour",
+    "daysLeft_many": "Expire dans {{count}} jours",
+    "daysLeft_other": "Expire dans {{count}} jours",
     "level": {
       "OK": "Votre boutique est en ligne.",
       "WARNING": "Votre abonnement expire bientôt : pensez à recharger.",
@@ -181,8 +180,6 @@
     "bulkActions": "Actions groupées",
     "selected_zero": "Aucune ligne sélectionnée",
     "selected_one": "{{formatted}} ligne sélectionnée",
-    "selected_two": "{{formatted}} lignes sélectionnées",
-    "selected_few": "{{formatted}} lignes sélectionnées",
     "selected_many": "{{formatted}} lignes sélectionnées",
     "selected_other": "{{formatted}} lignes sélectionnées",
     "sortBy": "Trier par",

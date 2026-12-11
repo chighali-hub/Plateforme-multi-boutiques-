@@ -21,7 +21,11 @@ describe("compareTranslations", () => {
   });
 
   it("compare les pluriels sans tenir compte du nombre de formes", () => {
-    const fr = { items_one: "{{count}} produit", items_other: "{{count}} produits" };
+    const fr = {
+      items_one: "{{count}} produit",
+      items_many: "{{count}} de produits",
+      items_other: "{{count}} produits",
+    };
     const ar = {
       items_zero: "لا منتجات",
       items_one: "منتج واحد",
@@ -31,6 +35,34 @@ describe("compareTranslations", () => {
       items_other: "{{count}} منتج",
     };
     expect(compareTranslations(fr, ar, "f")).toEqual([]);
+  });
+
+  it("accepte _zero dans les deux langues", () => {
+    const fr = {
+      d_zero: "aujourd'hui",
+      d_one: "1 j",
+      d_many: "{{count}} j",
+      d_other: "{{count}} j",
+    };
+    const ar = {
+      d_zero: "اليوم",
+      d_one: "يوم",
+      d_two: "يومان",
+      d_few: "{{count}} أيام",
+      d_many: "{{count}} يومًا",
+      d_other: "{{count}} يوم",
+    };
+    expect(compareTranslations(fr, ar, "f")).toEqual([]);
+  });
+
+  it("signale une forme plurielle absente ou inutile", () => {
+    const fr = { d_one: "1 j", d_two: "2 j", d_other: "{{count}} j" };
+    const ar = { d_one: "يوم", d_other: "{{count}} يوم" };
+    expect(compareTranslations(fr, ar, "f")).toEqual([
+      "f : formes plurielles absentes en français : d (many)",
+      "f : formes plurielles inutiles en français : d (two)",
+      "f : formes plurielles absentes en arabe : d (zero, two, few, many)",
+    ]);
   });
 
   it("signale une valeur vide", () => {

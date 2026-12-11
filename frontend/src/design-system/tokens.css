@@ -274,6 +274,10 @@
   --animate-drawer-out: drawer-out var(--duration-normal) var(--ease-exit);
   --animate-pop-in: pop-in var(--duration-normal) var(--ease-enter);
   --animate-banner-in: banner-in var(--duration-slow) var(--ease-enter);
+
+  /* Changement de statut : courte pulsation après le fondu de couleur (09 §7.3). */
+  --animate-status-pulse: status-pulse var(--duration-normal) var(--ease-standard)
+    var(--duration-normal);
 }
 
 @keyframes shimmer {
@@ -290,6 +294,11 @@
   }
   to {
     transform: translateX(300%);
+  }
+}
+@keyframes status-pulse {
+  50% {
+    transform: scale(1.08);
   }
 }
 @keyframes fade-in {
