@@ -1,7 +1,8 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   applyThemePreference,
+  changeThemePreference,
   readThemePreference,
   resolveTheme,
   THEME_STORAGE_KEY,
@@ -46,5 +47,78 @@ describe("préférence de thème", () => {
     expect(applyThemePreference("light")).toBe("light");
     expect(document.documentElement.dataset.theme).toBe("light");
     expect(readThemePreference()).toBe("system");
+  });
+});
+
+describe("changeThemePreference (révélation circulaire, 09 §5)", () => {
+  type StartViewTransition = (update: () => void) => { finished: Promise<void> };
+  const root = document.documentElement;
+
+  /** View Transitions API simulée : la mise à jour est appliquée tout de suite. */
+  function stubViewTransition(finished: Promise<void> = Promise.resolve()) {
+    const start = vi.fn<StartViewTransition>((update) => {
+      update();
+      return { finished };
+    });
+    Object.defineProperty(document, "startViewTransition", {
+      configurable: true,
+      value: start,
+    });
+    return start;
+  }
+
+  afterEach(() => {
+    Reflect.deleteProperty(document, "startViewTransition");
+    root.style.removeProperty("--theme-origin-x");
+    root.style.removeProperty("--theme-origin-y");
+  });
+
+  it("applique directement le thème sans View Transitions API", () => {
+    root.setAttribute("data-theme", "light");
+    changeThemePreference("dark", { x: 10, y: 20 });
+    expect(root).toHaveAttribute("data-theme", "dark");
+    expect(root).not.toHaveAttribute("data-theme-transition");
+    expect(root.style.getPropertyValue("--theme-origin-x")).toBe("");
+  });
+
+  it("révèle le nouveau thème depuis le bouton, puis retire le marqueur", async () => {
+    root.setAttribute("data-theme", "light");
+    const start = stubViewTransition();
+    changeThemePreference("dark", { x: 120.4, y: 30.6 });
+    expect(start).toHaveBeenCalledOnce();
+    expect(root).toHaveAttribute("data-theme", "dark");
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");
+    expect(root.style.getPropertyValue("--theme-origin-x")).toBe("120px");
+    expect(root.style.getPropertyValue("--theme-origin-y")).toBe("31px");
+    expect(root).toHaveAttribute("data-theme-transition");
+    await vi.waitFor(() => expect(root).not.toHaveAttribute("data-theme-transition"));
+  });
+
+  it("retire aussi le marqueur quand la transition est interrompue", async () => {
+    root.setAttribute("data-theme", "dark");
+    stubViewTransition(Promise.reject(new Error("transition sautée")));
+    changeThemePreference("light");
+    expect(root).toHaveAttribute("data-theme", "light");
+    expect(root.style.getPropertyValue("--theme-origin-x")).toBe("");
+    await vi.waitFor(() => expect(root).not.toHaveAttribute("data-theme-transition"));
+  });
+
+  it("ne lance pas de transition si le thème affiché ne change pas", () => {
+    root.setAttribute("data-theme", "light");
+    const start = stubViewTransition();
+    changeThemePreference("light");
+    changeThemePreference("system");
+    expect(start).not.toHaveBeenCalled();
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+  });
+
+  it("respecte « réduire les animations »", () => {
+    root.setAttribute("data-theme", "light");
+    const start = stubViewTransition();
+    // Seul appel à matchMedia pour un thème explicite : la préférence de mouvement.
+    vi.mocked(window.matchMedia).mockReturnValueOnce({ matches: true } as MediaQueryList);
+    changeThemePreference("dark");
+    expect(start).not.toHaveBeenCalled();
+    expect(root).toHaveAttribute("data-theme", "dark");
   });
 });

@@ -1,8 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { Link, Outlet } from "react-router";
 
-import { LanguageSwitch } from "./controls/LanguageSwitch";
-import { ThemeSelect } from "./controls/ThemeSelect";
+import { LanguageSwitch } from "@/design-system/components/LanguageSwitch";
+import { ThemeToggle } from "@/design-system/components/ThemeToggle";
+
 import { MAIN_CONTENT_ID, SkipLink } from "./SkipLink";
 
 /** Coquille du site public (03 §2, en-tête commun). */
@@ -31,7 +32,7 @@ export function PublicLayout() {
             </Link>
           </nav>
           <LanguageSwitch />
-          <ThemeSelect />
+          <ThemeToggle />
         </div>
       </header>
       <main id={MAIN_CONTENT_ID} tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 p-4">

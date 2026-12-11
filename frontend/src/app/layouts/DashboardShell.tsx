@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import { Outlet } from "react-router";
 
-import { LanguageSwitch } from "./controls/LanguageSwitch";
+import { LanguageSwitch } from "@/design-system/components/LanguageSwitch";
+import { ThemeToggle } from "@/design-system/components/ThemeToggle";
+
 import { LogoutButton } from "./controls/LogoutButton";
 import { NavDrawer } from "./controls/NavDrawer";
 import { type NavItem, SpaceNav } from "./controls/SpaceNav";
-import { ThemeSelect } from "./controls/ThemeSelect";
 import { MAIN_CONTENT_ID, SkipLink } from "./SkipLink";
 
 /**
@@ -35,7 +36,7 @@ export function DashboardShell({
           <p className="me-auto text-lg font-bold text-primary">{title}</p>
           {actions}
           <LanguageSwitch />
-          <ThemeSelect />
+          <ThemeToggle />
           <LogoutButton />
         </div>
       </header>

@@ -1,8 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { Link, Outlet } from "react-router";
 
-import { LanguageSwitch } from "./controls/LanguageSwitch";
-import { ThemeSelect } from "./controls/ThemeSelect";
+import { LanguageSwitch } from "@/design-system/components/LanguageSwitch";
+import { ThemeToggle } from "@/design-system/components/ThemeToggle";
+
 import { MAIN_CONTENT_ID, SkipLink } from "./SkipLink";
 
 /**
@@ -24,7 +25,7 @@ export function AuthLayout({ space }: { space: "shop" | "admin" }) {
             <p className="me-auto text-lg font-bold text-primary">{t("space.admin")}</p>
           )}
           <LanguageSwitch />
-          <ThemeSelect />
+          <ThemeToggle />
         </div>
       </header>
       <main

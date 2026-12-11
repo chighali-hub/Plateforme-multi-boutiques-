@@ -87,14 +87,14 @@ describe("éléments des coquilles", () => {
     const user = userEvent.setup();
     await renderRoute("/", { session: null });
     await screen.findByRole("heading", { level: 1 });
-    const select = screen.getByRole("combobox", { name: "Thème" });
-    expect(select).toHaveValue("system");
+    const theme = within(screen.getByRole("group", { name: "Thème" }));
+    expect(theme.getByRole("radio", { name: "Système" })).toBeChecked();
 
-    await user.selectOptions(select, "dark");
+    await user.click(theme.getByRole("radio", { name: "Sombre" }));
     expect(document.documentElement).toHaveAttribute("data-theme", "dark");
     expect(window.localStorage.getItem("pmb:theme")).toBe("dark");
 
-    await user.selectOptions(select, "system");
+    await user.click(theme.getByRole("radio", { name: "Système" }));
     expect(document.documentElement).toHaveAttribute("data-theme", "light");
     expect(window.localStorage.getItem("pmb:theme")).toBeNull();
   });

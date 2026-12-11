@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import { useLocation } from "react-router";
 import { describe, expect, it } from "vitest";
 
-import { LanguageSwitch } from "@/app/layouts/controls/LanguageSwitch";
+import { LanguageSwitch } from "@/design-system/components/LanguageSwitch";
 import { getSessionState, useSession } from "@/shared/auth";
 
 import { makeShopUser } from "./factories";
