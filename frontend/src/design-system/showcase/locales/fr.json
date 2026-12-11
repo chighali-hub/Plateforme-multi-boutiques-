@@ -74,5 +74,92 @@
       "title": "Langue et thème",
       "text": "Les mêmes contrôles que dans les en-têtes des espaces : le thème se mémorise, la langue retourne la page en arabe."
     }
+  },
+  "partB": {
+    "title": "Partie B : champs de formulaire",
+    "states": {
+      "empty": "vide",
+      "filled": "rempli",
+      "error": "en erreur",
+      "required": "obligatoire",
+      "disabled": "désactivé"
+    },
+    "text": {
+      "title": "Champs de texte",
+      "text": "Libellé au-dessus, aide et erreur dessous, compteur de caractères à la fin de la ligne d'aide. Le bouton en forme d'œil affiche le mot de passe.",
+      "name": "Nom de la boutique",
+      "nameHint": "Visible par les clients",
+      "namePlaceholder": "Ex. : Mode Aïcha",
+      "nameValue": "Mode Aïcha",
+      "nameError": "Ce nom est déjà utilisé par une autre boutique.",
+      "description": "Description",
+      "descriptionValue": "Voiles en coton léger, teints à la main à Nouakchott.",
+      "descriptionError": "La description est trop courte.",
+      "password": "Mot de passe",
+      "passwordHint": "8 caractères au moins",
+      "passwordError": "Ce mot de passe est trop courant."
+    },
+    "numbers": {
+      "title": "Code, téléphone et montant",
+      "text": "Chiffres latins, champs de gauche à droite même en arabe. Collez un code complet dans les six cases ; tapez « +222 36 12 34 56 » ou « 2 500 » ; quittez le champ pour voir la vérification.",
+      "otp": "Code reçu par SMS",
+      "otpHint": "Valable 10 minutes",
+      "otpError": "Code incorrect ou expiré.",
+      "phone": "Téléphone",
+      "phoneHint": "8 chiffres commençant par 2, 3 ou 4",
+      "price": "Prix"
+    },
+    "files": {
+      "title": "Image et couleur",
+      "text": "Déposez une image ou choisissez-la au clavier : type et taille sont vérifiés tout de suite, le serveur refait le contrôle. La couleur montre le texte lisible et le contraste du bouton.",
+      "image": "Photo du produit",
+      "hint": "Choisissez une image pour voir l'aperçu et un envoi simulé.",
+      "serverError": "Le serveur n'a pas pu lire cette image."
+    },
+    "colors": {
+      "primary": "Couleur principale",
+      "lightHint": "Couleur claire : le bouton est assombri pour rester lisible.",
+      "error": "Cette couleur est déjà celle du fond."
+    },
+    "choices": {
+      "title": "Listes, cases et interrupteurs",
+      "text": "Au clavier : Entrée ou Espace ouvre la liste, les flèches parcourent, Entrée choisit, Échap ferme. Dans la liste avec recherche, tapez pour filtrer. Espace coche une case ; les flèches changent de bouton radio.",
+      "city": "Ville",
+      "cityError": "Choisissez une ville de livraison.",
+      "category": "Catégorie",
+      "categoryHint": "Tapez pour filtrer (« epi » trouve « Épices »)",
+      "categoryError": "Choisissez une catégorie.",
+      "terms": "J'accepte les conditions de vente",
+      "termsError": "Cochez cette case pour continuer.",
+      "selectAll": "Tout sélectionner (sélection partielle)",
+      "delivery": "Mode de livraison",
+      "deliveryError": "Choisissez un mode de livraison.",
+      "open": "Boutique ouverte",
+      "openHint": "Les clients peuvent passer commande",
+      "openError": "Complétez la fiche avant d'ouvrir."
+    },
+    "options": {
+      "nouakchott": "Nouakchott",
+      "nouadhibou": "Nouadhibou",
+      "rosso": "Rosso (bientôt)",
+      "kiffa": "Kiffa",
+      "atar": "Atar",
+      "dresses": "Robes",
+      "veils": "Voiles et melhfas",
+      "spices": "Épices",
+      "appliances": "Électroménager",
+      "phones": "Téléphones",
+      "pickup": "Retrait en boutique",
+      "delivery": "Livraison à domicile",
+      "deliveryHint": "Nouakchott uniquement",
+      "post": "Envoi postal (indisponible)"
+    },
+    "form": {
+      "title": "Formulaire d'essai",
+      "text": "Remplissez puis envoyez : la page affiche les valeurs que le navigateur transmettrait. Rien n'est envoyé.",
+      "submit": "Afficher les valeurs",
+      "reset": "Effacer",
+      "sent": "Valeurs transmises"
+    }
   }
 }

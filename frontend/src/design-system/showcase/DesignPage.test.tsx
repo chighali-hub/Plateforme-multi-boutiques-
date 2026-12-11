@@ -9,11 +9,13 @@ async function openDesignPage(options: Parameters<typeof renderRoute>[1] = {}) {
   const rendered = await renderRoute("/_design", { session: null, ...options });
   // Premier affichage : page et textes chargés à la demande, compilés à la volée par Vite ;
   // sous la charge de la suite complète, cela peut dépasser la seconde d'attente par défaut.
-  await screen.findByRole("heading", { level: 1 }, { timeout: 5000 });
+  await screen.findByRole("heading", { level: 1 }, { timeout: 15_000 });
   return rendered;
 }
 
-describe("page /_design (développement seulement)", () => {
+// Page entière (une centaine de composants) : premier chargement et analyse axe plus longs que
+// le délai par défaut de 5 s quand toute la suite tourne avec la couverture.
+describe("page /_design (développement seulement)", { timeout: 30_000 }, () => {
   it("présente la partie A, avec le titre de l'onglet", async () => {
     await openDesignPage();
     expect(screen.getByRole("heading", { level: 1, name: "Système de design" })).toBeVisible();
@@ -114,6 +116,70 @@ describe("page /_design (développement seulement)", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "Système de design" }),
     ).toBeVisible();
+  });
+
+  it("présente la partie B : chaque champ dans ses cinq états", async () => {
+    await openDesignPage();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Partie B : champs de formulaire" }),
+    ).toBeVisible();
+    for (const title of [
+      "Champs de texte",
+      "Code, téléphone et montant",
+      "Image et couleur",
+      "Listes, cases et interrupteurs",
+      "Formulaire d'essai",
+    ]) {
+      expect(screen.getByRole("region", { name: title })).toBeVisible();
+    }
+    for (const state of ["vide", "rempli", "en erreur", "obligatoire", "désactivé"]) {
+      expect(screen.getByRole("textbox", { name: `Téléphone · ${state}` })).toBeInTheDocument();
+      expect(screen.getByRole("combobox", { name: `Ville · ${state}` })).toBeInTheDocument();
+    }
+    expect(screen.getByRole("textbox", { name: "Prix · rempli" })).toHaveValue("2 500");
+    expect(screen.getByRole("textbox", { name: "Téléphone · désactivé" })).toBeDisabled();
+  });
+
+  it("formulaire d'essai : numéro normalisé et montant entier transmis", async () => {
+    const user = userEvent.setup();
+    await openDesignPage();
+    const form = within(screen.getByRole("form", { name: "Formulaire d'essai" }));
+    await user.type(form.getByRole("textbox", { name: "Téléphone" }), "+222 36 12 34 56");
+    await user.type(form.getByRole("textbox", { name: "Prix" }), "2 500");
+    await user.click(form.getByRole("checkbox", { name: /J'accepte/ }));
+    await user.click(form.getByRole("textbox", { name: "Code reçu par SMS" }));
+    await user.paste("482913");
+    // La ville est obligatoire : envoi bloqué par le navigateur tant qu'elle manque.
+    await user.click(form.getByRole("button", { name: "Afficher les valeurs" }));
+    expect(form.queryByText("Valeurs transmises")).not.toBeInTheDocument();
+    await user.click(form.getByRole("combobox", { name: "Ville" }));
+    await user.click(await form.findByRole("option", { name: "Kiffa" }));
+    await user.click(form.getByRole("button", { name: "Afficher les valeurs" }));
+    const sent = form.getByText(/"phone"/);
+    expect(sent.textContent).toContain('"phone": "36123456"');
+    expect(sent.textContent).toContain('"price": "2500"');
+    expect(sent.textContent).toContain('"city": "kiffa"');
+    expect(sent.textContent).toContain('"code": "482913"');
+    await user.click(form.getByRole("button", { name: "Effacer" }));
+    expect(form.queryByText("Valeurs transmises")).not.toBeInTheDocument();
+  });
+
+  it("image choisie : aperçu puis envoi simulé jusqu'à 100 %", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      await openDesignPage();
+      const input = screen.getByLabelText("Photo du produit · rempli");
+      await user.upload(input, new File(["x"], "robe.png", { type: "image/png" }));
+      const bar = screen.getByRole("progressbar", { name: "Envoi du fichier" });
+      expect(bar).toHaveAttribute("value", "0");
+      for (let step = 0; step < 10; step += 1) await act(() => vi.advanceTimersByTimeAsync(300));
+      expect(bar).toHaveAttribute("value", "100");
+      await user.click(screen.getByRole("button", { name: "Retirer le fichier" }));
+      expect(screen.queryByRole("progressbar", { name: "Envoi du fichier" })).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   for (const [lang, theme] of [

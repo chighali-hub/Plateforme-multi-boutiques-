@@ -5,6 +5,7 @@ import { LanguageSwitch } from "@/design-system/components/LanguageSwitch";
 import { ThemeToggle } from "@/design-system/components/ThemeToggle";
 
 import { PartA } from "./PartA";
+import { PartB } from "./PartB";
 import { type ShowcaseSpace, SpaceSwitch } from "./SpaceSwitch";
 
 /**
@@ -34,6 +35,7 @@ export function DesignPage() {
       <main className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8">
         <p className="text-text-secondary">{t("intro")}</p>
         <PartA />
+        <PartB />
       </main>
     </div>
   );
