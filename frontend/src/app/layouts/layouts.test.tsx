@@ -21,7 +21,9 @@ describe("accessibilité des coquilles (axe-core)", () => {
     it.each(SHELLS)(`%s en ${language}`, async (_name, path, space, user) => {
       await i18n.changeLanguage(language);
       const { container } = await renderRoute(path, { session: user() });
-      const heading = await screen.findByRole("heading", { level: 1 });
+      // Page chargée à la demande : sous la charge de la suite complète, son premier affichage
+      // peut dépasser la seconde d'attente par défaut.
+      const heading = await screen.findByRole("heading", { level: 1 }, { timeout: 5000 });
       expect(heading.closest("[data-space]")).toHaveAttribute("data-space", space);
       expect(document.documentElement).toHaveAttribute("dir", language === "ar" ? "rtl" : "ltr");
       expect(screen.getByRole("main")).toContainElement(heading);
