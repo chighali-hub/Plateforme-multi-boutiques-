@@ -81,19 +81,21 @@ Les composants n'utilisent **jamais** une couleur de palette directement (`emera
 | `border-input` | `#829089` | `#64756C` | Contour de **chaque** champ, liste, case à cocher : 3,33:1 sur blanc, 3,57:1 sur `surface` sombre (WCAG 1.4.11, minimum 3:1) |
 | `text` | `#1F2933` | `#E8EEEA` | Texte principal (couleur du cahier des charges) |
 | `text-secondary` | `#4B5563` | `#A3B1AA` | Texte secondaire |
-| `text-muted` | `#6B7280` | `#7C8A83` | Aides, dates, légendes |
+| `text-muted` | `#6B7280` | `#808E87` | Aides, dates, légendes |
 | `primary` | `#047857` | `#34D399` | Boutons principaux, liens, éléments actifs |
 | `primary-hover` | `#065F46` | `#6EE7B7` | Survol |
 | `primary-fg` | `#FFFFFF` | `#0B1310` | Texte sur `primary` |
 | `primary-soft` | `#ECFDF5` | `#0F2A21` | Fond de sélection, badges discrets |
 | `secondary` | `#D4A52A` | `#E2BC4F` | Appels à l'action forts (« Payer », « Créer votre boutique ») |
-| `secondary-hover` | `#B3871D` | `#EDD27E` | Survol |
+| `secondary-hover` | `#B58A1F` | `#EDD27E` | Survol (`#B3871D` ne donnait que 4,497 avec `#1F2933`) |
 | `secondary-fg` | `#1F2933` | `#0B1310` | Texte sur `secondary` (**jamais de blanc sur l'or**) |
 | `secondary-soft` | `#FDF8EB` | `#2A2210` | Fond d'alerte douce, mise en avant |
 | `ring` | `#059669` | `#34D399` | Contour de focus (2 px + 2 px d'écart) |
 | `success` / `success-soft` | `#047857` / `#ECFDF5` | `#34D399` / `#0F2A21` | Livré, payé, validé |
 | `warning` / `warning-soft` | `#8A6412` / `#FDF8EB` | `#EDD27E` / `#2A2210` | En attente, expiration proche |
 | `danger` / `danger-soft` | `#B91C1C` / `#FEF2F2` | `#F87171` / `#2A1414` | Erreur, refus, expiré, suppression |
+| `neutral` / `neutral-soft` | `#4B5563` / `#F1F3F0` | `#A3B1AA` / `#18241F` | États neutres (inscription en cours, brouillon, bloquée) |
+| `danger-solid` / `danger-solid-hover` / `danger-solid-fg` | `#DC2626` / `#B91C1C` / `#FFFFFF` | identiques | Bouton destructif (texte blanc) |
 
 ### 2.3 Contrastes mesurés (WCAG 2.1)
 
@@ -110,10 +112,12 @@ Les composants n'utilisent **jamais** une couleur de palette directement (`emera
 | Blanc sur danger `#DC2626` | 4,83 | AA ✅ |
 | Blanc sur vert profond `#064E3B` (pied de page du site public) | 9,72 | AA ✅ |
 | Sombre : `text` sur `surface` | 14,81 | AA ✅ |
-| Sombre : `text-muted` sur `surface` | 4,83 | AA ✅ |
+| Sombre : `text-muted` sur `surface` | 5,09 (4,68 sur `surface-raised`) | AA ✅ |
 | Sombre : `#0B1310` sur `primary` `#34D399` | 9,80 | AA ✅ |
 | Sombre : `#0B1310` sur `secondary` `#E2BC4F` | 10,35 | AA ✅ |
 | Sombre : danger `#F87171` sur `surface` | 6,30 | AA ✅ |
+
+Toutes les paires de jetons utilisées par les composants (texte sur fond, éléments d'interface à 3:1), dans les deux thèmes et les deux modes, sont mesurées en CI par `npm run check:contrast` (`scripts/check-contrast.mjs`).
 
 > **Écart assumé avec le cahier des charges :** l'émeraude `#059669` reste la couleur d'identité (icônes, focus, graphiques, grands titres), mais les **boutons et liens** utilisent `#047857`. Avec `#059669`, le texte blanc n'atteint pas le contraste minimal (3,77 au lieu de 4,5).
 
@@ -137,9 +141,13 @@ Sur la **page publique d'une boutique** et sur sa **carte**, les couleurs `prima
 
 Fonction : `src/shared/lib/color.ts` → `readableOn(hex): "#FFFFFF" | "#1F2933"` et `ensureContrast(hex, min = 4.5)`. Testée unitairement.
 
+Sur la **carte** (`ShopCard`), le nom est posé sur un dégradé : `shopCardPalette(hex)` exige 4,5 aux **deux** extrémités du dégradé, et assombrit la couleur par pas de 5 % si besoin (une couleur moyenne comme `#808080` n'atteint 4,5 ni en blanc ni en `#1F2933`).
+
 ### 2.6 Couleurs des statuts
 
 Le cahier des charges impose des couleurs sémantiques fixes : vert, or, rouge. Un statut s'affiche toujours avec une **pastille**, qui combine une couleur, une icône et un texte. La couleur n'est jamais le seul indice.
+
+Libellés, tons Oasis et tons Registre (§16) sont réunis dans un seul dictionnaire partagé par les deux thèmes : `src/shared/lib/status.ts`, clés de traduction `status.*` de l'espace de noms `common`.
 
 | Statut | Libellé FR | Ton | Icône |
 |---|---|---|---|
@@ -150,10 +158,12 @@ Le cahier des charges impose des couleurs sémantiques fixes : vert, or, rouge. 
 | Boutique `ONBOARDING` | Inscription en cours | neutre | `PenLine` |
 | Boutique `PENDING` | En attente | `warning` | `Hourglass` |
 | Boutique `ACTIVE` | Active | `success` | `CircleCheck` |
+| Boutique `ACTIVE`, `days_left` ≤ 7 | Expire dans 3 j | `warning` | `CalendarClock` |
 | Boutique `REJECTED` | Refusée | `danger` | `CircleX` |
 | Boutique `EXPIRED` | Expirée | `danger` (contour) | `CalendarX` |
 | Boutique `BLOCKED` | Bloquée | neutre foncé | `Ban` |
 | Produit `DRAFT` / `PUBLISHED` | Brouillon / Publié | neutre / `success` | `FilePen` / `Globe` |
+| Produit `is_available = false` | Indisponible | neutre | `CircleOff` |
 
 ---
 
@@ -212,9 +222,9 @@ Le cahier des charges impose des couleurs sémantiques fixes : vert, or, rouge. 
 | Surfaces étagées | Plus une surface est « haute » (menu, fenêtre), plus elle est claire |
 | Couleurs désaturées | La primaire passe de `#047857` à `#34D399`, le texte posé dessus devient sombre |
 | Images | Les photos ne sont pas modifiées. Les illustrations utilisent les rôles de couleur, donc elles s'adaptent seules |
-| Choix | Trois options : **Système** (par défaut), **Clair**, **Sombre**, mémorisées dans `localStorage` (`theme`) |
+| Choix | Trois options : **Système** (par défaut), **Clair**, **Sombre**, mémorisées dans `localStorage` (`pmb:theme`, [04](04-architecture.md)) |
 | Sans flash | Un petit script **externe** `public/theme-init.js`, chargé de façon bloquante dans le `<head>` de `index.html`, pose `data-theme` sur `<html>` avant le premier affichage : la page ne clignote jamais en blanc. Il est externe et non en ligne, car la politique de sécurité du contenu (`script-src 'self'`, [08 §3](08-securite.md)) refuse tout script en ligne |
-| Transition | Au changement de thème, les couleurs passent en fondu pendant 200 ms ; quand le navigateur le permet, une révélation circulaire part du bouton (View Transitions API) |
+| Transition | Quand le navigateur le permet (View Transitions API), une révélation circulaire de 200 ms part du bouton ; sinon, le thème change sans transition |
 
 ---
 
@@ -252,8 +262,8 @@ Le cahier des charges impose des couleurs sémantiques fixes : vert, or, rouge. 
 | `--ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | Changements sur place |
 | `--ease-enter` | `cubic-bezier(0.05, 0.7, 0.1, 1)` | Éléments qui apparaissent (décélération) |
 | `--ease-exit` | `cubic-bezier(0.3, 0, 0.8, 0.15)` | Éléments qui disparaissent (accélération) |
-| Ressort `spring-snappy` | Motion : `{ type: "spring", stiffness: 420, damping: 32 }` | Tiroirs, panneaux |
-| Ressort `spring-bouncy` | Motion : `{ type: "spring", stiffness: 520, damping: 22 }` | Pastille du panier, compteur de notifications |
+| `--ease-spring-snappy` | Courbe CSS `linear()` qui approche un ressort raideur 420, amortissement 32 (dépassement d'environ 2 %) | Tiroirs, panneaux |
+| Ressort `spring-bouncy` | Ressort raideur 520, amortissement 22, à approcher de la même façon quand un composant en aura besoin | Pastille du panier, compteur de notifications |
 
 ### 7.3 Catalogue des animations
 
@@ -265,7 +275,7 @@ Le cahier des charges impose des couleurs sémantiques fixes : vert, or, rouge. 
 | Ajout au panier | La miniature du produit « vole » vers l'icône du panier, puis la pastille rebondit et le chiffre change | 480 ms + ressort `bouncy` |
 | Tiroir du panier | Glisse depuis le côté « fin », fond assombri en fondu | Ressort `snappy` |
 | Fenêtre de confirmation | Fond en fondu (150 ms) ; fenêtre de 96 % à 100 % avec fondu | 220 ms, `ease-enter` |
-| Notification à l'écran (toast) | Glisse depuis le bas ; se ferme seule après 5 s (pas pour les erreurs) | 220 ms |
+| Notification à l'écran (toast) | Glisse depuis le bas ; se ferme seule selon [10 §5](10-illustrations-et-etats.md) (4 s, 6 s pour un avertissement ; une erreur reste jusqu'à sa fermeture) | 220 ms |
 | Squelette de chargement | Reflet qui traverse la forme | 1,4 s en boucle, linéaire |
 | Chiffres clés du tableau de bord | Le nombre monte de 0 à sa valeur au premier affichage | 600 ms, `ease-enter` |
 | Graphique du revenu | La courbe se dessine de gauche à droite | 700 ms |
@@ -278,9 +288,9 @@ Le cahier des charges impose des couleurs sémantiques fixes : vert, or, rouge. 
 
 ### 7.4 Implémentation
 
-- **Motion** (`motion/react`) pour les entrées et sorties de composants (`AnimatePresence`), le glisser-déposer et les ressorts.
-- **CSS** (classes Tailwind `transition-*`, `duration-*`, `ease-*` branchées sur les jetons) pour les survols et les changements de couleur.
-- `MotionConfig reducedMotion="user"` à la racine : Motion respecte automatiquement la préférence du système.
+- **CSS** : classes Tailwind `transition-*`, `duration-*`, `ease-*` branchées sur les jetons pour les survols et les changements de couleur ; `@keyframes` déclarées dans `tokens.css` (`animate-*`) pour les entrées et sorties (fenêtres, tiroirs, menus), déclenchées par les attributs `data-state` de Radix ; les toasts gardent la transition de Sonner ; ressorts approchés par `linear()` (§7.2).
+- **Motion** (`motion/react`) n'est pas installé : il n'est ajouté, chargé à la demande, que dans la phase qui en a vraiment besoin (vol vers le panier, rebond de la pastille, glisser-déposer).
+- « Réduire les animations » : la règle `prefers-reduced-motion` de `tokens.css` (§10) ramène toutes les durées à 1 ms ; les animations en JavaScript (chiffres des KPI) lisent la même préférence.
 - Les propriétés animées sont **uniquement** `transform` et `opacity` : fluides, même sur un téléphone d'entrée de gamme.
 
 ---
@@ -295,27 +305,27 @@ Le cahier des charges impose des couleurs sémantiques fixes : vert, or, rouge. 
 
 ## 9. Composants
 
-Les composants vivent dans `src/design-system/components/` ([04](04-architecture.md)). Ceux qui ont un comportement complexe (fenêtres, menus, onglets, listes déroulantes) reposent sur **Radix UI** : clavier, focus et lecteurs d'écran sont gérés correctement.
+Les composants vivent dans `src/design-system/components/` ([04](04-architecture.md)). Ceux qui ont un comportement complexe (fenêtres, menus, onglets, listes déroulantes) reposent sur **Radix UI** : clavier, focus et lecteurs d'écran sont gérés correctement. Exceptions : `Checkbox`, `Radio` et `Switch` sont des éléments **natifs** (Radix n'y ajoute rien) ; `Combobox` est écrit selon le motif ARIA 1.2 (Radix n'en a pas).
 
 ### 9.1 Inventaire
 
 | Composant | Variantes et états |
 |---|---|
 | `Button` | `primary`, `secondary` (or), `outline`, `ghost`, `danger`, `link` ; tailles `sm`, `md`, `lg`, `icon` ; états survol, pression, focus, désactivé, **chargement** (indicateur + libellé conservé, largeur fixe) |
-| `Input`, `Textarea`, `PasswordInput`, `PhoneInput` (+222), `PriceInput` (MRU), `OtpInput` (6 cases, collage accepté) | Libellé, aide, erreur, compteur de caractères |
-| `Select`, `Combobox`, `Checkbox`, `Radio`, `Switch` | Accessibles au clavier |
+| `Input`, `Textarea`, `PasswordInput`, `PhoneInput` (+222), `PriceInput` (MRU), `OtpInput` (6 cases affichées, un seul champ : remplissage automatique et collage fiables) | Libellé, aide, erreur, compteur de caractères. Chiffres arabes (٠-٩) convertis en chiffres latins dans les champs de téléphone, de prix et de code |
+| `Select`, `Combobox`, `Checkbox`, `Radio`, `Switch` | Accessibles au clavier. La liste du `Select` n'utilise pas de portail : elle reste dans `data-space` pour prendre les jetons Registre |
 | `ColorPicker` | Couleurs du design de la boutique, avec aperçu du contraste |
 | `FileDropzone` | Glisser-déposer, aperçu de l'image, taille et format vérifiés avant l'envoi, barre de progression |
 | `Card`, `StatCard` (KPI), `ShopCard`, `ProductCard` | Voir §9.2 |
 | `StatusBadge` | Couleurs du §2.6 |
-| `DataTable` | Tri, sélection multiple avec actions groupées, pagination, ligne cliquable, version « cartes » sur téléphone |
+| `DataTable` | Tri, sélection multiple avec actions groupées, pagination, ligne cliquable, version « cartes » sur téléphone ; variante « registre » (§18.1) choisie d'office dans `data-space="admin"` |
 | `Pagination`, `Tabs`, `Breadcrumb`, `Stepper` (inscription) | — |
 | `Dialog`, `AlertDialog` (confirmations, dont la déconnexion), `Drawer` (panier, menu mobile), `Popover`, `Tooltip`, `DropdownMenu` | — |
 | `Toast` (Sonner) | Succès, erreur, information ; position bas-fin |
-| `Banner` | Expiration proche, compte en attente, compte refusé |
+| `Banner` | Expiration proche, compte en attente, compte refusé ; non refermable |
 | `Skeleton`, `Spinner`, `ProgressBar` | Voir [10](10-illustrations-et-etats.md) |
 | `EmptyState`, `ErrorState`, `SuccessState` | Illustration + titre + texte + action ([10](10-illustrations-et-etats.md)) |
-| `Sidebar`, `Topbar`, `NotificationBell`, `LanguageSwitch`, `ThemeToggle`, `UserMenu` | Coquilles des dashboards |
+| `Sidebar`, `Topbar`, `NotificationBell`, `LanguageSwitch`, `ThemeToggle`, `UserMenu` | Coquilles des dashboards. `ThemeToggle` : 3 boutons radio (Système, Clair, Sombre), icône et infobulle `title` |
 | `Price`, `DateTime`, `PhoneLink`, `WhatsAppButton` | Formatage commun (montants, dates locales, `wa.me`) |
 | `RevenueChart` | Recharts, couleurs des jetons, infobulle avec montants tabulaires |
 
@@ -323,7 +333,7 @@ Les composants vivent dans `src/design-system/components/` ([04](04-architecture
 
 **`ShopCard` : la carte d'une boutique sur la page d'accueil.** Grande carte verticale, dans l'esprit des cartes promotionnelles des grandes plateformes de commerce :
 - format 3:4, `rounded-2xl` ;
-- fond en dégradé de `primary_color` (de la couleur choisie à cette couleur assombrie de 12 %) ;
+- fond en dégradé de `primary_color` (de la couleur choisie à cette couleur assombrie de 12 %), assombri encore si le texte n'atteint pas 4,5 (§2.5) ;
 - en haut : le **nom** en `text-2xl font-bold`, en blanc ou en `#1F2933` selon le contraste calculé (§2.5), puis la **description** sur 2 lignes maximum ;
 - en bas : le **logo** dans un carré blanc arrondi de 64 px, et une puce « 280 produits » ;
 - au survol : montée de 4 px, ombre plus forte, logo légèrement agrandi ;
@@ -331,7 +341,7 @@ Les composants vivent dans `src/design-system/components/` ([04](04-architecture
 
 **`StatCard` : chiffre clé du tableau de bord.** Libellé (`text-sm text-secondary`), valeur (`text-3xl font-bold tabular-nums`, montée animée), variation par rapport au mois précédent (flèche + pourcentage en `success` ou `danger`), petite courbe de tendance.
 
-**`ExpiryCard` : carte d'expiration de l'espace boutique.** Date d'expiration en grand, jours restants, barre de progression. Le ton change avec `subscription.level` de l'API : `OK` vert, `WARNING` or, `DANGER` rouge. Bouton « Recharger » qui ouvre WhatsApp.
+**`ExpiryCard` : carte d'expiration de l'espace boutique.** Date d'expiration en grand, jours restants, barre de progression (pleine à 30 jours ou plus). Le ton change avec `subscription.level` de l'API : `OK` vert, `WARNING` or, `DANGER` rouge. Bouton « Recharger » qui ouvre WhatsApp.
 
 **`ProductCard`.** Image carrée (miniature WebP de l'API, chargement différé), nom sur 2 lignes, prix en gras, bouton « Ajouter » qui se transforme en sélecteur de quantité une fois le produit dans le panier.
 
@@ -388,7 +398,7 @@ Fichier `src/design-system/tokens.css`, importé une seule fois dans `src/main.t
   --border: #e3e7e4; --border-strong: #cbd2cd; --border-input: #829089;
   --text: #1f2933; --text-secondary: #4b5563; --text-muted: #6b7280;
   --primary: #047857; --primary-hover: #065f46; --primary-fg: #ffffff; --primary-soft: #ecfdf5;
-  --secondary: #d4a52a; --secondary-hover: #b3871d; --secondary-fg: #1f2933; --secondary-soft: #fdf8eb;
+  --secondary: #d4a52a; --secondary-hover: #b58a1f; --secondary-fg: #1f2933; --secondary-soft: #fdf8eb;
   --ring: #059669;
   --success: #047857; --warning: #8a6412; --danger: #b91c1c;
 }
@@ -396,7 +406,7 @@ Fichier `src/design-system/tokens.css`, importé une seule fois dans `src/main.t
 [data-theme="dark"] {
   --bg: #0b1310; --surface: #121c18; --surface-sunken: #08100d;
   --border: #24332c; --border-strong: #33463d; --border-input: #64756c;
-  --text: #e8eeea; --text-secondary: #a3b1aa; --text-muted: #7c8a83;
+  --text: #e8eeea; --text-secondary: #a3b1aa; --text-muted: #808e87;
   --primary: #34d399; --primary-hover: #6ee7b7; --primary-fg: #0b1310; --primary-soft: #0f2a21;
   --secondary: #e2bc4f; --secondary-hover: #edd27e; --secondary-fg: #0b1310; --secondary-soft: #2a2210;
   --ring: #34d399;
@@ -514,9 +524,9 @@ Un **bleu marine administratif** : celui d'un cachet sur un document officiel. S
 | Danger | `#A32118` | `#FBECEA` | `#E8756A` | `#2C1714` |
 | Neutre | `#5C6066` | `#F1F2F4` | `#9AA0A6` | `#232528` |
 
-Jetons : `--success-fg`, `--success-bg`, `--warning-fg`, `--warning-bg`, `--danger-fg`, `--danger-bg`, `--neutral-fg`, `--neutral-bg`. Chaque badge passe le niveau AA **en tant que texte** ; la couleur ne porte jamais le sens seule : le libellé est toujours visible.
+Jetons : les rôles communs `--success` / `--success-soft`, `--warning` / `--warning-soft`, `--danger` / `--danger-soft`, `--neutral` / `--neutral-soft` (texte / fond), redéfinis sous `[data-space="admin"]` (§25.1). Chaque badge passe le niveau AA **en tant que texte** ; la couleur ne porte jamais le sens seule : le libellé est toujours visible.
 
-**Boutons destructifs.** `--danger-solid` porte un texte blanc ; il n'est **pas** le texte de danger sombre (blanc sur `#E8756A` ne mesure que 2,92) :
+**Boutons destructifs.** `--danger-solid` porte un texte blanc (`--danger-solid-fg`) ; il n'est **pas** le texte de danger sombre (blanc sur `#E8756A` ne mesure que 2,92) :
 
 | Jeton | Clair | Sombre | Blanc dessus |
 |---|---|---|---|
@@ -525,14 +535,14 @@ Jetons : `--success-fg`, `--success-bg`, `--warning-fg`, `--warning-bg`, `--dang
 
 ## 16. Dictionnaire des états (espace administrateur)
 
-Un seul dictionnaire, utilisé par le badge et par toute phrase qui nomme un état (`src/features/admin/labels.ts`). La colonne arabe est un premier jet **à faire relire par un locuteur natif**.
+Un seul dictionnaire, utilisé par le badge et par toute phrase qui nomme un état, partagé avec le thème Oasis (`src/shared/lib/status.ts`, §2.6). La colonne arabe est un premier jet **à faire relire par un locuteur natif**.
 
 | Objet | Valeur de l'API | Français | Arabe | Tonalité |
 |---|---|---|---|---|
 | Boutique | `ONBOARDING` | Inscription en cours | التسجيل جارٍ | Neutre |
 | | `PENDING` | En attente | قيد المراجعة | Avertissement |
 | | `ACTIVE` | Active | نشط | Succès |
-| | `ACTIVE` et `days_left` ≤ 7 | Expire dans 3 j | تنتهي خلال 3 أيام | Avertissement |
+| | `ACTIVE` et `days_left` ≤ 7 | Expire dans 3 j | ينتهي بعد 3 أيام (formes plurielles : ينتهي اليوم، ينتهي بعد يوم واحد، ينتهي بعد يومين، ينتهي بعد 3 أيام، ينتهي بعد 11 يومًا ; relu par un arabophone) | Avertissement |
 | | `REJECTED` | Refusée | مرفوض | Danger |
 | | `EXPIRED` | Expirée | منتهي | Neutre |
 | | `BLOCKED` | Bloquée | محظور | Danger |
@@ -587,10 +597,10 @@ Base **14 px** (et non 16) : un outil qui affiche beaucoup de lignes ne consacre
 
 ### 18.1 Les tableaux, surface principale
 
-Règles appliquées une seule fois, dans la variante « registre » du composant `DataTable` :
-- en-tête sur `--surface-sunken`, texte `--ink-muted`, graisse 600, `--text-sm`, trait `--border-strong` dessous, **fixé** quand le corps défile ;
+Règles appliquées une seule fois, dans la variante « registre » du composant `DataTable`, choisie d'office dans l'espace administrateur :
+- en-tête sur `--surface-sunken`, texte `--ink-muted`, graisse 600, `--text-sm`, trait `--border-strong` dessous, **fixé** quand le corps défile (zone de défilement donnée par `scrollAreaClassName`) ;
 - lignes séparées par un filet `--border`, **sans lignes alternées** (elles concurrencent les badges) ;
-- survol : fond `--surface-sunken` seulement, sans ombre ni soulèvement ;
+- survol et ligne sélectionnée : fond `--surface-sunken` seulement, sans ombre ni soulèvement ;
 - montants alignés en fin (`text-end`), chiffres tabulaires ;
 - hauteur de ligne 40 px (56 px si les cellules ont une seconde ligne, ex. nom de la boutique au-dessus du nom du propriétaire), squelettes à la même hauteur ;
 - ligne entière cliquable vers la fiche, **plus** une action textuelle pour le clavier (« Ouvrir la fiche de TechShop ») ;
@@ -613,7 +623,7 @@ Chaque écran de l'admin suit l'un de ces motifs. Un écran qui n'entre dans auc
 
 | Composant | Règles |
 |---|---|
-| Bouton | Principal (accent), secondaire (contour `--border-input`, texte `--ink`), discret (texte seul), destructif (`--danger-solid`). Hauteur 36 px (32 px dans un tableau). Libellé = verbe + objet (« Charger le compte », « Valider la boutique »), jamais « OK » |
+| Bouton | Principal (accent), secondaire (contour `--border-input`, texte `--ink`), discret (texte seul), destructif (`--danger-solid`). Hauteur 36 px (32 px dans un tableau). Libellé = verbe + objet (« Charger le compte », « Valider la boutique »), jamais « OK ». La phase 2 livre 40 px partout ; la densité de l'admin est réglée en phase 14 |
 | Champ | Contour `--border-input` ; aide en `--ink-muted` ; erreur en `--danger-fg` avec icône et texte |
 | Champ de montant | Suffixe « MRU » dans le champ, chiffres tabulaires, alignement en fin, clavier numérique |
 | Badge | Fond et texte de la tonalité, rayon 6 px, `--text-xs`, 600, libellé toujours visible |
@@ -621,7 +631,7 @@ Chaque écran de l'admin suit l'un de ces motifs. Un écran qui n'entre dans auc
 | `DefinitionList` | Libellé en `--ink-muted` en début de ligne, valeur en `--ink` |
 | Menu de gauche | Élément actif : fond `--surface-sunken`, texte `--accent`, graisse 600. **Jamais de barre ni de trait coloré** pour signaler l'élément actif. Compteur « en attente » en badge d'avertissement |
 | Barre du haut | Fond `--surface-raised`, trait `--border` dessous |
-| Notification éphémère | En bas, côté fin, 5 s, pause au survol, **succès uniquement** (les erreurs restent dans la page) |
+| Notification éphémère | En bas, côté fin, durées de [10 §5](10-illustrations-et-etats.md) comme dans Oasis, pause au survol. Les erreurs de formulaire restent dans la page (motif F) |
 | Squelette | Blocs `--surface-sunken` aux dimensions finales, **sans animation** |
 | Info-bulle | Seulement en complément d'un libellé déjà accessible |
 | Graphique (recharges du mois) | Une seule série en `--accent`, grille `--border`, libellés `--ink-muted` ; le tableau des valeurs reste à côté (c'est lui qui est lisible par un lecteur d'écran) |
@@ -744,7 +754,7 @@ Un script de la CI recalcule ce tableau à partir de `tokens.css` et échoue sou
 }
 ```
 
-Les jetons d'état (§15) suivent le même schéma. Comme les composants n'utilisent que des **rôles**, aucun composant n'a besoin d'une version « admin » : seuls la densité (variantes `size="dense"` de `Button`, `DataTable`) et les composants du §20 sont propres à l'admin.
+Les jetons d'état (§15) suivent le même schéma. `tokens.css` redéfinit aussi, sous `[data-space="admin"]` : les rôles `secondary*` (bouton secondaire neutre à contour), un rayon unique de 6 px pour tous les jetons `--radius-*`, et les durées de 80 à 120 ms (§22). Comme les composants n'utilisent que des **rôles**, aucun composant n'a besoin d'une version « admin » : seuls la densité (variantes `size="dense"` de `Button`, `DataTable`) et les composants du §20 sont propres à l'admin.
 
 ### 25.2 Ce qui est commun aux deux thèmes
 
@@ -755,7 +765,7 @@ Composants, accessibilité, RTL, langues, illustrations d'état (en version réd
 - [ ] Jetons Registre déclarés sous `[data-space="admin"]` pour les deux thèmes ; aucun composant ne contient de couleur.
 - [ ] IBM Plex Sans Arabic 400 et 600, latin et arabe, poids mesuré et comparé au budget.
 - [ ] `DataTable` registre conforme au §18.1, utilisé par toutes les listes de l'admin.
-- [ ] Dictionnaire des états (§16) dans `labels.ts`, badges vérifiés AA dans les deux thèmes ; colonne arabe relue.
+- [ ] Dictionnaire des états (§16) dans `src/shared/lib/status.ts`, badges vérifiés AA dans les deux thèmes ; colonne arabe relue.
 - [ ] Motifs A à F appliqués ; visionneuse de carte d'identité et récapitulatif de recharge conformes au §21.
 - [ ] Aucun mouvement interdit (§22) ; `prefers-reduced-motion` respecté.
 - [ ] Script de contraste (§23) et budgets (§24) bloquants en CI.

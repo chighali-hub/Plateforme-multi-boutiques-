@@ -94,7 +94,9 @@ Déjà livré avec cette documentation, à ne pas refaire :
 ### Phase 2 — Système de design et composants
 **Branche :** `feat/front-02-design-system` · **Dev A** · **Vague 2**
 
-Tous les composants de [09 §9](09-systeme-de-design.md) : boutons, champs (dont `OtpInput`, `PhoneInput`, `PriceInput`, `FileDropzone`, `ColorPicker`), cartes (`ShopCard`, `ProductCard`, `StatCard`, `ExpiryCard`), `StatusBadge`, `DataTable` (tri, sélection, actions groupées, vue cartes sur téléphone), `Pagination`, `Tabs`, `Stepper`, `Dialog`, `AlertDialog`, `Drawer`, `Toast`, `Tooltip`, `DropdownMenu`, `Banner`, `Skeleton`, `ProgressBar`, `ThemeToggle`, `LanguageSwitch`, `Price`, `DateTime`, `WhatsAppButton` ; fonctions `cn`, `readableOn`, `ensureContrast`, formatage des montants et des dates. Une page de présentation **réservée au développement** (`/_design`) montre chaque composant dans toutes ses variantes, en FR et AR, en clair et en sombre.
+Tous les composants de [09 §9](09-systeme-de-design.md) : boutons, champs (dont `OtpInput`, `PhoneInput`, `PriceInput`, `FileDropzone`, `ColorPicker`), cartes (`ShopCard`, `ProductCard`, `StatCard`, `ExpiryCard`), `StatusBadge`, `DataTable` (tri, sélection, actions groupées, vue cartes sur téléphone), `Pagination`, `Tabs`, `Stepper`, `Dialog`, `AlertDialog`, `Drawer`, `Toast`, `Tooltip`, `DropdownMenu`, `Banner`, `Skeleton`, `ProgressBar`, `ThemeToggle`, `LanguageSwitch`, `Price`, `DateTime`, `PhoneLink`, `WhatsAppButton` ; fonctions `cn`, `readableOn`, `ensureContrast`, formatage des montants et des dates. Une page de présentation **réservée au développement** (`/_design`) montre chaque composant dans toutes ses variantes, en FR et AR, en clair et en sombre.
+
+`NotificationBell`, `UserMenu`, `Sidebar` / `Topbar` au-delà des coquilles de la phase 3, et `RevenueChart` sont livrés avec les phases de leurs écrans.
 
 **Tests :** chaque composant (rendu, clavier, accessibilité) ; `readableOn` et `ensureContrast`.
 
