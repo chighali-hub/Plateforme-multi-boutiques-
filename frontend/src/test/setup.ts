@@ -37,11 +37,12 @@ if (isBrowserLike) {
   Object.defineProperty(window, "scrollTo", { writable: true, value: vi.fn() });
 
   // Fonctions du navigateur absentes de jsdom, utilisées par les champs : défilement vers
-  // l'option active (Combobox, Select de Radix UI), capture du pointeur (Radix UI), aperçu
-  // d'une image (FileDropzone).
+  // l'option active (Combobox, Select de Radix UI), capture du pointeur (Radix UI, Sonner),
+  // aperçu d'une image (FileDropzone).
   Element.prototype.scrollIntoView = vi.fn();
   Element.prototype.hasPointerCapture = vi.fn(() => false);
   Element.prototype.releasePointerCapture = vi.fn();
+  Element.prototype.setPointerCapture = vi.fn();
   URL.createObjectURL = vi.fn(() => "blob:apercu");
   URL.revokeObjectURL = vi.fn();
 
