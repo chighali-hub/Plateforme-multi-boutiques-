@@ -33,6 +33,33 @@
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
   --ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+  /*
+   * Ressort « snappy » de 09 §7.2 (raideur 420, amortissement 32) reproduit en CSS : courbe
+   * échantillonnée sur 320 ms (dépassement de 2 %), sans bibliothèque d'animation.
+   */
+  --ease-spring-snappy: linear(
+    0,
+    0.045,
+    0.152,
+    0.287,
+    0.427,
+    0.559,
+    0.675,
+    0.771,
+    0.848,
+    0.907,
+    0.95,
+    0.98,
+    0.999,
+    1.011,
+    1.017,
+    1.02,
+    1.019,
+    1.018,
+    1.015,
+    1.012,
+    1
+  );
 }
 
 /* ---------- Partie A : Oasis, mode clair (défaut) ---------- */
@@ -160,6 +187,8 @@
   --duration-normal: 120ms;
   --duration-slow: 120ms;
   --duration-slower: 120ms;
+  /* Pas de ressort dans l'admin : ouverture en décélération (09 §22). */
+  --ease-spring-snappy: var(--ease-enter);
   --font-app: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
   font-family: var(--font-app);
   font-size: 14px;
@@ -235,6 +264,16 @@
   --animate-shimmer: shimmer 1.4s linear infinite;
   --animate-progress-indeterminate: progress-indeterminate 1.4s var(--ease-standard) infinite;
   --animate-appear: appear var(--duration-fast) var(--ease-standard) 150ms both;
+
+  /* Fenêtres, tiroirs, menus, infobulles, bandeaux (09 §7.3, §22). */
+  --animate-fade-in: fade-in var(--duration-fast) var(--ease-standard);
+  --animate-fade-out: fade-out var(--duration-fast) var(--ease-exit);
+  --animate-dialog-in: dialog-in var(--duration-normal) var(--ease-enter);
+  --animate-dialog-out: dialog-out var(--duration-fast) var(--ease-exit);
+  --animate-drawer-in: drawer-in var(--duration-slow) var(--ease-spring-snappy);
+  --animate-drawer-out: drawer-out var(--duration-normal) var(--ease-exit);
+  --animate-pop-in: pop-in var(--duration-normal) var(--ease-enter);
+  --animate-banner-in: banner-in var(--duration-slow) var(--ease-enter);
 }
 
 @keyframes shimmer {
@@ -251,6 +290,54 @@
   }
   to {
     transform: translateX(300%);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+/* Fenêtre de confirmation : de 96 % à 100 % avec fondu (09 §7.3). */
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes dialog-out {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+/* Tiroir : glisse depuis le côté « fin » ; --drawer-from vaut 100 % (ltr) ou -100 % (rtl). */
+@keyframes drawer-in {
+  from {
+    transform: translateX(var(--drawer-from, 100%));
+  }
+}
+@keyframes drawer-out {
+  to {
+    transform: translateX(var(--drawer-from, 100%));
+  }
+}
+/* Menus, infobulles, panneaux : fondu et léger agrandissement depuis leur bouton. */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+/* Bandeau : glisse depuis le haut (09 §7.3). */
+@keyframes banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
   }
 }
 /* Apparition retardée de 150 ms : un squelette ne clignote pas si la réponse est rapide (10 §4). */

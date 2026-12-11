@@ -76,6 +76,17 @@ export const PAIRS = [
   ["ring", "bg", UI, "anneau de focus sur le fond de page"],
   ["ring", "surface", UI, "anneau de focus sur une carte"],
   ["primary", "surface-sunken", UI, "barre de progression sur son rail"],
+  ["text-secondary", "surface-raised", TEXT, "description d'une fenêtre ou d'une notification"],
+  ["bg", "text", TEXT, "texte d'une infobulle"],
+  ["text", "neutral-soft", TEXT, "titre d'un bandeau d'information"],
+  ["text", "success-soft", TEXT, "titre d'un bandeau de succès"],
+  ["text", "warning-soft", TEXT, "titre d'un bandeau d'avertissement"],
+  ["text", "danger-soft", TEXT, "titre d'un bandeau de danger"],
+  ["text-secondary", "neutral-soft", TEXT, "texte d'un bandeau d'information"],
+  ["text-secondary", "success-soft", TEXT, "texte d'un bandeau de succès"],
+  ["text-secondary", "warning-soft", TEXT, "texte d'un bandeau d'avertissement"],
+  ["text-secondary", "danger-soft", TEXT, "texte d'un bandeau de danger"],
+  ["primary", "neutral-soft", UI, "icône d'un bandeau d'information"],
 ];
 
 /** Retire les commentaires CSS. */
