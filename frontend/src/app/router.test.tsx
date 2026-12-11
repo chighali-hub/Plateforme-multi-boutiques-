@@ -1,12 +1,13 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { bootstrapSession, readShopLock, type User } from "@/shared/auth";
 import { REFRESH_STORAGE_KEY } from "@/shared/auth/tokens";
 import { i18n } from "@/shared/i18n";
 import { apiErrorBody, makeAdminUser, makeShopUser } from "@/test/factories";
+import { PRELOAD_TIMEOUT, preloadLazyModules } from "@/test/preload";
 import { renderRoute } from "@/test/render";
 import { server } from "@/test/server";
 
@@ -69,6 +70,8 @@ async function pageHeading(name?: string) {
 function spaceOf(element: HTMLElement): string | null {
   return element.closest("[data-space]")?.getAttribute("data-space") ?? null;
 }
+
+beforeAll(preloadLazyModules, PRELOAD_TIMEOUT);
 
 describe("toutes les routes de 03 §1", () => {
   it.each(ROUTES)("%s → coquille %s, page « %s »", async (path, space, title, kind) => {
@@ -186,7 +189,8 @@ describe("session dans les coquilles", () => {
 
     await user.click(screen.getByRole("button", { name: "Se déconnecter" }));
     const dialog = screen.getByRole("alertdialog", { name: "Se déconnecter ?" });
-    expect(within(dialog).getByRole("button", { name: "Se déconnecter" })).toHaveFocus();
+    // Confirmation neutre (09 §19 E) : « Annuler » reçoit le focus initial.
+    expect(within(dialog).getByRole("button", { name: "Annuler" })).toHaveFocus();
     await user.click(within(dialog).getByRole("button", { name: "Se déconnecter" }));
 
     await pageHeading("Connexion");

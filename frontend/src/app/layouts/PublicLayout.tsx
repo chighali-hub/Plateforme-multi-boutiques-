@@ -2,7 +2,9 @@ import { useTranslation } from "react-i18next";
 import { Link, Outlet } from "react-router";
 
 import { LanguageSwitch } from "@/design-system/components/LanguageSwitch";
+import { SpaceRoot } from "@/design-system/components/SpaceRoot";
 import { ThemeToggle } from "@/design-system/components/ThemeToggle";
+import { Toasts } from "@/design-system/components/Toasts";
 
 import { MAIN_CONTENT_ID, SkipLink } from "./SkipLink";
 
@@ -10,7 +12,7 @@ import { MAIN_CONTENT_ID, SkipLink } from "./SkipLink";
 export function PublicLayout() {
   const { t } = useTranslation();
   return (
-    <div data-space="public" className="flex min-h-dvh flex-col bg-bg text-text">
+    <SpaceRoot space="public" className="flex min-h-dvh flex-col bg-bg text-text">
       <SkipLink />
       <header className="border-b border-border bg-surface">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
@@ -38,6 +40,7 @@ export function PublicLayout() {
       <main id={MAIN_CONTENT_ID} tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 p-4">
         <Outlet />
       </main>
-    </div>
+      <Toasts />
+    </SpaceRoot>
   );
 }
