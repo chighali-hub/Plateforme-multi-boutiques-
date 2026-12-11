@@ -36,6 +36,15 @@ if (isBrowserLike) {
   // jsdom n'implémente pas le défilement (ScrollRestoration du routeur l'appelle).
   Object.defineProperty(window, "scrollTo", { writable: true, value: vi.fn() });
 
+  // Fonctions du navigateur absentes de jsdom, utilisées par les champs : défilement vers
+  // l'option active (Combobox, Select de Radix UI), capture du pointeur (Radix UI), aperçu
+  // d'une image (FileDropzone).
+  Element.prototype.scrollIntoView = vi.fn();
+  Element.prototype.hasPointerCapture = vi.fn(() => false);
+  Element.prototype.releasePointerCapture = vi.fn();
+  URL.createObjectURL = vi.fn(() => "blob:apercu");
+  URL.revokeObjectURL = vi.fn();
+
   const { i18n, setMissingKeyListener } = await import("@/shared/i18n");
   const { resetApiClient } = await import("@/shared/api/client");
   const { queryClient } = await import("@/shared/api/queryClient");
