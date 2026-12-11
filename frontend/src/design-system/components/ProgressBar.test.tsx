@@ -57,6 +57,22 @@ describe("ProgressBar", () => {
     expect(screen.getByText("46 %")).toBeVisible();
   });
 
+  it("ton du remplissage : primary par défaut, ou celui d'un état", async () => {
+    await renderWithProviders(
+      <div>
+        <ProgressBar label="Envoi" value={10} />
+        <ProgressBar label="Temps restant" value={2} max={30} tone="danger" />
+      </div>,
+    );
+    expect(screen.getByRole("progressbar", { name: "Envoi" })).toHaveAttribute(
+      "data-tone",
+      "primary",
+    );
+    const remaining = screen.getByRole("progressbar", { name: "Temps restant" });
+    expect(remaining).toHaveAttribute("data-tone", "danger");
+    expect(remaining.className).toContain("bg-danger");
+  });
+
   it("aucune violation axe grave (déterminée, indéterminée, clair et sombre)", async () => {
     for (const theme of ["light", "dark"] as const) {
       const { container, unmount } = await renderWithProviders(

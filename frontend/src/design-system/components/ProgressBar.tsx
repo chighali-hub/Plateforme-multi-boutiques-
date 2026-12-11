@@ -1,8 +1,32 @@
+import { cva } from "class-variance-authority";
 import { useId } from "react";
 
 import { useLanguage } from "@/shared/i18n";
 import { cn } from "@/shared/lib/cn";
 import { formatPercent } from "@/shared/lib/format";
+
+/** Couleur du remplissage : `primary` par défaut, ou le ton d'un état (`ExpiryCard`). */
+export type ProgressTone = "primary" | "success" | "warning" | "danger";
+
+const fillStyles = cva(
+  [
+    "block h-full w-full appearance-none bg-transparent",
+    "[&::-webkit-progress-bar]:bg-transparent",
+    "[&::-webkit-progress-value]:rounded-full [&::-moz-progress-bar]:rounded-full",
+    "[&::-webkit-progress-value]:transition-[width] [&::-webkit-progress-value]:duration-(--duration-normal)",
+  ],
+  {
+    variants: {
+      tone: {
+        primary: "[&::-moz-progress-bar]:bg-primary [&::-webkit-progress-value]:bg-primary",
+        success: "[&::-moz-progress-bar]:bg-success [&::-webkit-progress-value]:bg-success",
+        warning: "[&::-moz-progress-bar]:bg-warning [&::-webkit-progress-value]:bg-warning",
+        danger: "[&::-moz-progress-bar]:bg-danger [&::-webkit-progress-value]:bg-danger",
+      },
+    },
+    defaultVariants: { tone: "primary" },
+  },
+);
 
 export interface ProgressBarProps {
   /** Libellé (« Envoi de l'image ») : toujours donné, masqué visuellement avec `hideLabel`. */
@@ -14,6 +38,7 @@ export interface ProgressBarProps {
   valueText?: string;
   /** Libellé lu par les lecteurs d'écran seulement (fine barre en haut d'une zone, 10 §4). */
   hideLabel?: boolean;
+  tone?: ProgressTone;
   className?: string;
 }
 
@@ -29,6 +54,7 @@ export function ProgressBar({
   max = 100,
   valueText,
   hideLabel = false,
+  tone = "primary",
   className,
 }: ProgressBarProps) {
   const language = useLanguage();
@@ -56,13 +82,8 @@ export function ProgressBar({
           aria-valuetext={valueText}
           max={max}
           value={clamped}
-          className={cn(
-            "block h-full w-full appearance-none bg-transparent",
-            "[&::-webkit-progress-bar]:bg-transparent",
-            "[&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-primary",
-            "[&::-webkit-progress-value]:transition-[width] [&::-webkit-progress-value]:duration-(--duration-normal)",
-            "[&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-primary",
-          )}
+          data-tone={tone}
+          className={fillStyles({ tone })}
         />
         {!determinate && (
           // Progression indéterminée : segment qui glisse du début vers la fin de la ligne (calque
