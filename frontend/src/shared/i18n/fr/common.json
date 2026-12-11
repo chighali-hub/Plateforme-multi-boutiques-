@@ -84,5 +84,34 @@
     "selectPlaceholder": "Choisir…",
     "noResults": "Aucun résultat",
     "showOptions": "Afficher les choix"
+  },
+  "overlay": {
+    "close": "Fermer",
+    "cancel": "Annuler"
+  },
+  "toast": {
+    "region": "Notifications",
+    "close": "Fermer la notification",
+    "success": "Succès",
+    "info": "Information",
+    "warning": "Avertissement",
+    "error": "Erreur"
+  },
+  "breadcrumb": {
+    "label": "Fil d'Ariane"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Page précédente",
+    "next": "Page suivante",
+    "page": "Page {{page}}",
+    "range": "{{from}} à {{to}} sur {{count}}",
+    "empty": "Aucun élément"
+  },
+  "stepper": {
+    "label": "Étapes",
+    "progress": "Étape {{current}} sur {{total}}",
+    "done": "terminée",
+    "current": "en cours"
   }
 }

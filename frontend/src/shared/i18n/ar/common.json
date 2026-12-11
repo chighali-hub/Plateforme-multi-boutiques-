@@ -84,5 +84,34 @@
     "selectPlaceholder": "اختر…",
     "noResults": "لا توجد نتائج",
     "showOptions": "عرض الخيارات"
+  },
+  "overlay": {
+    "close": "إغلاق",
+    "cancel": "إلغاء"
+  },
+  "toast": {
+    "region": "الإشعارات",
+    "close": "إغلاق الإشعار",
+    "success": "نجاح",
+    "info": "معلومة",
+    "warning": "تنبيه",
+    "error": "خطأ"
+  },
+  "breadcrumb": {
+    "label": "مسار التنقل"
+  },
+  "pagination": {
+    "label": "ترقيم الصفحات",
+    "previous": "الصفحة السابقة",
+    "next": "الصفحة التالية",
+    "page": "الصفحة {{page}}",
+    "range": "{{from}} إلى {{to}} من {{count}}",
+    "empty": "لا توجد عناصر"
+  },
+  "stepper": {
+    "label": "الخطوات",
+    "progress": "الخطوة {{current}} من {{total}}",
+    "done": "مكتملة",
+    "current": "جارية"
   }
 }
