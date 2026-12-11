@@ -21,3 +21,4 @@ export {
   storeLanguage,
   SUPPORTED_LANGUAGES,
 } from "./language";
+export { useLanguage } from "./useLanguage";
