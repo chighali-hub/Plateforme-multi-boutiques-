@@ -133,7 +133,7 @@
       "expiring_two": "ينتهي بعد يومين",
       "expiring_few": "ينتهي بعد {{count}} أيام",
       "expiring_many": "ينتهي بعد {{count}} يومًا",
-      "expiring_other": "ينتهي بعد {{count}} يومًا"
+      "expiring_other": "ينتهي بعد {{count}} يوم"
     },
     "product": {
       "DRAFT": "مسودة",
@@ -163,7 +163,7 @@
     "daysLeft_two": "ينتهي بعد يومين",
     "daysLeft_few": "ينتهي بعد {{count}} أيام",
     "daysLeft_many": "ينتهي بعد {{count}} يومًا",
-    "daysLeft_other": "ينتهي بعد {{count}} يومًا",
+    "daysLeft_other": "ينتهي بعد {{count}} يوم",
     "level": {
       "OK": "متجرك متاح على الإنترنت.",
       "WARNING": "ينتهي اشتراكك قريبًا: فكّر في التجديد.",

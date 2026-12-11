@@ -92,7 +92,13 @@ describe("ExpiryCard", () => {
     [3, "ينتهي بعد 3 أيام", "Expire dans 3 jours"],
     [10, "ينتهي بعد 10 أيام", "Expire dans 10 jours"],
     [11, "ينتهي بعد 11 يومًا", "Expire dans 11 jours"],
-    [100, "ينتهي بعد 100 يومًا", "Expire dans 100 jours"],
+    // Centaines : forme « other », nom au singulier génitif (مئة يوم).
+    [100, "ينتهي بعد 100 يوم", "Expire dans 100 jours"],
+    [101, "ينتهي بعد 101 يوم", "Expire dans 101 jours"],
+    [102, "ينتهي بعد 102 يوم", "Expire dans 102 jours"],
+    [200, "ينتهي بعد 200 يوم", "Expire dans 200 jours"],
+    // 365 : forme « many » (65 après la centaine).
+    [365, "ينتهي بعد 365 يومًا", "Expire dans 365 jours"],
   ] as const)(
     "%i jour(s) : formes plurielles arabes et françaises, chiffres latins",
     async (days, ar, fr) => {
