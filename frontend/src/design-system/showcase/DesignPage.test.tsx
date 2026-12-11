@@ -1,0 +1,132 @@
+import { act, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+
+import { axe } from "@/test/axe";
+import { renderRoute } from "@/test/render";
+
+async function openDesignPage(options: Parameters<typeof renderRoute>[1] = {}) {
+  const rendered = await renderRoute("/_design", { session: null, ...options });
+  // Premier affichage : page et textes chargés à la demande, compilés à la volée par Vite ;
+  // sous la charge de la suite complète, cela peut dépasser la seconde d'attente par défaut.
+  await screen.findByRole("heading", { level: 1 }, { timeout: 5000 });
+  return rendered;
+}
+
+describe("page /_design (développement seulement)", () => {
+  it("présente la partie A, avec le titre de l'onglet", async () => {
+    await openDesignPage();
+    expect(screen.getByRole("heading", { level: 1, name: "Système de design" })).toBeVisible();
+    expect(screen.getByRole("heading", { level: 2, name: "Partie A : fondations" })).toBeVisible();
+    for (const title of [
+      "Couleurs : rôles du design system",
+      "Couleurs choisies par une boutique",
+      "Montants et dates",
+      "Boutons",
+      "Chargement",
+      "Langue et thème",
+    ]) {
+      expect(screen.getByRole("region", { name: title })).toBeVisible();
+    }
+    await waitFor(() =>
+      expect(document.title).toBe("Système de design · Plateforme multi-boutiques"),
+    );
+  });
+
+  it("montre chaque variante de bouton, les montants et les couleurs de boutique", async () => {
+    await openDesignPage();
+    const buttons = within(screen.getByRole("region", { name: "Boutons" }));
+    for (const name of ["Principal", "Secondaire", "Contour", "Discret", "Destructif", "Lien"]) {
+      expect(buttons.getByRole("button", { name })).toBeVisible();
+    }
+    expect(buttons.getByRole("button", { name: "Rechercher" })).toBeVisible();
+    expect(
+      buttons.getByRole("link", { name: "Lien avec l'apparence d'un bouton" }),
+    ).toHaveAttribute("href", "/");
+    expect(screen.getByText("2 500 MRU")).toBeVisible();
+    expect(screen.getByText("#059669 → #05875F")).toBeVisible();
+  });
+
+  it("bascule entre les thèmes Oasis et Registre", async () => {
+    const user = userEvent.setup();
+    const { container } = await openDesignPage();
+    const space = within(screen.getByRole("group", { name: "Thème de l'espace" }));
+    const shell = container.querySelector("[data-space]");
+    expect(shell).toHaveAttribute("data-space", "public");
+    expect(space.getByRole("radio", { name: "Oasis (site public, boutique)" })).toBeChecked();
+
+    await user.click(space.getByRole("radio", { name: "Registre (administration)" }));
+    expect(shell).toHaveAttribute("data-space", "admin");
+    await user.click(space.getByRole("radio", { name: "Oasis (site public, boutique)" }));
+    expect(shell).toHaveAttribute("data-space", "public");
+  });
+
+  it("simule un envoi : bouton en chargement pendant 2 s", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      await openDesignPage();
+      const button = screen.getByRole("button", { name: "Simuler un envoi (2 s)" });
+      expect(button).not.toHaveAttribute("aria-busy");
+      await user.click(button);
+      expect(button).toHaveAttribute("aria-busy", "true");
+      await act(() => vi.advanceTimersByTimeAsync(2000));
+      expect(button).not.toHaveAttribute("aria-busy");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("fait avancer et remet à zéro les barres de progression", async () => {
+    const user = userEvent.setup();
+    await openDesignPage();
+    const upload = screen.getByRole("progressbar", { name: "Envoi de l'image" });
+    expect(upload).toHaveAttribute("value", "40");
+    expect(upload).toHaveAttribute("aria-valuetext", "48 / 120 Mo");
+
+    const advance = screen.getByRole("button", { name: "Avancer de 10 %" });
+    for (let step = 0; step < 6; step += 1) await user.click(advance);
+    expect(upload).toHaveAttribute("value", "100");
+    expect(advance).toBeDisabled();
+    expect(screen.getByText("100 %")).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "Recommencer" }));
+    expect(upload).toHaveAttribute("value", "0");
+    expect(
+      screen.getByRole("progressbar", { name: "Rechargement en arrière-plan" }),
+    ).not.toHaveAttribute("value");
+  });
+
+  it("en arabe : page de droite à gauche, textes traduits, chiffres latins", async () => {
+    await openDesignPage({ lang: "ar" });
+    expect(document.documentElement).toHaveAttribute("dir", "rtl");
+    expect(screen.getByRole("heading", { level: 1, name: "نظام التصميم" })).toBeVisible();
+    expect(screen.getByText("2.500 MRU")).toBeVisible();
+  });
+
+  it("passe en arabe depuis la barre d'outils et revient au français", async () => {
+    const user = userEvent.setup();
+    await openDesignPage();
+    const toolbar = within(screen.getByRole("group", { name: "Réglages de l'aperçu" }));
+    await user.click(toolbar.getByRole("button", { name: "العربية" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "نظام التصميم" })).toBeVisible();
+    await user.click(toolbar.getByRole("button", { name: "Français" }));
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Système de design" }),
+    ).toBeVisible();
+  });
+
+  for (const [lang, theme] of [
+    ["fr", "light"],
+    ["ar", "dark"],
+  ] as const) {
+    it(`aucune violation axe grave (${lang}, ${theme}, Oasis puis Registre)`, async () => {
+      const user = userEvent.setup();
+      const { container } = await openDesignPage({ lang, theme });
+      expect(await axe(container)).toHaveNoViolations();
+      const registre = lang === "ar" ? "السجل (الإدارة)" : "Registre (administration)";
+      await user.click(screen.getByRole("radio", { name: registre }));
+      expect(await axe(container)).toHaveNoViolations();
+    });
+  }
+});

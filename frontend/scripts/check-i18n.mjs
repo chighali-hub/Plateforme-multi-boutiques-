@@ -1,7 +1,8 @@
 // Vérifie que les traductions françaises et arabes ont exactement les mêmes clés
 // (docs/Documentation-frontend/04-architecture.md §6, 06-strategie-de-tests.md §4).
 //   - textes communs : src/shared/i18n/fr/<nom>.json ↔ src/shared/i18n/ar/<nom>.json ;
-//   - fonctionnalités : src/features/<f>/locales/fr.json ↔ src/features/<f>/locales/ar.json.
+//   - fonctionnalités : src/features/<f>/locales/fr.json ↔ src/features/<f>/locales/ar.json ;
+//   - design system : src/design-system/<dossier>/locales/fr.json ↔ …/ar.json (page /_design).
 // Les pluriels i18next n'ont pas le même nombre de formes (français : one, many, other ;
 // arabe : zero, one, two, few, many, other) : la comparaison porte sur la clé sans suffixe.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -58,10 +59,11 @@ export function translationPairs(srcDir) {
       pairs.push([join(sharedFr, file), join(sharedDir, "ar", file)]);
     }
   }
-  const featuresDir = join(srcDir, "features");
-  if (existsSync(featuresDir)) {
-    for (const feature of readdirSync(featuresDir)) {
-      const localesDir = join(featuresDir, feature, "locales");
+  for (const parent of ["features", "design-system"]) {
+    const parentDir = join(srcDir, parent);
+    if (!existsSync(parentDir)) continue;
+    for (const folder of readdirSync(parentDir)) {
+      const localesDir = join(parentDir, folder, "locales");
       if (existsSync(localesDir)) {
         pairs.push([join(localesDir, "fr.json"), join(localesDir, "ar.json")]);
       }

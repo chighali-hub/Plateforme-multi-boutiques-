@@ -1,0 +1,78 @@
+{
+  "title": "Système de design",
+  "intro": "Page réservée au développement : chaque composant dans toutes ses variantes. Elle n'existe pas dans le site mis en production.",
+  "toolbar": {
+    "label": "Réglages de l'aperçu",
+    "space": "Thème de l'espace",
+    "oasis": "Oasis (site public, boutique)",
+    "registre": "Registre (administration)"
+  },
+  "partA": {
+    "title": "Partie A : fondations",
+    "colors": {
+      "title": "Couleurs : rôles du design system",
+      "text": "Les composants n'utilisent que ces rôles ; leurs valeurs changent avec le thème (clair, sombre) et l'espace (Oasis, Registre)."
+    },
+    "shopColors": {
+      "title": "Couleurs choisies par une boutique",
+      "text": "Le texte posé sur la couleur est calculé (blanc ou sombre). Pour un bouton, la couleur est assombrie jusqu'au contraste de 4,5:1.",
+      "decoration": "Décoration",
+      "button": "Bouton",
+      "ratio": "Contraste {{ratio}}:1",
+      "sample": "Commander"
+    },
+    "format": {
+      "title": "Montants et dates",
+      "text": "Chiffres latins dans les deux langues, montants suivis de MRU, dates au format local.",
+      "amounts": "Montants",
+      "dates": "Dates",
+      "date": "Date courte",
+      "long": "Date longue",
+      "dateTime": "Date et heure",
+      "time": "Heure"
+    },
+    "buttons": {
+      "title": "Boutons",
+      "text": "Six variantes, cinq tailles ; états survol, pression, focus, désactivé et chargement.",
+      "variants": "Variantes",
+      "sizes": "Tailles",
+      "states": "États",
+      "icons": "Icônes",
+      "primary": "Principal",
+      "secondary": "Secondaire",
+      "outline": "Contour",
+      "ghost": "Discret",
+      "danger": "Destructif",
+      "link": "Lien",
+      "sm": "Petit",
+      "md": "Moyen",
+      "lg": "Grand",
+      "dense": "Dense (tableau)",
+      "disabled": "Désactivé",
+      "loading": "Enregistrer",
+      "simulate": "Simuler un envoi (2 s)",
+      "add": "Ajouter un produit",
+      "next": "Continuer",
+      "back": "Retour",
+      "iconOnly": "Rechercher",
+      "asLink": "Lien avec l'apparence d'un bouton"
+    },
+    "loading": {
+      "title": "Chargement",
+      "text": "Indicateur dans un bouton, squelettes de la forme du contenu, barres de progression. Tout s'arrête avec « réduire les animations ».",
+      "spinners": "Indicateurs",
+      "skeletons": "Squelettes",
+      "progress": "Barres de progression",
+      "upload": "Envoi de l'image",
+      "uploadSize": "{{loaded}} / {{total}} Mo",
+      "import": "Import du fichier",
+      "refresh": "Rechargement en arrière-plan",
+      "advance": "Avancer de 10 %",
+      "reset": "Recommencer"
+    },
+    "controls": {
+      "title": "Langue et thème",
+      "text": "Les mêmes contrôles que dans les en-têtes des espaces : le thème se mémorise, la langue retourne la page en arabe."
+    }
+  }
+}

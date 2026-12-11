@@ -69,6 +69,17 @@ describe("checkTranslations", () => {
     });
   });
 
+  it("vérifie aussi les textes du design system (page /_design)", () => {
+    dir = mkdtempSync(join(tmpdir(), "i18n-"));
+    write("design-system/showcase/locales/fr.json", { titre: "x", aide: "y" });
+    write("design-system/showcase/locales/ar.json", { titre: "س" });
+    write("design-system/components/Button.tsx", "");
+    expect(checkTranslations(dir)).toEqual({
+      checked: 1,
+      problems: ["design-system/showcase/locales/fr.json : clé absente en arabe : aide"],
+    });
+  });
+
   it("ne trouve aucun problème dans les traductions du projet", () => {
     const srcDir = fileURLToPath(new URL("../src/", import.meta.url));
     expect(checkTranslations(srcDir).problems).toEqual([]);
