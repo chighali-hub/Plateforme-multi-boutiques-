@@ -1,0 +1,10 @@
+{
+  "titles": {
+    "register": "Créer votre boutique",
+    "verifyEmail": "Vérification de l'e-mail",
+    "login": "Connexion",
+    "forgotPassword": "Mot de passe oublié",
+    "accountExpired": "Compte expiré",
+    "accountBlocked": "Compte bloqué"
+  }
+}

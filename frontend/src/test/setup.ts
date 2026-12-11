@@ -5,14 +5,16 @@ import { afterAll, afterEach, beforeAll, vi } from "vitest";
 
 import { server } from "./server";
 
-// API simulée par MSW (06-strategie-de-tests.md §3) : démarrée une fois,
-// réponses remplacées par un test annulées après lui, arrêtée à la fin.
-beforeAll(() => server.listen());
+// API simulée par MSW (06-strategie-de-tests.md §3) : démarrée une fois, réponses remplacées
+// par un test annulées après lui, arrêtée à la fin. Une requête sans réponse simulée fait
+// échouer le test : chaque appel à l'API doit être prévu (MSW 3 : `onUnhandledFrame`,
+// anciennement `onUnhandledRequest`).
+beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
-// La suite suivante ne concerne que les tests rendus dans jsdom : les tests d'outillage
-// exécutés dans l'environnement Node (eslint-rules/) n'ont pas de `window`.
+// La suite ne concerne que les tests rendus dans jsdom : les tests d'outillage exécutés dans
+// l'environnement Node (eslint-rules/, scripts/) n'ont pas de `window`.
 const isBrowserLike = typeof window !== "undefined";
 
 if (isBrowserLike) {
@@ -30,12 +32,40 @@ if (isBrowserLike) {
       dispatchEvent: vi.fn(),
     })),
   });
+
+  // jsdom n'implémente pas le défilement (ScrollRestoration du routeur l'appelle).
+  Object.defineProperty(window, "scrollTo", { writable: true, value: vi.fn() });
+
+  const { i18n, setMissingKeyListener } = await import("@/shared/i18n");
+  const { resetApiClient } = await import("@/shared/api/client");
+  const { queryClient } = await import("@/shared/api/queryClient");
+  const { resetSession } = await import("@/shared/auth/session");
+
+  // Une clé de traduction introuvable fait échouer le test (06-strategie-de-tests.md §4).
+  const missingKeys: string[] = [];
+  setMissingKeyListener((language, namespace, key) => {
+    missingKeys.push(`${language}:${namespace}:${key}`);
+  });
+
+  afterEach(async () => {
+    // Retour au français sans mémoriser ce choix (le stockage est vidé après chaque test).
+    await i18n.changeLanguage("fr");
+    // Session et client HTTP remis à zéro : aucun jeton ni abonné ne passe d'un test à l'autre.
+    resetSession();
+    resetApiClient();
+    queryClient.clear();
+    if (missingKeys.length > 0) {
+      const keys = missingKeys.splice(0).join(", ");
+      throw new Error(`Clés de traduction manquantes : ${keys}`);
+    }
+  });
 }
 
 afterEach(() => {
   if (isBrowserLike) {
     cleanup();
     window.localStorage.clear();
+    window.sessionStorage.clear();
     document.documentElement.removeAttribute("data-theme");
   }
   vi.restoreAllMocks();

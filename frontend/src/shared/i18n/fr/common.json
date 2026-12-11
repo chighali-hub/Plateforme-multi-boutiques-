@@ -1,0 +1,62 @@
+{
+  "app": {
+    "name": "Plateforme multi-boutiques",
+    "skipToContent": "Aller au contenu",
+    "documentTitle": "{{page}} · {{app}}"
+  },
+  "language": {
+    "label": "Langue",
+    "fr": "Français",
+    "ar": "العربية"
+  },
+  "theme": {
+    "label": "Thème",
+    "system": "Système",
+    "light": "Clair",
+    "dark": "Sombre"
+  },
+  "space": {
+    "shop": "Espace boutique",
+    "admin": "Administration"
+  },
+  "nav": {
+    "main": "Navigation principale",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "home": "Accueil",
+    "createShop": "Créer votre boutique",
+    "login": "Se connecter",
+    "viewMyShop": "Voir ma boutique",
+    "notifications": "Notifications",
+    "shop": {
+      "dashboard": "Tableau de bord",
+      "orders": "Commandes",
+      "products": "Produits",
+      "categories": "Catégories",
+      "import": "Import en masse",
+      "recharge": "Charger mon compte",
+      "profile": "Profil",
+      "settings": "Paramètres"
+    },
+    "admin": {
+      "dashboard": "Tableau de bord",
+      "shops": "Boutiques",
+      "recharges": "Recharges",
+      "audit": "Journal d'audit",
+      "settings": "Paramètres"
+    }
+  },
+  "session": {
+    "loading": "Chargement de votre session…",
+    "logout": "Se déconnecter",
+    "logoutConfirmTitle": "Se déconnecter ?",
+    "logoutConfirmText": "Vous devrez saisir à nouveau votre e-mail et votre mot de passe.",
+    "cancel": "Annuler"
+  },
+  "placeholder": {
+    "text": "Cette page sera disponible prochainement."
+  },
+  "pages": {
+    "notFound": "Page introuvable"
+  }
+}

@@ -74,6 +74,8 @@ export default defineConfig({
 
 Le fichier complet est [frontend/vite.config.ts](../../frontend/vite.config.ts).
 
+Pendant la mesure de couverture (`npm run test -- --coverage`), `vite.config.ts` désactive le React Compiler : ses emplacements de cache ajoutent des branches qui n'existent pas dans le code source ([06](06-strategie-de-tests.md)). `npm run test`, `npm run dev` et le build gardent le compilateur.
+
 Dans Docker, `VITE_DEV_API_TARGET=http://backend:8000` (nom du service Compose).
 
 ### 2.3 Ce que change le React Compiler
@@ -85,6 +87,7 @@ Le compilateur mémorise automatiquement composants, valeurs calculées et fonct
 | **Pas de `useMemo`, `useCallback`, `React.memo` par défaut** | Le compilateur s'en charge. On ne les ajoute que si une mesure (React Profiler) prouve un besoin ; on le justifie en commentaire |
 | **Respecter les règles de React** | Composants purs, pas de mutation de props ou d'état, hooks appelés au premier niveau. Un composant qui les enfreint n'est pas optimisé (il reste correct, mais plus lent) |
 | **Lint obligatoire** | `eslint-plugin-react-hooks` en configuration recommandée : il inclut les diagnostics du compilateur. Toute alerte bloque la CI |
+| **Lire les valeurs qui changent avec un hook** | Le compilateur suppose qu'une valeur lue **hors d'un hook** (fonction d'un module, `localStorage`, `i18n.language`…) ne change jamais : il peut la figer dans un gestionnaire de clic ou dans un texte calculé. On lit la langue avec `useTranslation()`, la session avec `useSession()`, et on traduit avec le `t` renvoyé par le hook, jamais avec une fonction externe. Deux cas rencontrés : un bouton de langue qui proposait toujours la même langue, et un titre de page qui ne suivait plus la langue. Un tel défaut n'apparaît qu'avec le compilateur : lancer `npm run test` (avec compilateur) en plus de la couverture |
 | **Sortie de secours** | La directive `"use no memo"` en tête d'une fonction désactive le compilateur pour elle. À n'utiliser que pour contourner un bug, avec un commentaire et un ticket |
 | **Vérification** | Dans les outils de développement React, les composants optimisés portent le badge « Memo ✨ » |
 
@@ -131,8 +134,11 @@ frontend/
     ├── app/
     │   ├── providers.tsx       QueryClient, i18n, thème, MotionConfig, Toaster
     │   ├── router.tsx          toutes les routes (03), chargées à la demande par espace
+    │   ├── RootLayout.tsx      racine : titre de l'onglet, défilement, redirection boutique bloquée
+    │   ├── i18n.ts             branche les traductions des fonctionnalités (chargées à la demande)
     │   ├── guards/             RequireShop, RequireShopState, RequireAdmin, RedirectIfAuthenticated
-    │   └── layouts/            PublicLayout, ShopLayout, AdminLayout, AuthLayout
+    │   └── layouts/            PublicLayout, ShopLayout, AdminLayout, AuthLayout, DashboardShell
+    │       └── controls/       langue, thème, tiroir, déconnexion (provisoires, remplacés en phase 2)
     ├── design-system/
     │   ├── tokens.css          jetons et thèmes (09 §10)
     │   ├── components/         Button, Input, DataTable, Dialog, ShopCard… (09 §9)
@@ -154,9 +160,10 @@ frontend/
     │   └── admin/              connexion, tableau de bord, boutiques, recharges, audit, paramètres
     │       └── (chaque fonctionnalité : pages/, components/, api.ts, schemas.ts, *.test.tsx)
     ├── shared/
-    │   ├── api/                client axios, schema.d.ts généré, erreurs, clés de requêtes (07)
+    │   ├── api/                client axios, appels typés (http.ts), schema.d.ts généré, erreurs, clés de requêtes (07)
     │   ├── auth/               session, jetons, refresh (07)
     │   ├── i18n/               configuration, fr/, ar/
+    │   ├── routing/            page() et indexPage() des routes.tsx, page vide, titre de la page
     │   ├── hooks/              useMediaQuery, useDebounce, useDocumentTitle…
     │   └── lib/                cn, color (contraste), format (MRU, dates), whatsapp, storage
     └── test/                   configuration Vitest, serveur MSW, utilitaires de rendu
@@ -198,6 +205,8 @@ Clés `localStorage` (toutes préfixées et versionnées) :
 | `pmb:cart:v1:<slug>` | `[{ productId, quantity }]`, sans prix (les prix viennent du devis de l'API) |
 | `pmb:orders:v1` | `{ phone, references: [] }` pour le suivi des commandes |
 | `pmb:auth:refresh` | Jeton de rafraîchissement ([07](07-integration-api.md), [08](08-securite.md)) |
+
+Clé `sessionStorage` : `pmb:shop-lock`, les `details` d'un `403 SHOP_EXPIRED` / `SHOP_BLOCKED` (date d'expiration, WhatsApp de l'administrateur) pour les pages `/compte-expire` et `/compte-bloque` ([07](07-integration-api.md) §3).
 
 ---
 

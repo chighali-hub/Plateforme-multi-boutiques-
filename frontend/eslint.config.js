@@ -117,6 +117,7 @@ export default defineConfig([
       "playwright.config.ts",
       "scripts/**/*.mjs",
       "eslint-rules/**/*.ts",
+      "scripts/**/*.ts",
       "e2e/**/*.ts",
     ],
     languageOptions: { globals: globals.node },

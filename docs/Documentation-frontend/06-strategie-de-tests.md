@@ -1,6 +1,6 @@
 # 06 — Stratégie de tests
 
-> Objectif : chaque page, chaque composant et chaque règle d'affichage sont couverts par des tests automatiques qui tournent dans la CI. **Couverture minimale : 80 %** (fichiers de `src/`, hors fichiers générés).
+> Objectif : chaque page, chaque composant et chaque règle d'affichage sont couverts par des tests automatiques qui tournent dans la CI. **Couverture minimale : 80 %** (fichiers de `src/`, hors fichiers générés). Elle est mesurée sans le React Compiler, dont le code généré ajoute des branches absentes du code source ([04 §2.2](04-architecture.md)) ; `npm run test` garde le compilateur.
 
 ---
 
@@ -11,7 +11,7 @@
 | Unitaire | **Vitest** | Fonctions pures : formatage des montants, contraste, conversion des erreurs, store du panier, calcul des redirections | ~30 % |
 | Composant / intégration | **Vitest + Testing Library + MSW** | Une page ou un composant rendu avec ses données simulées : affichage, interactions, états, erreurs de l'API | ~60 % |
 | Bout en bout (E2E) | **Playwright** sur la stack Docker réelle | Les parcours complets de [03 §6](03-pages-et-parcours.md) | ~10 % |
-| Accessibilité | **axe-core** (`vitest-axe`, `@axe-core/playwright`) | Contrastes, libellés, rôles, ordre de navigation | Dans les tests de composants et E2E |
+| Accessibilité | **axe-core** (`src/test/axe.ts`, `@axe-core/playwright`) | Contrastes, libellés, rôles, ordre de navigation | Dans les tests de composants et E2E |
 | Performance | **Lighthouse CI** | Performance, accessibilité, bonnes pratiques ≥ 90 | Accueil, page boutique, tableau de bord |
 
 ---
@@ -21,9 +21,10 @@
 ```
 frontend/
 ├── src/test/
-│   ├── setup.ts            Testing Library, MSW, matchers (toBeInTheDocument, toHaveNoViolations)
+│   ├── setup.ts            Testing Library, MSW (requête non simulée = erreur), clés de traduction manquantes
 │   ├── server.ts           serveur MSW qui assemble les handlers des fonctionnalités
-│   ├── render.tsx          renderWithProviders(ui, { route, lang, theme, session })
+│   ├── render.tsx          await renderWithProviders(ui, { route, lang, theme, session }), await renderRoute(path, …)
+│   ├── axe.ts              axe(container) et le matcher toHaveNoViolations (violations graves et critiques)
 │   └── factories.ts        fabriques typées (schema.d.ts) : makeShop(), makeProduct(), makeOrder()…
 ├── src/features/<f>/
 │   ├── handlers.ts         réponses MSW de la fonctionnalité
@@ -42,7 +43,7 @@ Nom d'un test : `<sujet> <condition> <résultat attendu>`, en français, ex. `it
 1. **Tester comme un utilisateur** : chercher par rôle et par libellé (`getByRole("button", { name: "Soumettre le paiement" })`), jamais par classe CSS.
 2. **Simuler l'API avec MSW** au niveau réseau, pas les hooks : on teste ainsi le vrai client, les intercepteurs et la conversion des erreurs.
 3. **Toujours couvrir trois états** : chargement (squelette visible), succès, erreur (code de l'API → message attendu).
-4. **Tester en arabe** au moins une fois par page : `renderWithProviders(ui, { lang: "ar" })`, puis vérifier `dir="rtl"` et un texte arabe.
+4. **Tester en arabe** au moins une fois par page : `await renderWithProviders(ui, { lang: "ar" })`, puis vérifier `dir="rtl"` et un texte arabe.
 5. **Accessibilité** : `expect(await axe(container)).toHaveNoViolations()` sur chaque page.
 6. Pas de test d'instantané (*snapshot*) de pages entières : fragiles et peu utiles.
 
@@ -51,7 +52,7 @@ Exemple :
 ```tsx
 it("retire du panier un produit devenu indisponible", async () => {
   server.use(quoteHandler({ unavailable_product_ids: [12], total_amount: 2500 }));
-  renderWithProviders(<CartDrawer slug="aicha-mode" open />, {
+  await renderWithProviders(<CartDrawer slug="aicha-mode" open />, {
     cart: { "aicha-mode": [{ productId: 12, quantity: 1 }, { productId: 15, quantity: 1 }] },
   });
   expect(await screen.findByText(/1 produit n'est plus disponible/)).toBeVisible();

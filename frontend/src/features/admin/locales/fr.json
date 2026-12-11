@@ -1,0 +1,11 @@
+{
+  "titles": {
+    "login": "Connexion de l'administrateur",
+    "dashboard": "Tableau de bord",
+    "shops": "Boutiques",
+    "shop": "Fiche de la boutique",
+    "recharges": "Historique des recharges",
+    "audit": "Journal d'audit",
+    "settings": "Paramètres"
+  }
+}

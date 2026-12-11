@@ -16,6 +16,6 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["vite.config.ts", "playwright.config.ts", "eslint-rules/**/*.ts"],
+  "include": ["vite.config.ts", "playwright.config.ts", "eslint-rules/**/*.ts", "scripts/**/*.ts"],
   "exclude": ["eslint-rules/fixtures"]
 }
