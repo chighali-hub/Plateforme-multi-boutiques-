@@ -9,6 +9,7 @@ import { Toasts } from "@/design-system/components/Toasts";
 import { PartA } from "./PartA";
 import { PartB } from "./PartB";
 import { PartC } from "./PartC";
+import { PartD } from "./PartD";
 import { type ShowcaseSpace, SpaceSwitch } from "./SpaceSwitch";
 
 /**
@@ -40,6 +41,7 @@ export function DesignPage() {
         <PartA />
         <PartB />
         <PartC />
+        <PartD />
       </main>
       <Toasts />
     </SpaceRoot>

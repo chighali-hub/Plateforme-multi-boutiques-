@@ -1,27 +1,184 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ComponentType } from "react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
+import { TABLE_MEDIA_QUERY } from "@/design-system/components/DataTable";
+import { type Space, SpaceRoot } from "@/design-system/components/SpaceRoot";
+import { Toasts } from "@/design-system/components/Toasts";
+import { i18n, type Language } from "@/shared/i18n";
 import { axe } from "@/test/axe";
 import { PRELOAD_TIMEOUT, preloadLazyModules } from "@/test/preload";
-import { renderRoute } from "@/test/render";
+import { renderRoute, renderWithProviders } from "@/test/render";
+
+import { CardsGallery } from "./CardsGallery";
+import { ChoiceFieldsGallery } from "./ChoiceFieldsGallery";
+import { DashboardCardsGallery } from "./DashboardCardsGallery";
+import { FileColorGallery } from "./FileColorGallery";
+import { NumberFieldsGallery } from "./NumberFieldsGallery";
+import { PartA } from "./PartA";
+import { PartC } from "./PartC";
+import { StatusContactGallery } from "./StatusContactGallery";
+import { TableGallery } from "./TableGallery";
+import { TextFieldsGallery } from "./TextFieldsGallery";
+import { TrialForm } from "./TrialForm";
+
+/*
+ * Délais de la page /_design (partie D, décision PB.10 n° 2). Cause mesurée : le rendu de la page
+ * entière (plus de 200 composants) prend à lui seul 1,2 à 2,6 s dans jsdom, après le chargement.
+ * Le préchargement ne suffit donc pas : chaque partie est testée seule (0,2 à 0,3 s de rendu,
+ * délais par défaut), les parties B et D section par section (sous la charge de la suite avec
+ * la couverture, leur analyse axe entière prenait 8 à 10 s et 4 à 5,5 s) ; seuls les tests de
+ * la page elle-même la rendent entière.
+ */
+
+/** Rendu de la page entière, mesuré à 2,6 s au plus avec la couverture, ×3 sous charge. */
+const PAGE_RENDER_TIMEOUT = 10_000;
+
+/** Parties A et C entières ; parties B et D section par section. */
+const SHOWCASES = {
+  A: PartA,
+  "B · texte": TextFieldsGallery,
+  "B · nombres": NumberFieldsGallery,
+  "B · image et couleur": FileColorGallery,
+  "B · listes": ChoiceFieldsGallery,
+  "B · formulaire": TrialForm,
+  C: PartC,
+  "D · cartes": CardsGallery,
+  "D · chiffres": DashboardCardsGallery,
+  "D · états": StatusContactGallery,
+  "D · tableau": TableGallery,
+} satisfies Record<string, ComponentType>;
+
+type Showcase = keyof typeof SHOWCASES;
 
 async function openDesignPage(options: Parameters<typeof renderRoute>[1] = {}) {
   const rendered = await renderRoute("/_design", { session: null, ...options });
-  // Premier affichage : page et textes chargés à la demande, compilés à la volée par Vite ;
-  // sous la charge de la suite complète, cela peut dépasser la seconde d'attente par défaut.
-  await screen.findByRole("heading", { level: 1 }, { timeout: 15_000 });
+  await screen.findByRole("heading", { level: 1 }, { timeout: PAGE_RENDER_TIMEOUT });
   return rendered;
 }
 
-beforeAll(preloadLazyModules, PRELOAD_TIMEOUT);
+/** Une partie (ou section) seule, dans un espace (Oasis ou Registre), avec les notifications. */
+async function openPart(
+  showcases: Showcase | Showcase[],
+  options: { lang?: Language; theme?: "light" | "dark"; space?: Space } = {},
+) {
+  const parts = Array.isArray(showcases) ? showcases : [showcases];
+  const rendered = await renderWithProviders(
+    <SpaceRoot space={options.space ?? "public"} className="bg-bg text-text">
+      {parts.map((name) => {
+        const Part = SHOWCASES[name];
+        return <Part key={name} />;
+      })}
+      <Toasts />
+    </SpaceRoot>,
+    options,
+  );
+  await waitFor(() =>
+    expect(rendered.container.querySelector("[data-space]")?.firstElementChild).not.toBeNull(),
+  );
+  return rendered;
+}
 
-// Page entière (une centaine de composants) : premier chargement et analyse axe plus longs que
-// le délai par défaut de 5 s quand toute la suite tourne avec la couverture.
-describe("page /_design (développement seulement)", { timeout: 30_000 }, () => {
-  it("présente la partie A, avec le titre de l'onglet", async () => {
-    await openDesignPage();
-    expect(screen.getByRole("heading", { level: 1, name: "Système de design" })).toBeVisible();
+/** Écran d'ordinateur : le tableau de la partie D remplace les cartes du téléphone. */
+function wideScreen() {
+  vi.mocked(window.matchMedia).mockImplementation(
+    (query: string) =>
+      ({
+        matches: query === TABLE_MEDIA_QUERY,
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }) as unknown as MediaQueryList,
+  );
+}
+
+// Page et textes chargés à la demande : préchargés une fois, hors des attentes des tests.
+beforeAll(async () => {
+  await Promise.all([
+    preloadLazyModules(),
+    import("./DesignPage"),
+    i18n.reloadResources(["fr", "ar"], ["design"]),
+  ]);
+}, PRELOAD_TIMEOUT);
+
+describe(
+  "page /_design entière (développement seulement)",
+  { timeout: 2 * PAGE_RENDER_TIMEOUT },
+  () => {
+    it("titre, quatre parties et titre de l'onglet", async () => {
+      await openDesignPage();
+      expect(screen.getByRole("heading", { level: 1, name: "Système de design" })).toBeVisible();
+      for (const title of [
+        "Partie A : fondations",
+        "Partie B : champs de formulaire",
+        "Partie C : fenêtres, navigation et retours",
+        "Partie D : affichage des données",
+      ]) {
+        expect(screen.getByRole("heading", { level: 2, name: title })).toBeVisible();
+      }
+      // Sections des parties B et D (leurs tests rendent chaque section seule).
+      for (const title of [
+        "Champs de texte",
+        "Code, téléphone et montant",
+        "Image et couleur",
+        "Listes, cases et interrupteurs",
+        "Formulaire d'essai",
+        "Cartes",
+        "Chiffres clés et abonnement",
+        "États et contacts",
+        "Tableau de données",
+      ]) {
+        expect(screen.getByRole("region", { name: title })).toBeVisible();
+      }
+      await waitFor(() =>
+        expect(document.title).toBe("Système de design · Plateforme multi-boutiques"),
+      );
+    });
+
+    it("bascule entre les thèmes Oasis et Registre", async () => {
+      const user = userEvent.setup();
+      const { container } = await openDesignPage();
+      const space = within(screen.getByRole("group", { name: "Thème de l'espace" }));
+      const shell = container.querySelector("[data-space]");
+      expect(shell).toHaveAttribute("data-space", "public");
+      expect(space.getByRole("radio", { name: "Oasis (site public, boutique)" })).toBeChecked();
+
+      await user.click(space.getByRole("radio", { name: "Registre (administration)" }));
+      expect(shell).toHaveAttribute("data-space", "admin");
+      await user.click(space.getByRole("radio", { name: "Oasis (site public, boutique)" }));
+      expect(shell).toHaveAttribute("data-space", "public");
+    });
+
+    it("passe en arabe depuis la barre d'outils (droite à gauche, chiffres latins) et revient", async () => {
+      const user = userEvent.setup();
+      await openDesignPage();
+      const toolbar = within(screen.getByRole("group", { name: "Réglages de l'aperçu" }));
+      await user.click(toolbar.getByRole("button", { name: "العربية" }));
+      expect(
+        await screen.findByRole(
+          "heading",
+          { level: 1, name: "نظام التصميم" },
+          { timeout: PAGE_RENDER_TIMEOUT },
+        ),
+      ).toBeVisible();
+      expect(document.documentElement).toHaveAttribute("dir", "rtl");
+      expect(screen.getAllByText("2.500 MRU")[0]).toBeVisible();
+      await user.click(toolbar.getByRole("button", { name: "Français" }));
+      expect(
+        await screen.findByRole(
+          "heading",
+          { level: 1, name: "Système de design" },
+          { timeout: PAGE_RENDER_TIMEOUT },
+        ),
+      ).toBeVisible();
+    });
+  },
+);
+
+describe("partie A : fondations", () => {
+  it("sections de la partie A", async () => {
+    await openPart("A");
     expect(screen.getByRole("heading", { level: 2, name: "Partie A : fondations" })).toBeVisible();
     for (const title of [
       "Couleurs : rôles du design system",
@@ -33,13 +190,10 @@ describe("page /_design (développement seulement)", { timeout: 30_000 }, () => 
     ]) {
       expect(screen.getByRole("region", { name: title })).toBeVisible();
     }
-    await waitFor(() =>
-      expect(document.title).toBe("Système de design · Plateforme multi-boutiques"),
-    );
   });
 
   it("montre chaque variante de bouton, les montants et les couleurs de boutique", async () => {
-    await openDesignPage();
+    await openPart("A");
     const buttons = within(screen.getByRole("region", { name: "Boutons" }));
     for (const name of ["Principal", "Secondaire", "Contour", "Discret", "Destructif", "Lien"]) {
       expect(buttons.getByRole("button", { name })).toBeVisible();
@@ -52,25 +206,11 @@ describe("page /_design (développement seulement)", { timeout: 30_000 }, () => 
     expect(screen.getByText("#059669 → #05875F")).toBeVisible();
   });
 
-  it("bascule entre les thèmes Oasis et Registre", async () => {
-    const user = userEvent.setup();
-    const { container } = await openDesignPage();
-    const space = within(screen.getByRole("group", { name: "Thème de l'espace" }));
-    const shell = container.querySelector("[data-space]");
-    expect(shell).toHaveAttribute("data-space", "public");
-    expect(space.getByRole("radio", { name: "Oasis (site public, boutique)" })).toBeChecked();
-
-    await user.click(space.getByRole("radio", { name: "Registre (administration)" }));
-    expect(shell).toHaveAttribute("data-space", "admin");
-    await user.click(space.getByRole("radio", { name: "Oasis (site public, boutique)" }));
-    expect(shell).toHaveAttribute("data-space", "public");
-  });
-
   it("simule un envoi : bouton en chargement pendant 2 s", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-      await openDesignPage();
+      await openPart("A");
       const button = screen.getByRole("button", { name: "Simuler un envoi (2 s)" });
       expect(button).not.toHaveAttribute("aria-busy");
       await user.click(button);
@@ -84,7 +224,7 @@ describe("page /_design (développement seulement)", { timeout: 30_000 }, () => 
 
   it("fait avancer et remet à zéro les barres de progression", async () => {
     const user = userEvent.setup();
-    await openDesignPage();
+    await openPart("A");
     const upload = screen.getByRole("progressbar", { name: "Envoi de l'image" });
     expect(upload).toHaveAttribute("value", "40");
     expect(upload).toHaveAttribute("aria-valuetext", "48 / 120 Mo");
@@ -101,40 +241,11 @@ describe("page /_design (développement seulement)", { timeout: 30_000 }, () => 
       screen.getByRole("progressbar", { name: "Rechargement en arrière-plan" }),
     ).not.toHaveAttribute("value");
   });
+});
 
-  it("en arabe : page de droite à gauche, textes traduits, chiffres latins", async () => {
-    await openDesignPage({ lang: "ar" });
-    expect(document.documentElement).toHaveAttribute("dir", "rtl");
-    expect(screen.getByRole("heading", { level: 1, name: "نظام التصميم" })).toBeVisible();
-    expect(screen.getByText("2.500 MRU")).toBeVisible();
-  });
-
-  it("passe en arabe depuis la barre d'outils et revient au français", async () => {
-    const user = userEvent.setup();
-    await openDesignPage();
-    const toolbar = within(screen.getByRole("group", { name: "Réglages de l'aperçu" }));
-    await user.click(toolbar.getByRole("button", { name: "العربية" }));
-    expect(await screen.findByRole("heading", { level: 1, name: "نظام التصميم" })).toBeVisible();
-    await user.click(toolbar.getByRole("button", { name: "Français" }));
-    expect(
-      await screen.findByRole("heading", { level: 1, name: "Système de design" }),
-    ).toBeVisible();
-  });
-
+describe("partie B : champs de formulaire", () => {
   it("présente la partie B : chaque champ dans ses cinq états", async () => {
-    await openDesignPage();
-    expect(
-      screen.getByRole("heading", { level: 2, name: "Partie B : champs de formulaire" }),
-    ).toBeVisible();
-    for (const title of [
-      "Champs de texte",
-      "Code, téléphone et montant",
-      "Image et couleur",
-      "Listes, cases et interrupteurs",
-      "Formulaire d'essai",
-    ]) {
-      expect(screen.getByRole("region", { name: title })).toBeVisible();
-    }
+    await openPart(["B · nombres", "B · listes"]);
     for (const state of ["vide", "rempli", "en erreur", "obligatoire", "désactivé"]) {
       expect(screen.getByRole("textbox", { name: `Téléphone · ${state}` })).toBeInTheDocument();
       expect(screen.getByRole("combobox", { name: `Ville · ${state}` })).toBeInTheDocument();
@@ -145,7 +256,7 @@ describe("page /_design (développement seulement)", { timeout: 30_000 }, () => 
 
   it("formulaire d'essai : numéro normalisé et montant entier transmis", async () => {
     const user = userEvent.setup();
-    await openDesignPage();
+    await openPart("B · formulaire");
     const form = within(screen.getByRole("form", { name: "Formulaire d'essai" }));
     await user.type(form.getByRole("textbox", { name: "Téléphone" }), "+222 36 12 34 56");
     await user.type(form.getByRole("textbox", { name: "Prix" }), "2 500");
@@ -171,7 +282,7 @@ describe("page /_design (développement seulement)", { timeout: 30_000 }, () => 
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-      await openDesignPage();
+      await openPart("B · image et couleur");
       const input = screen.getByLabelText("Photo du produit · rempli");
       await user.upload(input, new File(["x"], "robe.png", { type: "image/png" }));
       const bar = screen.getByRole("progressbar", { name: "Envoi du fichier" });
@@ -184,10 +295,12 @@ describe("page /_design (développement seulement)", { timeout: 30_000 }, () => 
       vi.useRealTimers();
     }
   });
+});
 
+describe("partie C : fenêtres, navigation et retours", () => {
   it("présente la partie C et déclenche chaque type de notification", async () => {
     const user = userEvent.setup();
-    await openDesignPage();
+    await openPart("C");
     expect(
       screen.getByRole("heading", { level: 2, name: "Partie C : fenêtres, navigation et retours" }),
     ).toBeVisible();
@@ -210,7 +323,7 @@ describe("page /_design (développement seulement)", { timeout: 30_000 }, () => 
 
   it("partie C : fenêtre avec liste, confirmation avec motif, tiroir, pagination", async () => {
     const user = userEvent.setup();
-    const { container } = await openDesignPage();
+    const { container } = await openPart("C");
     const overlays = within(screen.getByRole("region", { name: "Fenêtres et tiroirs" }));
 
     await user.click(overlays.getByRole("button", { name: "Modifier l'adresse" }));
@@ -243,18 +356,72 @@ describe("page /_design (développement seulement)", { timeout: 30_000 }, () => 
     await user.click(navigation.getByRole("button", { name: "Étape suivante" }));
     expect(navigation.getByText("Étape 3 sur 3")).toBeInTheDocument();
   });
+});
 
-  for (const [lang, theme] of [
-    ["fr", "light"],
-    ["ar", "dark"],
-  ] as const) {
-    it(`aucune violation axe grave (${lang}, ${theme}, Oasis puis Registre)`, async () => {
-      const user = userEvent.setup();
-      const { container } = await openDesignPage({ lang, theme });
-      expect(await axe(container)).toHaveNoViolations();
-      const registre = lang === "ar" ? "السجل (الإدارة)" : "Registre (administration)";
-      await user.click(screen.getByRole("radio", { name: registre }));
-      expect(await axe(container)).toHaveNoViolations();
-    });
+describe("partie D : affichage des données", () => {
+  it("cartes, chiffres clés, états et contacts", async () => {
+    const user = userEvent.setup();
+    await openPart(["D · cartes", "D · chiffres", "D · états"]);
+    await user.click(screen.getByRole("button", { name: "Ajouter Melhfa bleue royale au panier" }));
+    expect(screen.getByRole("group", { name: "Quantité de Melhfa bleue royale" })).toBeVisible();
+    expect(screen.getByRole("link", { name: /Aïcha Mode/ })).toHaveTextContent("280 produits");
+    expect(screen.getAllByRole("region", { name: "Mon abonnement" })).toHaveLength(3);
+    expect(screen.getByText("Expire dans 3 j")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Appeler le 36 12 34 56" })).toHaveAttribute(
+      "href",
+      "tel:+22236123456",
+    );
+  });
+
+  it("tableau : tri, sélection, actions groupées, pages, fiche, état vide", async () => {
+    wideScreen();
+    const user = userEvent.setup();
+    const { router, container } = await openPart("D · tableau");
+    const tableRegion = within(container);
+    const table = tableRegion.getByRole("table", { name: "Boutiques de la plateforme" });
+    expect(tableRegion.getByText("1 à 5 sur 23")).toBeInTheDocument();
+    await user.click(within(table).getByRole("button", { name: "Revenu du mois" }));
+    expect(within(table).getByRole("columnheader", { name: /Revenu du mois/ })).toHaveAttribute(
+      "aria-sort",
+      "ascending",
+    );
+    await user.click(tableRegion.getByRole("checkbox", { name: "Tout sélectionner" }));
+    const bar = tableRegion.getByRole("toolbar", { name: "Actions groupées" });
+    expect(bar).toHaveTextContent("5 lignes sélectionnées");
+    await user.click(within(bar).getByRole("button", { name: "Valider" }));
+    expect(await screen.findByText("Boutiques validées : 5")).toBeInTheDocument();
+    await user.click(tableRegion.getByRole("button", { name: "Page suivante" }));
+    expect(tableRegion.getByText("6 à 10 sur 23")).toBeInTheDocument();
+    const firstLink = within(table).getAllByRole("link", { name: /^Ouvrir la fiche de/ })[0];
+    await user.click(firstLink as HTMLElement);
+    expect(router.state.location.search).toMatch(/^\?boutique=\d+$/);
+    await user.click(tableRegion.getByRole("switch", { name: "Afficher l'état vide" }));
+    expect(tableRegion.getByText("Aucune boutique ne correspond à ces filtres.")).toBeVisible();
+  });
+
+  it("sur téléphone, le tableau devient une liste de cartes", async () => {
+    const { container } = await openPart("D · tableau");
+    const region = within(container);
+    expect(region.queryByRole("table")).not.toBeInTheDocument();
+    expect(
+      region.getAllByRole("listitem").filter((item) => item.closest("ul[aria-label]")),
+    ).toHaveLength(5);
+  });
+});
+
+describe("accessibilité de /_design (axe-core)", () => {
+  for (const part of Object.keys(SHOWCASES) as Showcase[]) {
+    for (const [lang, theme] of [
+      ["fr", "light"],
+      ["ar", "dark"],
+    ] as const) {
+      for (const space of ["public", "admin"] as const) {
+        it(`partie ${part} : aucune violation grave (${lang}, ${theme}, ${space === "admin" ? "Registre" : "Oasis"})`, async () => {
+          if (part === "D · tableau") wideScreen();
+          const { container } = await openPart(part, { lang, theme, space });
+          expect(await axe(container)).toHaveNoViolations();
+        });
+      }
+    }
   }
 });

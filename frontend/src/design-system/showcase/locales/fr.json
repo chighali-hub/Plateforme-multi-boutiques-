@@ -257,5 +257,67 @@
       "products": "Produits",
       "product": "Voile bleu en coton"
     }
+  },
+  "partD": {
+    "title": "Partie D : affichage des données",
+    "cards": {
+      "title": "Cartes",
+      "text": "Carte générique, carte de boutique (couleurs choisies par la boutique, texte lisible même sur une couleur très claire ou très foncée) et carte de produit (« Ajouter » devient un sélecteur de quantité).",
+      "card": "Carte générique",
+      "cardTitle": "Dernières commandes",
+      "cardText": "Une carte peut avoir un titre, une description, une action et un pied.",
+      "cardAction": "Voir tout",
+      "cardBody": "3 commandes attendent votre confirmation.",
+      "cardFooter": "Mis à jour il y a 2 minutes",
+      "shops": "Cartes de boutique",
+      "products": "Cartes de produit",
+      "shopDescription1": "Melhfas, voiles et parfums de qualité.",
+      "shopDescription2": "Téléphones, accessoires et réparations rapides.",
+      "shopDescription3": "Épices, thé et dattes de l'Adrar.",
+      "shopDescription4": "Tissus et couture sur mesure.",
+      "product1": "Melhfa bleue royale",
+      "product2": "Voile noir brodé à la main, finitions dorées",
+      "product3": "Thé vert de Chine, 500 g"
+    },
+    "dashboard": {
+      "title": "Chiffres clés et abonnement",
+      "text": "Le chiffre monte de 0 à sa valeur (pas dans le Registre ni avec « réduire les animations »). La carte d'expiration change de ton selon le niveau renvoyé par l'API : OK, WARNING, DANGER.",
+      "stats": "Chiffres clés",
+      "revenue": "Revenu du mois",
+      "orders": "Commandes livrées",
+      "products": "Produits publiés",
+      "pending": "Boutiques en attente",
+      "expiry": "Cartes d'expiration"
+    },
+    "status": {
+      "title": "États et contacts",
+      "text": "Chaque état a une couleur, une icône et un libellé : la couleur n'est jamais seule. Dans le Registre, une boutique expirée est neutre et une boutique bloquée est en danger (09 §16).",
+      "orders": "Commandes",
+      "shops": "Boutiques",
+      "products": "Produits",
+      "contacts": "Contacts",
+      "whatsappText": "Bonjour, je souhaite commander la melhfa bleue royale.",
+      "contactShop": "Contacter la boutique"
+    },
+    "table": {
+      "title": "Tableau de données",
+      "text": "Cliquez un en-tête pour trier, cochez des lignes pour afficher les actions groupées, cliquez une ligne pour ouvrir sa fiche. Sur un téléphone, les lignes deviennent des cartes. En Registre, le tableau prend la variante « registre ».",
+      "caption": "Boutiques de la plateforme",
+      "name": "Boutique",
+      "owner": "Propriétaire",
+      "phone": "Téléphone",
+      "state": "État",
+      "products": "Produits",
+      "revenue": "Revenu du mois",
+      "open": "Ouvrir la fiche de {{name}}",
+      "loading": "Afficher le chargement",
+      "empty": "Afficher l'état vide",
+      "emptyText": "Aucune boutique ne correspond à ces filtres.",
+      "validate": "Valider",
+      "block": "Bloquer",
+      "validated": "Boutiques validées : {{count}}",
+      "blocked": "Boutiques bloquées : {{count}}",
+      "opened": "Fiche ouverte : {{name}}"
+    }
   }
 }
