@@ -1,6 +1,10 @@
+import { FEATURE_NAMESPACES } from "@/app/i18n";
+import { i18n } from "@/shared/i18n";
+
 /**
  * Préchargement des modules que le routeur charge à la demande (coquilles, page provisoire,
- * fenêtre des notifications éphémères).
+ * fenêtre des notifications éphémères) et des textes des fonctionnalités, en français et en
+ * arabe (chaque page attend les siens avant de s'afficher).
  *
  * Sans lui, le premier test d'un fichier qui ouvre une coquille paie la transformation à froid
  * du module et de ses dépendances (primitives Radix, icônes) pendant son attente de la page :
@@ -13,6 +17,7 @@ export async function preloadLazyModules(): Promise<void> {
     import("@/app/layouts/AdminLayout"),
     import("@/shared/routing/PlaceholderPage"),
     import("@/design-system/components/ToastViewport"),
+    i18n.reloadResources(["fr", "ar"], FEATURE_NAMESPACES),
   ]);
 }
 
