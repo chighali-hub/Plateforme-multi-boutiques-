@@ -61,5 +61,28 @@
   },
   "feedback": {
     "loading": "جارٍ التحميل…"
+  },
+  "field": {
+    "required": "إلزامي",
+    "counter": "{{current}} / {{max}}",
+    "showPassword": "إظهار كلمة المرور",
+    "phoneInvalid": "أدخل رقمًا موريتانيًا من 8 أرقام يبدأ بـ 2 أو 3 أو 4.",
+    "priceNotInteger": "أدخل مبلغًا صحيحًا دون كسور.",
+    "priceRange": "يجب أن يكون المبلغ بين {{min}} و{{max}} MRU.",
+    "colorInvalid": "أدخل لونًا بالصيغة #RRGGBB.",
+    "colorPalette": "اختيار من لوحة الألوان",
+    "colorText": "نص",
+    "colorButton": "زر",
+    "colorRatio": "التباين {{ratio}}:1",
+    "fileInstructions": "اسحب صورة إلى هنا أو اختر ملفًا",
+    "fileRules": "JPEG أو PNG أو WebP، {{max}} م.ب كحد أقصى",
+    "fileInvalidType": "هذا الملف ليس صورة JPEG أو PNG أو WebP.",
+    "fileTooLarge": "حجم هذا الملف {{size}} م.ب، والحد الأقصى {{max}} م.ب.",
+    "fileRemove": "إزالة الملف",
+    "fileSelected": "الملف المختار: {{name}} ({{size}} م.ب)",
+    "fileUploading": "جارٍ إرسال الملف",
+    "selectPlaceholder": "اختر…",
+    "noResults": "لا توجد نتائج",
+    "showOptions": "عرض الخيارات"
   }
 }

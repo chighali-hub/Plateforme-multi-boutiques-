@@ -61,5 +61,28 @@
   },
   "feedback": {
     "loading": "Chargement…"
+  },
+  "field": {
+    "required": "obligatoire",
+    "counter": "{{current}} / {{max}}",
+    "showPassword": "Afficher le mot de passe",
+    "phoneInvalid": "Saisissez un numéro mauritanien de 8 chiffres commençant par 2, 3 ou 4.",
+    "priceNotInteger": "Saisissez un montant entier, sans décimales.",
+    "priceRange": "Le montant doit être compris entre {{min}} et {{max}} MRU.",
+    "colorInvalid": "Saisissez une couleur au format #RRGGBB.",
+    "colorPalette": "Choisir dans la palette",
+    "colorText": "Texte",
+    "colorButton": "Bouton",
+    "colorRatio": "Contraste {{ratio}}:1",
+    "fileInstructions": "Glissez une image ici ou choisissez un fichier",
+    "fileRules": "JPEG, PNG ou WebP, {{max}} Mo maximum",
+    "fileInvalidType": "Ce fichier n'est pas une image JPEG, PNG ou WebP.",
+    "fileTooLarge": "Ce fichier pèse {{size}} Mo : la limite est de {{max}} Mo.",
+    "fileRemove": "Retirer le fichier",
+    "fileSelected": "Fichier choisi : {{name}} ({{size}} Mo)",
+    "fileUploading": "Envoi du fichier",
+    "selectPlaceholder": "Choisir…",
+    "noResults": "Aucun résultat",
+    "showOptions": "Afficher les choix"
   }
 }
