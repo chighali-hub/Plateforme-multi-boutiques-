@@ -3,7 +3,8 @@
  *
  * `expect(await axe(container)).toHaveNoViolations()` échoue sur toute violation grave
  * (`serious`) ou critique (`critical`). Le contraste des couleurs n'est pas mesurable dans
- * jsdom (aucun rendu CSS) : il est vérifié par les tests de bout en bout et par 09 §3.
+ * jsdom (aucun rendu CSS) : il est vérifié sur les jetons par `npm run check:contrast`
+ * (09 §23, CI) et sur les pages par les tests de bout en bout.
  */
 import axeCore, { type AxeResults, type Result } from "axe-core";
 import { expect } from "vitest";
