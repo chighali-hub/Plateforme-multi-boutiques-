@@ -1,8 +1,9 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { axe } from "@/test/axe";
+import { PRELOAD_TIMEOUT, preloadLazyModules } from "@/test/preload";
 import { renderRoute } from "@/test/render";
 
 async function openDesignPage(options: Parameters<typeof renderRoute>[1] = {}) {
@@ -12,6 +13,8 @@ async function openDesignPage(options: Parameters<typeof renderRoute>[1] = {}) {
   await screen.findByRole("heading", { level: 1 }, { timeout: 15_000 });
   return rendered;
 }
+
+beforeAll(preloadLazyModules, PRELOAD_TIMEOUT);
 
 // Page entière (une centaine de composants) : premier chargement et analyse axe plus longs que
 // le délai par défaut de 5 s quand toute la suite tourne avec la couverture.
@@ -180,6 +183,65 @@ describe("page /_design (développement seulement)", { timeout: 30_000 }, () => 
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("présente la partie C et déclenche chaque type de notification", async () => {
+    const user = userEvent.setup();
+    await openDesignPage();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Partie C : fenêtres, navigation et retours" }),
+    ).toBeVisible();
+    for (const title of [
+      "Fenêtres et tiroirs",
+      "Panneaux, infobulles et menus",
+      "Notifications et bandeaux",
+      "Navigation",
+    ]) {
+      expect(screen.getByRole("region", { name: title })).toBeVisible();
+    }
+    const feedback = within(screen.getByRole("region", { name: "Notifications et bandeaux" }));
+    await user.click(feedback.getByRole("button", { name: "Succès" }));
+    const success = await screen.findByText("Produit enregistré");
+    expect(success.closest("[role]")).toHaveAttribute("role", "status");
+    await user.click(feedback.getByRole("button", { name: "Erreur" }));
+    const error = await screen.findByText("Une erreur est survenue, réessayez");
+    expect(error.closest("[role]")).toHaveAttribute("role", "alert");
+  });
+
+  it("partie C : fenêtre avec liste, confirmation avec motif, tiroir, pagination", async () => {
+    const user = userEvent.setup();
+    const { container } = await openDesignPage();
+    const overlays = within(screen.getByRole("region", { name: "Fenêtres et tiroirs" }));
+
+    await user.click(overlays.getByRole("button", { name: "Modifier l'adresse" }));
+    const dialog = screen.getByRole("dialog", { name: "Adresse de livraison" });
+    expect(dialog.closest("[data-space]")).toBe(container.querySelector("[data-space]"));
+    await user.click(within(dialog).getByRole("combobox", { name: "Ville" }));
+    await user.click(await within(dialog).findByRole("option", { name: "Atar" }));
+    expect(within(dialog).getByRole("combobox", { name: "Ville" })).toHaveTextContent("Atar");
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    await user.click(overlays.getByRole("button", { name: "Bloquer la boutique" }));
+    const confirm = screen.getByRole("alertdialog", { name: "Bloquer la boutique TechShop ?" });
+    const reason = within(confirm).getByRole("textbox", { name: "Motif du blocage" });
+    expect(reason).toHaveFocus();
+    await user.click(within(confirm).getByRole("button", { name: "Bloquer la boutique" }));
+    expect(reason).toHaveAccessibleDescription(/au moins 5 caractères/);
+    await user.click(within(confirm).getByRole("button", { name: "Annuler" }));
+
+    await user.click(overlays.getByRole("button", { name: "Panier" }));
+    expect(screen.getByRole("dialog", { name: "Votre panier" })).toBeVisible();
+    await user.keyboard("{Escape}");
+
+    const navigation = within(screen.getByRole("region", { name: "Navigation" }));
+    expect(navigation.getByText("1 à 20 sur 69")).toBeInTheDocument();
+    await user.click(
+      navigation.getAllByRole("button", { name: "Page suivante" })[0] as HTMLElement,
+    );
+    expect(navigation.getByText("21 à 40 sur 69")).toBeInTheDocument();
+    await user.click(navigation.getByRole("button", { name: "Étape suivante" }));
+    expect(navigation.getByText("Étape 3 sur 3")).toBeInTheDocument();
   });
 
   for (const [lang, theme] of [
