@@ -58,5 +58,8 @@
   },
   "pages": {
     "notFound": "Page introuvable"
+  },
+  "feedback": {
+    "loading": "Chargement…"
   }
 }
