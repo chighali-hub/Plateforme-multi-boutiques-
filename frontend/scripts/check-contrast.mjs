@@ -87,6 +87,13 @@ export const PAIRS = [
   ["text-secondary", "warning-soft", TEXT, "texte d'un bandeau d'avertissement"],
   ["text-secondary", "danger-soft", TEXT, "texte d'un bandeau de danger"],
   ["primary", "neutral-soft", UI, "icône d'un bandeau d'information"],
+  ["surface", "success", TEXT, "pastille pleine (commande livrée)"],
+  ["surface", "neutral", TEXT, "pastille neutre foncée (boutique bloquée)"],
+  ["text", "primary-soft", TEXT, "ligne sélectionnée d'un tableau"],
+  ["text-secondary", "surface-sunken", TEXT, "en-tête de tableau"],
+  ["success", "surface-sunken", UI, "barre du temps restant (abonnement OK)"],
+  ["warning", "surface-sunken", UI, "barre du temps restant (expiration proche)"],
+  ["danger", "surface-sunken", UI, "barre du temps restant (expiration imminente)"],
 ];
 
 /** Retire les commentaires CSS. */

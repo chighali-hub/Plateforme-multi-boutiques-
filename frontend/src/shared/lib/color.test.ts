@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   contrastRatio,
+  darken,
   DARK_TEXT,
   ensureContrast,
   LIGHT_TEXT,
@@ -9,6 +10,7 @@ import {
   parseHex,
   readableOn,
   relativeLuminance,
+  shopCardPalette,
   toHex,
 } from "./color";
 
@@ -130,5 +132,40 @@ describe("normalizeHexColor (règles du backend)", () => {
     for (const value of ["#FFF", "047857", "#0478571", "vert", "", "#GGGGGG"]) {
       expect(normalizeHexColor(value)).toBeNull();
     }
+  });
+});
+
+describe("darken et shopCardPalette (ShopCard, 09 §9.2)", () => {
+  it("assombrit chaque composante", () => {
+    expect(darken("#FFFFFF", 0.12)).toBe("#E0E0E0");
+    expect(darken("#7C2D5B", 0)).toBe("#7C2D5B");
+    expect(darken("#7C2D5B", 2)).toBe("#000000");
+  });
+
+  it.each([
+    ["très claire", "#FFFDF5", DARK_TEXT],
+    ["jaune pâle", "#FACC15", DARK_TEXT],
+    ["très foncée", "#0A0A0A", LIGHT_TEXT],
+    ["bleu nuit", "#0B1320", LIGHT_TEXT],
+    ["prune", "#7C2D5B", LIGHT_TEXT],
+  ])("couleur %s : texte lisible sur tout le dégradé, couleur gardée", (_name, hex, text) => {
+    const palette = shopCardPalette(hex);
+    expect(palette.from).toBe(hex);
+    expect(palette.to).toBe(darken(hex, 0.12));
+    expect(palette.text).toBe(text);
+    expect(contrastRatio(palette.text, palette.from)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(palette.text, palette.to)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("couleur moyenne : dégradé assombri jusqu'au contraste", () => {
+    const palette = shopCardPalette("#808080");
+    expect(palette.from).not.toBe("#808080");
+    expect(palette.text).toBe(LIGHT_TEXT);
+    expect(contrastRatio(palette.text, palette.from)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(palette.text, palette.to)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("refuse une couleur invalide", () => {
+    expect(() => shopCardPalette("rouge")).toThrow(RangeError);
   });
 });

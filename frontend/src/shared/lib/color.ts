@@ -99,3 +99,50 @@ export function normalizeHexColor(value: string): string | null {
   const color = value.trim().toUpperCase();
   return /^#[0-9A-F]{6}$/.test(color) ? color : null;
 }
+
+/** `hex` assombri vers le noir : `amount` = 0,12 retire 12 % de chaque composante. */
+export function darken(hex: string, amount: number): string {
+  const factor = 1 - Math.min(1, Math.max(0, amount));
+  const [red, green, blue] = parseHex(hex);
+  return toHex([red * factor, green * factor, blue * factor]);
+}
+
+/** Écart entre les deux couleurs du dégradé d'une `ShopCard` (09 §9.2). */
+export const SHOP_CARD_GRADIENT = 0.12;
+
+export interface ShopCardPalette {
+  /** Haut du dégradé : la couleur de la boutique (assombrie seulement si nécessaire). */
+  from: string;
+  /** Bas du dégradé : `from` assombri de 12 %. */
+  to: string;
+  /** Texte lisible (≥ 4,5:1) sur **tout** le dégradé : blanc ou `#1F2933`. */
+  text: ReadableText;
+}
+
+function worstContrast(text: string, from: string, to: string): number {
+  return Math.min(contrastRatio(text, from), contrastRatio(text, to));
+}
+
+/**
+ * Couleurs d'une `ShopCard` (09 §2.5 et §9.2) : dégradé de `primary_color` vers cette couleur
+ * assombrie de 12 %, nom et description posés dessus. Le texte retenu est celui qui garde le
+ * meilleur contraste aux deux bouts du dégradé. Si aucun n'atteint 4,5:1 (couleur moyenne, ni
+ * claire ni foncée), le dégradé part de la couleur assombrie par pas de 5 %, comme pour un
+ * bouton : le nom de la boutique doit rester lisible.
+ */
+export function shopCardPalette(hex: string): ShopCardPalette {
+  const original = parseHex(hex);
+  let best: ShopCardPalette = { from: "#000000", to: "#000000", text: LIGHT_TEXT };
+  for (let step = 0; step <= 20; step += 1) {
+    const factor = 1 - step * 0.05;
+    const from = toHex([original[0] * factor, original[1] * factor, original[2] * factor]);
+    const to = darken(from, SHOP_CARD_GRADIENT);
+    const text =
+      worstContrast(LIGHT_TEXT, from, to) >= worstContrast(DARK_TEXT, from, to)
+        ? LIGHT_TEXT
+        : DARK_TEXT;
+    best = { from, to, text };
+    if (worstContrast(text, from, to) >= AA_TEXT) return best;
+  }
+  return best;
+}

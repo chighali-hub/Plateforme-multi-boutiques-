@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatPhone, normalizePhone } from "./phone";
+import { formatPhone, normalizePhone, telHref } from "./phone";
 
 describe("normalizePhone (règles du backend)", () => {
   it.each([
@@ -31,5 +31,11 @@ describe("normalizePhone (règles du backend)", () => {
 describe("formatPhone", () => {
   it("groupe par paires", () => {
     expect(formatPhone("36123456")).toBe("36 12 34 56");
+  });
+});
+
+describe("telHref", () => {
+  it("lien d'appel international", () => {
+    expect(telHref("36123456")).toBe("tel:+22236123456");
   });
 });

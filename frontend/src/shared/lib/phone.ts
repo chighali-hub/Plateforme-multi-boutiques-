@@ -6,6 +6,9 @@
  */
 import { toLatinDigits } from "./digits";
 
+/** Indicatif de la Mauritanie. */
+export const MAURITANIA_COUNTRY_CODE = "222";
+
 const SEPARATORS = /[\s.\-()]/g;
 const PREFIXES = ["+222", "00222"] as const;
 const PHONE_PATTERN = /^[234][0-9]{7}$/;
@@ -21,4 +24,9 @@ export function normalizePhone(value: string): string | null {
 /** Affichage par paires : `"36123456"` → `"36 12 34 56"`. */
 export function formatPhone(phone: string): string {
   return phone.replace(/(\d{2})(?=\d)/g, "$1 ");
+}
+
+/** `tel:+222XXXXXXXX` pour un numéro normalisé sur 8 chiffres. */
+export function telHref(phone: string): string {
+  return `tel:+${MAURITANIA_COUNTRY_CODE}${phone}`;
 }
