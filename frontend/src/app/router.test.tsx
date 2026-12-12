@@ -57,6 +57,12 @@ const ROUTES: [string, Space, string, "visitor" | "shop" | "admin"][] = [
   ["/espace-admin/notifications", "admin", "Notifications", "admin"],
 ];
 
+/** Pages réelles dont le titre visible diffère du titre de l'onglet (10 §3.2). */
+const HEADINGS: Record<string, string> = {
+  "/compte-expire": "Votre compte a expiré",
+  "/compte-bloque": "Votre compte est bloqué",
+};
+
 function userFor(kind: "visitor" | "shop" | "admin"): User | null {
   if (kind === "shop") return activeShop();
   if (kind === "admin") return makeAdminUser();
@@ -76,7 +82,7 @@ beforeAll(preloadLazyModules, PRELOAD_TIMEOUT);
 describe("toutes les routes de 03 §1", () => {
   it.each(ROUTES)("%s → coquille %s, page « %s »", async (path, space, title, kind) => {
     const { router } = await renderRoute(path, { session: userFor(kind) });
-    const heading = await pageHeading(title);
+    const heading = await pageHeading(HEADINGS[path] ?? title);
     expect(spaceOf(heading)).toBe(space);
     expect(router.state.location.pathname).toBe(path.split("?")[0]);
     await waitFor(() => expect(document.title).toBe(`${title} · Plateforme multi-boutiques`));
@@ -174,7 +180,7 @@ describe("gardes", () => {
     const { router } = await renderRoute("/espace-boutique", {
       session: makeShopUser({ state: "EXPIRED" }),
     });
-    await pageHeading("Compte expiré");
+    await pageHeading("Votre compte a expiré");
     expect(router.state.location.pathname).toBe("/compte-expire");
     expect(readShopLock()).toEqual({ code: "SHOP_EXPIRED", details });
     expect(window.localStorage.getItem(REFRESH_STORAGE_KEY)).toBeNull();

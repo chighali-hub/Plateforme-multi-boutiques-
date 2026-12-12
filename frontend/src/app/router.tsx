@@ -29,8 +29,16 @@ import { RequireShopState } from "./guards/RequireShopState";
 import { AuthLayout } from "./layouts/AuthLayout";
 import { PublicLayout } from "./layouts/PublicLayout";
 import { RootLayout } from "./RootLayout";
+import { RootErrorBoundary } from "./errors/RootErrorBoundary";
+import { RouteErrorBoundary } from "./errors/RouteErrorBoundary";
 
-const notFound = page("*", { ns: "common", title: "pages.notFound" });
+/** Page introuvable, déclarée dans chaque espace pour s'afficher dans sa coquille. */
+const notFound = () =>
+  page("*", {
+    ns: "common",
+    title: "pages.notFound",
+    component: () => import("./errors/NotFoundPage").then((module) => module.NotFoundPage),
+  });
 
 /**
  * Présentation du design system (02, phase 2) : chaque composant dans toutes ses variantes.
@@ -38,35 +46,50 @@ const notFound = page("*", { ns: "common", title: "pages.notFound" });
  */
 const designRoutes: RouteObject[] = import.meta.env.DEV
   ? [
-      page("/_design", {
-        ns: "design",
-        title: "title",
-        component: () =>
-          import("@/design-system/showcase/DesignPage").then((module) => module.DesignPage),
-      }),
+      {
+        ...page("/_design", {
+          ns: "design",
+          title: "title",
+          component: () =>
+            import("@/design-system/showcase/DesignPage").then((module) => module.DesignPage),
+        }),
+        // Démonstration de l'ErrorBoundary (bouton « Provoquer une erreur ») : page minimale.
+        ErrorBoundary: RootErrorBoundary,
+      },
     ]
   : [];
 
 export const appRoutes: RouteObject[] = [
   {
     Component: RootLayout,
+    ErrorBoundary: RootErrorBoundary,
     HydrateFallback: () => null,
     children: [
       ...designRoutes,
       {
         Component: PublicLayout,
         children: [
-          ...publicShopsRoutes,
-          ...publicShopRoutes,
-          ...checkoutRoutes,
-          ...orderTrackingRoutes,
-          ...shopLockRoutes,
-          notFound,
+          {
+            ErrorBoundary: RouteErrorBoundary,
+            children: [
+              ...publicShopsRoutes,
+              ...publicShopRoutes,
+              ...checkoutRoutes,
+              ...orderTrackingRoutes,
+              ...shopLockRoutes,
+              notFound(),
+            ],
+          },
         ],
       },
       {
         Component: RedirectIfAuthenticated,
-        children: [{ element: <AuthLayout space="shop" />, children: shopAuthRoutes }],
+        children: [
+          {
+            element: <AuthLayout space="shop" />,
+            children: [{ ErrorBoundary: RouteErrorBoundary, children: shopAuthRoutes }],
+          },
+        ],
       },
       {
         path: SHOP_BASE_PATH,
@@ -77,6 +100,7 @@ export const appRoutes: RouteObject[] = [
             children: [
               {
                 Component: RequireShopState,
+                ErrorBoundary: RouteErrorBoundary,
                 children: [
                   ...shopOnboardingRoutes,
                   ...shopDashboardRoutes,
@@ -85,6 +109,7 @@ export const appRoutes: RouteObject[] = [
                   ...shopImportRoutes,
                   ...shopSettingsRoutes,
                   ...notificationsRoutes,
+                  notFound(),
                 ],
               },
             ],
@@ -96,7 +121,12 @@ export const appRoutes: RouteObject[] = [
         children: [
           {
             Component: RedirectIfAuthenticated,
-            children: [{ element: <AuthLayout space="admin" />, children: adminLoginRoutes }],
+            children: [
+              {
+                element: <AuthLayout space="admin" />,
+                children: [{ ErrorBoundary: RouteErrorBoundary, children: adminLoginRoutes }],
+              },
+            ],
           },
           {
             Component: RequireAdmin,
@@ -105,7 +135,12 @@ export const appRoutes: RouteObject[] = [
                 lazy: async () => ({
                   Component: (await import("./layouts/AdminLayout")).AdminLayout,
                 }),
-                children: [...adminRoutes, ...notificationsRoutes],
+                children: [
+                  {
+                    ErrorBoundary: RouteErrorBoundary,
+                    children: [...adminRoutes, ...notificationsRoutes, notFound()],
+                  },
+                ],
               },
             ],
           },
