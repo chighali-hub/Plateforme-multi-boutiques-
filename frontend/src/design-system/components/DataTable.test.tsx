@@ -227,7 +227,7 @@ describe("DataTable : tableau (ordinateur)", () => {
     expect(screen.getByRole("toolbar", { name: "إجراءات جماعية" })).toHaveTextContent(
       "سطر واحد محدد",
     );
-    expect(screen.getByText(/125.000 MRU/)).toBeVisible();
+    expect(screen.getByText(/125\s000 MRU/)).toBeVisible();
   });
 
   it("aucune violation axe grave : clair et sombre, Oasis et Registre, sélection", async () => {

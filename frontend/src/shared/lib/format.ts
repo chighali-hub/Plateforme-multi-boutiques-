@@ -3,6 +3,8 @@
  *
  * - Chiffres latins (0-9) dans les deux langues, l'usage courant en Mauritanie
  *   (`numberingSystem: "latn"`).
+ * - Milliers séparés par une espace fine insécable dans les deux langues : « 2 500 ». `ar-MR`
+ *   écrirait « 2.500 », que le champ de prix refuse (confusion avec une décimale, price.ts).
  * - Montants suivis de « MRU », séparés par une espace insécable : « 2 500 MRU ».
  * - Conventions mauritaniennes (`fr-MR`, `ar-MR`), horloge sur 24 heures.
  *
@@ -23,6 +25,9 @@ export const CURRENCY = "MRU";
 
 const NO_BREAK_SPACE = " ";
 
+/** Espace fine insécable (U+202F) entre les groupes de milliers. */
+const GROUP_SEPARATOR = "\u202F";
+
 /** Montant reçu de l'API : nombre, ou chaîne décimale (`"2500.00"`). */
 export type Amount = number | string;
 
@@ -34,7 +39,7 @@ function toNumber(value: Amount): number {
   return number;
 }
 
-/** Nombre en chiffres latins : `formatNumber(2500, "fr")` → « 2 500 ». */
+/** Nombre en chiffres latins : `formatNumber(2500, "ar")` → « 2 500 ». */
 export function formatNumber(
   value: Amount,
   language: Language,
@@ -44,7 +49,10 @@ export function formatNumber(
     maximumFractionDigits: 2,
     ...options,
     numberingSystem: "latn",
-  }).format(toNumber(value));
+  })
+    .formatToParts(toNumber(value))
+    .map((part) => (part.type === "group" ? GROUP_SEPARATOR : part.value))
+    .join("");
 }
 
 /** Montant en ouguiyas : `formatMoney("2500.00", "fr")` → « 2 500 MRU » (jusqu'à 2 décimales). */

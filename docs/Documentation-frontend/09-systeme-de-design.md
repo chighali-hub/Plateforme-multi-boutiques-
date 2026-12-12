@@ -194,7 +194,7 @@ Libellés, tons Oasis et tons Registre (§16) sont réunis dans un seul dictionn
 - **En arabe**, l'interligne augmente d'environ 10 % (`:lang(ar) { line-height: calc(var(--lh) * 1.1) }`) : les lettres arabes ont des hampes et des points plus hauts.
 - **Montants et dates** : `font-variant-numeric: tabular-nums` (classe `tabular-nums`). Les chiffres restent alignés dans les tableaux et ne « sautent » pas pendant l'animation des KPI.
 - **Chiffres** : chiffres latins (0-9) dans les deux langues, l'usage courant en Mauritanie (`numberingSystem: "latn"`).
-- **Montants** : `Intl.NumberFormat(locale, { numberingSystem: "latn" })` suivi de « MRU », ex. `2 500 MRU`, avec une espace insécable.
+- **Montants** : `Intl.NumberFormat(locale, { numberingSystem: "latn" })` suivi de « MRU », ex. `2 500 MRU`, avec une espace insécable. Les milliers sont séparés par une espace fine insécable **dans les deux langues** : `Intl` écrirait `2.500` en arabe, que `PriceInput` refuse car le point peut être pris pour une décimale.
 
 ---
 

@@ -87,6 +87,11 @@ jobs:
       - name: Installer les dependances
         run: npm ci
 
+      # Comme en production : certains defauts n'apparaissent qu'avec le React Compiler.
+      - name: Tests avec le React Compiler
+        run: npm run test
+
+      # La mesure de couverture desactive le compilateur (vite.config.ts).
       - name: Tests et couverture (seuil 80 %)
         run: npm run test -- --coverage
 

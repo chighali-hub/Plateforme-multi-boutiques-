@@ -89,7 +89,7 @@ describe("ShopCard", () => {
     await renderWithProviders(<ShopCard shop={{ ...shop, products_count: 1250 }} />, {
       lang: "ar",
     });
-    expect(link()).toHaveTextContent(/1[.,\u202f\u00a0]?250 منتج/);
+    expect(link()).toHaveTextContent(/1\s250 منتج/);
   });
 
   it("aucune violation axe grave, clair et sombre, FR et AR", async () => {

@@ -163,7 +163,7 @@ describe(
         ),
       ).toBeVisible();
       expect(document.documentElement).toHaveAttribute("dir", "rtl");
-      expect(screen.getAllByText("2.500 MRU")[0]).toBeVisible();
+      expect(screen.getAllByText("2 500 MRU")[0]).toBeVisible();
       await user.click(toolbar.getByRole("button", { name: "Français" }));
       expect(
         await screen.findByRole(
@@ -261,7 +261,7 @@ describe("partie B : champs de formulaire", () => {
     await user.type(form.getByRole("textbox", { name: "Téléphone" }), "+222 36 12 34 56");
     await user.type(form.getByRole("textbox", { name: "Prix" }), "2 500");
     await user.click(form.getByRole("checkbox", { name: /J'accepte/ }));
-    await user.click(form.getByRole("textbox", { name: "Code reçu par SMS" }));
+    await user.click(form.getByRole("textbox", { name: "Code reçu par e-mail" }));
     await user.paste("482913");
     // La ville est obligatoire : envoi bloqué par le navigateur tant qu'elle manque.
     await user.click(form.getByRole("button", { name: "Afficher les valeurs" }));
