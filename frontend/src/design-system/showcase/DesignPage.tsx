@@ -10,6 +10,8 @@ import { PartA } from "./PartA";
 import { PartB } from "./PartB";
 import { PartC } from "./PartC";
 import { PartD } from "./PartD";
+import { Phase4Part1 } from "./Phase4Part1";
+import { Phase4Part2 } from "./Phase4Part2";
 import { type ShowcaseSpace, SpaceSwitch } from "./SpaceSwitch";
 
 /**
@@ -42,6 +44,8 @@ export function DesignPage() {
         <PartB />
         <PartC />
         <PartD />
+        <Phase4Part1 />
+        <Phase4Part2 />
       </main>
       <Toasts />
     </SpaceRoot>

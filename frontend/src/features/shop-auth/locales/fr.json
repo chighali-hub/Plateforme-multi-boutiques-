@@ -6,5 +6,21 @@
     "forgotPassword": "Mot de passe oublié",
     "accountExpired": "Compte expiré",
     "accountBlocked": "Compte bloqué"
+  },
+  "accountExpired": {
+    "title": "Votre compte a expiré",
+    "textDatePhone": "Ce compte a expiré le {{date}}. Pour le recharger, contactez le {{phone}}.",
+    "textDate": "Ce compte a expiré le {{date}}. Pour le recharger, contactez l'administrateur.",
+    "textPhone": "Ce compte a expiré. Pour le recharger, contactez le {{phone}}.",
+    "text": "Ce compte a expiré. Pour le recharger, contactez l'administrateur."
+  },
+  "accountBlocked": {
+    "title": "Votre compte est bloqué",
+    "text": "Votre compte a été bloqué. Contactez l'administration."
+  },
+  "contact": {
+    "whatsapp": "Contacter sur WhatsApp",
+    "email": "E-mail de l'administration",
+    "login": "Aller à la connexion"
   }
 }

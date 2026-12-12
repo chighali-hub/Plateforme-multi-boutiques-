@@ -6,6 +6,7 @@ import { SpaceRoot } from "@/design-system/components/SpaceRoot";
 import { ThemeToggle } from "@/design-system/components/ThemeToggle";
 import { Toasts } from "@/design-system/components/Toasts";
 
+import { OnlineGate } from "./OnlineGate";
 import { MAIN_CONTENT_ID, SkipLink } from "./SkipLink";
 
 /** Coquille du site public (03 §2, en-tête commun). */
@@ -38,7 +39,9 @@ export function PublicLayout() {
         </div>
       </header>
       <main id={MAIN_CONTENT_ID} tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 p-4">
-        <Outlet />
+        <OnlineGate>
+          <Outlet />
+        </OnlineGate>
       </main>
       <Toasts />
     </SpaceRoot>

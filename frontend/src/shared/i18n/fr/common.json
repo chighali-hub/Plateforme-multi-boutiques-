@@ -186,5 +186,21 @@
     "ascending": "croissant",
     "descending": "décroissant",
     "empty": "Aucune donnée"
+  },
+  "states": {
+    "retry": "Réessayer",
+    "home": "Retour à l'accueil",
+    "notFound": {
+      "title": "Page introuvable",
+      "text": "Le lien est peut-être incorrect ou la page a été déplacée."
+    },
+    "generic": {
+      "title": "Une erreur est survenue",
+      "text": "Ce n'est pas de votre faute. Réessayez dans un instant."
+    },
+    "offline": {
+      "title": "Vous êtes hors connexion",
+      "text": "Vérifiez votre connexion internet ; nous réessaierons automatiquement."
+    }
   }
 }

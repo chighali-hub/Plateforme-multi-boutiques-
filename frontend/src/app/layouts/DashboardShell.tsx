@@ -9,6 +9,7 @@ import { Toasts } from "@/design-system/components/Toasts";
 import { LogoutButton } from "./controls/LogoutButton";
 import { NavDrawer } from "./controls/NavDrawer";
 import { type NavItem, SpaceNav } from "./controls/SpaceNav";
+import { OnlineGate } from "./OnlineGate";
 import { MAIN_CONTENT_ID, SkipLink } from "./SkipLink";
 
 /**
@@ -47,7 +48,9 @@ export function DashboardShell({
           <SpaceNav label={navLabel} items={items} />
         </aside>
         <main id={MAIN_CONTENT_ID} tabIndex={-1} className="min-w-0 flex-1 p-4 md:p-6">
-          <Outlet />
+          <OnlineGate>
+            <Outlet />
+          </OnlineGate>
         </main>
       </div>
       <Toasts />

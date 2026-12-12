@@ -319,5 +319,100 @@
       "blocked": "Boutiques bloquées : {{count}}",
       "opened": "Fiche ouverte : {{name}}"
     }
+  },
+  "phase4": {
+    "title": "Phase 4, partie 1 : états et pages d'erreur",
+    "states": {
+      "title": "États vides, d'erreur et de succès",
+      "text": "Titre, texte utile, action principale et emplacement d'illustration (les 31 illustrations arrivent en partie 2). Dans le Registre : illustration de 96 × 80 px, traits gris, aucune animation.",
+      "empty": "État vide",
+      "emptyTitle": "Aucune commande pour l'instant",
+      "emptyText": "Partagez le lien de votre boutique pour recevoir vos premières commandes.",
+      "emptyAction": "Ajouter un produit",
+      "emptySecondary": "Copier le lien",
+      "withSlot": "Avec un emplacement d'illustration",
+      "slotTitle": "Votre panier est vide",
+      "slotText": "Ajoutez des produits pour passer commande.",
+      "error": "État d'erreur",
+      "help": "Contacter l'administration",
+      "notFound": "Page introuvable",
+      "offline": "Hors connexion",
+      "success": "État de succès",
+      "successTitle": "Commande envoyée",
+      "successText": "La boutique vous contactera sur WhatsApp pour confirmer.",
+      "successAction": "Continuer mes achats",
+      "replay": "Rejouer l'animation",
+      "inline": "Erreurs en ligne",
+      "inlineField": "Saisissez un numéro mauritanien de 8 chiffres.",
+      "inlineForm": "E-mail ou mot de passe incorrect.",
+      "retried": "Nouvelle tentative lancée",
+      "successIllustrated": "Paiement envoyé !"
+    },
+    "skeletons": {
+      "title": "Squelettes types",
+      "text": "Construits avec Skeleton, dans une zone LoadingState (aria-busy et « Chargement… » pour les lecteurs d'écran). Ils apparaissent après 150 ms.",
+      "shops": "Grille de boutiques",
+      "products": "Grille de produits",
+      "table": "Tableau",
+      "detail": "Fiche",
+      "dashboard": "Tableau de bord"
+    },
+    "pages": {
+      "title": "Pages globales et ErrorBoundary",
+      "text": "Le bouton provoque une erreur pendant l'affichage : l'ErrorBoundary remplace la page par l'état d'erreur, sans écran blanc ni pile d'appels. Dans le site, l'erreur s'affiche dans la coquille de l'espace.",
+      "throw": "Provoquer une erreur",
+      "links": "Pages réelles",
+      "notFoundLink": "Une page qui n'existe pas",
+      "expiredLink": "Compte expiré",
+      "blockedLink": "Compte bloqué"
+    }
+  },
+  "phase4part2": {
+    "title": "Phase 4, partie 2 : les 31 illustrations",
+    "gallery": {
+      "title": "Illustrations d'état",
+      "text": "Créations originales (SOURCES.md), uniquement des rôles de couleur. Taille du fichier source en octets (limite 4 Ko). Les illustrations directionnelles sont retournées en arabe ; dans le Registre, elles sont réduites, grises et sans animation.",
+      "families": {
+        "empty": "États vides (12)",
+        "error": "Erreurs (10)",
+        "success": "Succès (5)",
+        "waiting": "Attente et onboarding (4)"
+      },
+      "size": "{{size}} octets",
+      "directional": "retournée en arabe",
+      "items": {
+        "empty-shops": "Une rue avec trois devantures aux stores fermés",
+        "empty-search": "Une loupe au-dessus d'une dune vide",
+        "empty-filters": "Un entonnoir avec un seul grain",
+        "empty-cart": "Un panier tressé vide",
+        "empty-tracked-orders": "Un colis avec un point d'interrogation discret",
+        "empty-products": "Une étagère vide avec une étiquette « + »",
+        "empty-categories": "Trois boîtes empilées",
+        "empty-orders": "Une boîte aux lettres ouverte",
+        "empty-import-errors": "Une liste cochée",
+        "empty-notifications": "Une cloche au repos",
+        "empty-banks": "Un portefeuille ouvert",
+        "empty-admin-pending": "Un tampon « validé » posé sur un bureau vide",
+        "error-404": "Un panneau indicateur sans inscription dans le désert",
+        "error-shop-unavailable": "Une devanture avec le store baissé",
+        "error-product-unavailable": "Un cintre vide",
+        "error-generic": "Une prise débranchée",
+        "error-offline": "Un nuage barré",
+        "error-forbidden": "Un cadenas",
+        "account-expired": "Un sablier écoulé",
+        "account-blocked": "Un cadenas sur une devanture",
+        "upload-failed": "Une flèche montante brisée",
+        "import-failed": "Une feuille de calcul pliée",
+        "success-order": "Coche et colis avec ruban or",
+        "success-submitted": "Coche et enveloppe qui s'envole",
+        "success-import": "Coche et pile de cartons",
+        "success-recharged": "Coche et calendrier",
+        "success-password": "Coche et clé",
+        "welcome": "Une devanture qu'on décore",
+        "pending-validation": "Un sablier calme",
+        "rejected": "Un document avec un trait rouge",
+        "import-processing": "Cartons sur un tapis roulant (animé en boucle)"
+      }
+    }
   }
 }

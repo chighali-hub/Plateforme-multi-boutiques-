@@ -2,7 +2,7 @@ import { FEATURE_NAMESPACES } from "@/app/i18n";
 import { i18n } from "@/shared/i18n";
 
 /**
- * Préchargement des modules que le routeur charge à la demande (coquilles, page provisoire,
+ * Préchargement des modules que le routeur charge à la demande (coquilles, page provisoire, pages d'erreur et de compte,
  * fenêtre des notifications éphémères) et des textes des fonctionnalités, en français et en
  * arabe (chaque page attend les siens avant de s'afficher).
  *
@@ -16,6 +16,9 @@ export async function preloadLazyModules(): Promise<void> {
     import("@/app/layouts/ShopLayout"),
     import("@/app/layouts/AdminLayout"),
     import("@/shared/routing/PlaceholderPage"),
+    import("@/app/errors/NotFoundPage"),
+    import("@/features/shop-auth/pages/AccountExpiredPage"),
+    import("@/features/shop-auth/pages/AccountBlockedPage"),
     import("@/design-system/components/ToastViewport"),
     i18n.reloadResources(["fr", "ar"], FEATURE_NAMESPACES),
   ]);

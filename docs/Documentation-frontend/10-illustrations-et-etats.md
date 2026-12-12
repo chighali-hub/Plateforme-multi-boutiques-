@@ -15,9 +15,9 @@
 | Espace administrateur | Thème Registre : mêmes états et mêmes textes, mais **illustrations réduites** (96 × 80 px, traits seuls en `--ink-muted`, sans couleur d'accent), **aucune animation**, squelettes **sans reflet** ([09 §22](09-systeme-de-design.md)) |
 | Ton par famille | Vide : neutres + une touche `primary` · Erreur : neutres + `danger` · Succès : `success` + `secondary` · Attente : `warning` |
 | Accessibilité | `aria-hidden="true"` : l'illustration décore, le **texte** à côté porte le message |
-| RTL | Les illustrations qui montrent une direction (flèche, chariot qui avance) sont inversées en arabe (`rtl:-scale-x-100`) |
+| RTL | Les illustrations qui montrent une direction (flèche, chariot qui avance) sont inversées en arabe (`rtl:-scale-x-100`) ; seule la partie en mouvement l'est, jamais la coche d'un succès |
 | Animation | Discrète et unique à l'apparition (fondu + légère montée, 320 ms) ; les succès ont une coche qui se dessine (480 ms) ; aucune boucle, sauf pour le chargement ; tout est désactivé si « réduire les animations » est actif |
-| Poids | Moins de 4 Ko par illustration ; aucune bibliothèque d'animation lourde (pas de Lottie) |
+| Poids | Moins de 4 Ko par illustration ; aucune bibliothèque d'animation lourde (pas de Lottie). Jamais dans le paquet initial : chaque page importe celle qu'elle utilise ; un état affiché par une coquille la charge à la demande (`lazyIllustration`), et l'état « hors connexion » la télécharge dès l'ouverture |
 | Origine | Dessinées pour le projet, ou adaptées d'une collection à licence libre qui autorise l'usage commercial **sans attribution** et la modification des couleurs (par exemple unDraw ou Open Doodles), puis **simplifiées et recolorées** avec nos rôles. La source et la licence de chaque illustration sont notées dans `illustrations/SOURCES.md` |
 
 ---
@@ -63,10 +63,10 @@ Le texte est toujours **utile** : ce qui s'est passé, pourquoi (si on le sait) 
 | `error-shop-unavailable` | Boutique non visible | Cette boutique n'est pas disponible | Elle a peut-être fermé temporairement. | Voir les autres boutiques | Une devanture avec le store baissé |
 | `error-product-unavailable` | Produit retiré | Ce produit n'est plus disponible | Découvrez les autres produits de la boutique. | Voir la boutique | Un cintre vide |
 | `error-generic` | Erreur 500 ou inattendue | Une erreur est survenue | Ce n'est pas de votre faute. Réessayez dans un instant. | Réessayer | Une prise débranchée |
-| `error-offline` | Pas de réseau | Vous êtes hors connexion | Vérifiez votre connexion internet ; nous réessaierons automatiquement. | Réessayer | Un nuage barré |
+| `error-offline` | Pas de réseau (remplace le contenu de la page dans sa coquille ; la page reste chargée) | Vous êtes hors connexion | Vérifiez votre connexion internet ; nous réessaierons automatiquement. | Réessayer | Un nuage barré |
 | `error-forbidden` | `PERMISSION_DENIED` | Accès refusé | Cette page n'est pas disponible pour votre compte. | Retour | Un cadenas |
-| `account-expired` | `/compte-expire` | Votre compte a expiré | Votre boutique est expirée depuis le {{date}}. Toutes vos données sont conservées. Pour la réactiver, contactez l'administrateur. | **WhatsApp** {{numéro}} | Un sablier écoulé (ton `danger` doux) |
-| `account-blocked` | `/compte-bloque` | Votre compte est bloqué | Contactez l'administration pour en connaître la raison. | **WhatsApp** | Un cadenas sur une devanture |
+| `account-expired` | `/compte-expire` | Votre compte a expiré | Texte de [03 §3.3](03-pages-et-parcours.md) : Ce compte a expiré le {{date}}. Pour le recharger, contactez le {{phone}}. | **WhatsApp** · Aller à la connexion | Un sablier écoulé (ton `danger` doux) |
+| `account-blocked` | `/compte-bloque` | Votre compte est bloqué | Texte de [03 §3.3](03-pages-et-parcours.md) : Votre compte a été bloqué. Contactez l'administration. | **WhatsApp** · Aller à la connexion | Un cadenas sur une devanture |
 | `upload-failed` | Envoi de fichier échoué | L'envoi a échoué | Vérifiez votre connexion puis relancez l'envoi. | Relancer | Une flèche montante brisée |
 | `import-failed` | Import `FAILED` | L'import n'a pas pu être traité | {{failure_reason}} | Nouvel import | Une feuille de calcul pliée |
 

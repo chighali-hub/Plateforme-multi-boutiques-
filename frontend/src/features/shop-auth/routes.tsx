@@ -16,6 +16,16 @@ export const shopAuthRoutes: RouteObject[] = [
 ];
 
 export const shopLockRoutes: RouteObject[] = [
-  page("compte-expire", { ns, title: "titles.accountExpired" }),
-  page("compte-bloque", { ns, title: "titles.accountBlocked" }),
+  page("compte-expire", {
+    ns,
+    title: "titles.accountExpired",
+    component: () =>
+      import("./pages/AccountExpiredPage").then((module) => module.AccountExpiredPage),
+  }),
+  page("compte-bloque", {
+    ns,
+    title: "titles.accountBlocked",
+    component: () =>
+      import("./pages/AccountBlockedPage").then((module) => module.AccountBlockedPage),
+  }),
 ];
