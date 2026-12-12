@@ -23,7 +23,7 @@
 | `/mot-de-passe-oublie` | Mot de passe oublié (3 étapes) |
 | `/compte-expire` | Compte expiré : message + WhatsApp de l'administrateur |
 | `/compte-bloque` | Compte bloqué |
-| `*` | Page introuvable (404) |
+| `*` | Page introuvable (404). Aussi dans l'espace boutique et l'espace administrateur, pour rester dans leur coquille ; « Retour à l'accueil » mène à l'accueil de l'espace |
 
 **Espace boutique** (`/espace-boutique`)
 
@@ -149,8 +149,8 @@ E-mail, mot de passe, « Mot de passe oublié ? ». API : `POST /auth/shop/login
 | `200` | Redirection selon l'état (§4) |
 | `401 INVALID_CREDENTIALS` | « E-mail ou mot de passe incorrect » |
 | `403 EMAIL_NOT_VERIFIED` | Envoi d'un nouveau code puis page de vérification |
-| `403 SHOP_EXPIRED` | Page **`/compte-expire`** : fond neutre, illustration, « Ce compte a expiré le JJ/MM/AAAA. Pour le recharger, contactez le +222 XX XX XX XX », gros bouton **WhatsApp** (`details.whatsapp_url`) |
-| `403 SHOP_BLOCKED` | Page **`/compte-bloque`** : « Votre compte a été bloqué. Contactez l'administration », bouton WhatsApp |
+| `403 SHOP_EXPIRED` | Page **`/compte-expire`** : fond neutre, illustration, « Ce compte a expiré le JJ/MM/AAAA. Pour le recharger, contactez le +222 XX XX XX XX », gros bouton **WhatsApp** (`details.whatsapp_url`). Sans date ou sans numéro, la phrase finit par « contactez l'administrateur ». Page ouverte directement ou rechargée sans `details` : `GET /public/platform-info/`, texte sans date, WhatsApp et e-mail de l'administration (e-mail affiché en texte, jamais en lien `mailto:`, [08](08-securite.md) §3) ; sans WhatsApp renseigné, l'e-mail seul. Lien « Aller à la connexion » |
+| `403 SHOP_BLOCKED` | Page **`/compte-bloque`** : « Votre compte a été bloqué. Contactez l'administration », bouton WhatsApp ; mêmes contacts de repli et même lien « Aller à la connexion » que `/compte-expire` |
 | `429 THROTTLED` | « Trop de tentatives, réessayez dans N s » |
 
 ### 3.4 Mot de passe oublié `/mot-de-passe-oublie`
