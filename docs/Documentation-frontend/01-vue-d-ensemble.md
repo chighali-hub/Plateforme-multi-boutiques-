@@ -68,7 +68,7 @@ Détails, versions et configuration : [04-architecture.md](04-architecture.md).
 | Client HTTP | **axios** avec des types **générés depuis le schéma OpenAPI** du backend |
 | Formulaires | **React Hook Form** + **Zod** |
 | Traductions | **i18next** + **react-i18next** (français, arabe) |
-| Animations | **Motion** (anciennement Framer Motion) |
+| Animations | **CSS** : transitions et animations Tailwind branchées sur les jetons ([09 §7.4](09-systeme-de-design.md)) ; **Motion** seulement si une phase en a besoin, chargé à la demande |
 | Icônes | **Lucide** |
 | Graphiques | **Recharts** |
 | Notifications à l'écran | **Sonner** |

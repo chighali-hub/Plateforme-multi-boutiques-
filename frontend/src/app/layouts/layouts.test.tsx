@@ -1,11 +1,12 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { type User } from "@/shared/auth";
 import { i18n } from "@/shared/i18n";
 import { axe } from "@/test/axe";
 import { makeAdminUser, makeShopUser } from "@/test/factories";
+import { PRELOAD_TIMEOUT, preloadLazyModules } from "@/test/preload";
 import { renderRoute } from "@/test/render";
 
 /** Une page par coquille : PublicLayout, AuthLayout, ShopLayout, AdminLayout. */
@@ -15,6 +16,8 @@ const SHELLS: [string, string, "public" | "shop" | "admin", () => User | null][]
   ["ShopLayout", "/espace-boutique/commandes", "shop", () => makeShopUser({ state: "ACTIVE" })],
   ["AdminLayout", "/espace-admin/boutiques", "admin", () => makeAdminUser()],
 ];
+
+beforeAll(preloadLazyModules, PRELOAD_TIMEOUT);
 
 describe("accessibilité des coquilles (axe-core)", () => {
   for (const language of ["fr", "ar"] as const) {
@@ -47,14 +50,17 @@ describe("éléments des coquilles", () => {
 
     const toggle = screen.getByRole("button", { name: "Ouvrir le menu" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
-    const panel = document.getElementById(toggle.getAttribute("aria-controls") ?? "");
-    expect(panel).not.toBeVisible();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     await user.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     expect(toggle).toHaveAccessibleName("Fermer le menu");
+    // Tiroir du design system : fenêtre nommée, reliée au bouton, focus enfermé dedans.
+    const panel = screen.getByRole("dialog", { name: "Navigation principale" });
+    expect(toggle).toHaveAttribute("aria-controls", panel.id);
     expect(panel).toBeVisible();
-    const drawer = within(panel as HTMLElement);
+    expect(panel).toContainElement(document.activeElement as HTMLElement);
+    const drawer = within(panel);
     expect(drawer.getByRole("link", { name: "Commandes" })).toHaveAttribute("aria-current", "page");
 
     await user.keyboard("{Escape}");
@@ -62,7 +68,7 @@ describe("éléments des coquilles", () => {
     expect(toggle).toHaveFocus();
 
     await user.click(toggle);
-    await user.click(drawer.getByRole("link", { name: "Produits" }));
+    await user.click(within(screen.getByRole("dialog")).getByRole("link", { name: "Produits" }));
     await screen.findByRole("heading", { level: 1, name: "Produits" });
     expect(router.state.location.pathname).toBe("/espace-boutique/produits");
     expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -87,14 +93,14 @@ describe("éléments des coquilles", () => {
     const user = userEvent.setup();
     await renderRoute("/", { session: null });
     await screen.findByRole("heading", { level: 1 });
-    const select = screen.getByRole("combobox", { name: "Thème" });
-    expect(select).toHaveValue("system");
+    const theme = within(screen.getByRole("group", { name: "Thème" }));
+    expect(theme.getByRole("radio", { name: "Système" })).toBeChecked();
 
-    await user.selectOptions(select, "dark");
+    await user.click(theme.getByRole("radio", { name: "Sombre" }));
     expect(document.documentElement).toHaveAttribute("data-theme", "dark");
     expect(window.localStorage.getItem("pmb:theme")).toBe("dark");
 
-    await user.selectOptions(select, "system");
+    await user.click(theme.getByRole("radio", { name: "Système" }));
     expect(document.documentElement).toHaveAttribute("data-theme", "light");
     expect(window.localStorage.getItem("pmb:theme")).toBeNull();
   });

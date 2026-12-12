@@ -58,5 +58,133 @@
   },
   "pages": {
     "notFound": "Page introuvable"
+  },
+  "feedback": {
+    "loading": "Chargement…"
+  },
+  "field": {
+    "required": "obligatoire",
+    "counter": "{{current}} / {{max}}",
+    "showPassword": "Afficher le mot de passe",
+    "phoneInvalid": "Saisissez un numéro mauritanien de 8 chiffres commençant par 2, 3 ou 4.",
+    "priceNotInteger": "Saisissez un montant entier, sans décimales.",
+    "priceRange": "Le montant doit être compris entre {{min}} et {{max}} MRU.",
+    "colorInvalid": "Saisissez une couleur au format #RRGGBB.",
+    "colorPalette": "Choisir dans la palette",
+    "colorText": "Texte",
+    "colorButton": "Bouton",
+    "colorRatio": "Contraste {{ratio}}:1",
+    "fileInstructions": "Glissez une image ici ou choisissez un fichier",
+    "fileRules": "JPEG, PNG ou WebP, {{max}} Mo maximum",
+    "fileInvalidType": "Ce fichier n'est pas une image JPEG, PNG ou WebP.",
+    "fileTooLarge": "Ce fichier pèse {{size}} Mo : la limite est de {{max}} Mo.",
+    "fileRemove": "Retirer le fichier",
+    "fileSelected": "Fichier choisi : {{name}} ({{size}} Mo)",
+    "fileUploading": "Envoi du fichier",
+    "selectPlaceholder": "Choisir…",
+    "noResults": "Aucun résultat",
+    "showOptions": "Afficher les choix"
+  },
+  "overlay": {
+    "close": "Fermer",
+    "cancel": "Annuler"
+  },
+  "toast": {
+    "region": "Notifications",
+    "close": "Fermer la notification",
+    "success": "Succès",
+    "info": "Information",
+    "warning": "Avertissement",
+    "error": "Erreur"
+  },
+  "breadcrumb": {
+    "label": "Fil d'Ariane"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Page précédente",
+    "next": "Page suivante",
+    "page": "Page {{page}}",
+    "range": "{{from}} à {{to}} sur {{count}}",
+    "empty": "Aucun élément"
+  },
+  "stepper": {
+    "label": "Étapes",
+    "progress": "Étape {{current}} sur {{total}}",
+    "done": "terminée",
+    "current": "en cours"
+  },
+  "status": {
+    "order": {
+      "SUBMITTED": "Nouvelle",
+      "CONFIRMED": "Confirmée",
+      "DELIVERED": "Livrée",
+      "REJECTED": "Refusée"
+    },
+    "shop": {
+      "ONBOARDING": "Inscription en cours",
+      "PENDING": "En attente",
+      "ACTIVE": "Active",
+      "REJECTED": "Refusée",
+      "EXPIRED": "Expirée",
+      "BLOCKED": "Bloquée",
+      "expiring_zero": "Expire aujourd'hui",
+      "expiring_one": "Expire dans 1 j",
+      "expiring_many": "Expire dans {{count}} j",
+      "expiring_other": "Expire dans {{count}} j"
+    },
+    "product": {
+      "DRAFT": "Brouillon",
+      "PUBLISHED": "Publié",
+      "UNAVAILABLE": "Indisponible"
+    }
+  },
+  "card": {
+    "products_zero": "Aucun produit",
+    "products_one": "{{formatted}} produit",
+    "products_many": "{{formatted}} produits",
+    "products_other": "{{formatted}} produits",
+    "noImage": "Pas de photo",
+    "add": "Ajouter",
+    "addNamed": "Ajouter {{name}} au panier",
+    "quantity": "Quantité de {{name}}",
+    "decrease": "Retirer un {{name}}",
+    "increase": "Ajouter un {{name}}",
+    "previousMonth": "par rapport au mois précédent",
+    "expiryTitle": "Mon abonnement",
+    "expiresOn": "Expire le",
+    "noExpiry": "Pas de date d'expiration",
+    "daysLeft_zero": "Expire aujourd'hui",
+    "daysLeft_one": "Expire dans 1 jour",
+    "daysLeft_many": "Expire dans {{count}} jours",
+    "daysLeft_other": "Expire dans {{count}} jours",
+    "level": {
+      "OK": "Votre boutique est en ligne.",
+      "WARNING": "Votre abonnement expire bientôt : pensez à recharger.",
+      "DANGER": "Votre abonnement expire dans quelques jours : rechargez pour rester en ligne."
+    },
+    "remaining": "Temps restant",
+    "recharge": "Recharger",
+    "rechargeUnavailable": "Le numéro de recharge n'est pas encore renseigné : contactez l'administrateur."
+  },
+  "contact": {
+    "call": "Appeler le {{phone}}",
+    "whatsapp": "WhatsApp",
+    "newTab": "(s'ouvre dans un nouvel onglet)"
+  },
+  "table": {
+    "selectAll": "Tout sélectionner",
+    "selectRow": "Sélectionner {{name}}",
+    "clearSelection": "Tout désélectionner",
+    "actions": "Actions",
+    "bulkActions": "Actions groupées",
+    "selected_zero": "Aucune ligne sélectionnée",
+    "selected_one": "{{formatted}} ligne sélectionnée",
+    "selected_many": "{{formatted}} lignes sélectionnées",
+    "selected_other": "{{formatted}} lignes sélectionnées",
+    "sortBy": "Trier par",
+    "ascending": "croissant",
+    "descending": "décroissant",
+    "empty": "Aucune donnée"
   }
 }

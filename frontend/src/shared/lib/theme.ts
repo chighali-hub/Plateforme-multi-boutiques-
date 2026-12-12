@@ -34,3 +34,36 @@ export function applyThemePreference(preference: ThemePreference): ResolvedTheme
   document.documentElement.setAttribute("data-theme", resolved);
   return resolved;
 }
+
+/** Point de départ de la révélation circulaire, en pixels dans la fenêtre. */
+export interface ThemeOrigin {
+  x: number;
+  y: number;
+}
+
+/**
+ * Applique une préférence choisie par l'utilisateur, avec la transition de 09 §5 : quand le
+ * navigateur offre la View Transitions API et que l'utilisateur n'a pas demandé de réduire les
+ * animations, la nouvelle apparence se révèle en cercle depuis `origin` (le bouton cliqué).
+ * L'animation est déclarée dans tokens.css ; le thème Registre la supprime (09 §22).
+ * Sans changement visible (même thème résolu), le thème s'applique sans transition.
+ */
+export function changeThemePreference(preference: ThemePreference, origin?: ThemeOrigin): void {
+  const root = document.documentElement;
+  const unchanged = root.getAttribute("data-theme") === resolveTheme(preference);
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (unchanged || reduceMotion || typeof document.startViewTransition !== "function") {
+    applyThemePreference(preference);
+    return;
+  }
+  if (origin) {
+    root.style.setProperty("--theme-origin-x", `${Math.round(origin.x)}px`);
+    root.style.setProperty("--theme-origin-y", `${Math.round(origin.y)}px`);
+  }
+  root.setAttribute("data-theme-transition", "");
+  const transition = document.startViewTransition(() => {
+    applyThemePreference(preference);
+  });
+  const cleanUp = () => root.removeAttribute("data-theme-transition");
+  void transition.finished.then(cleanUp, cleanUp);
+}

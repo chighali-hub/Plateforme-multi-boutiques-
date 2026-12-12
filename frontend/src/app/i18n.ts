@@ -41,5 +41,15 @@ const loaders = featureNamespaceLoaders(localeFiles);
 
 registerNamespaceLoaders(loaders);
 
+// Textes de la page /_design (présentation du design system) : développement seulement. Vite
+// remplace la condition par `false` au build : les fichiers ne sont pas dans la production.
+if (import.meta.env.DEV) {
+  registerNamespaceLoaders({
+    design: async (language) =>
+      ((await import(`../design-system/showcase/locales/${language}.json`)) as LocaleModule)
+        .default,
+  });
+}
+
 /** Espaces de noms des fonctionnalités qui ont des traductions. */
 export const FEATURE_NAMESPACES = Object.keys(loaders);

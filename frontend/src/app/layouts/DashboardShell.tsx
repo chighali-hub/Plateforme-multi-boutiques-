@@ -1,11 +1,14 @@
 import type { ReactNode } from "react";
 import { Outlet } from "react-router";
 
-import { LanguageSwitch } from "./controls/LanguageSwitch";
+import { LanguageSwitch } from "@/design-system/components/LanguageSwitch";
+import { SpaceRoot } from "@/design-system/components/SpaceRoot";
+import { ThemeToggle } from "@/design-system/components/ThemeToggle";
+import { Toasts } from "@/design-system/components/Toasts";
+
 import { LogoutButton } from "./controls/LogoutButton";
 import { NavDrawer } from "./controls/NavDrawer";
 import { type NavItem, SpaceNav } from "./controls/SpaceNav";
-import { ThemeSelect } from "./controls/ThemeSelect";
 import { MAIN_CONTENT_ID, SkipLink } from "./SkipLink";
 
 /**
@@ -27,15 +30,15 @@ export function DashboardShell({
   actions?: ReactNode;
 }) {
   return (
-    <div data-space={space} className="flex min-h-dvh flex-col bg-bg text-text">
+    <SpaceRoot space={space} className="flex min-h-dvh flex-col bg-bg text-text">
       <SkipLink />
-      <header className="relative border-b border-border bg-surface">
+      <header className="border-b border-border bg-surface">
         <div className="flex flex-wrap items-center gap-3 px-4 py-3">
           <NavDrawer label={navLabel} items={items} />
           <p className="me-auto text-lg font-bold text-primary">{title}</p>
           {actions}
           <LanguageSwitch />
-          <ThemeSelect />
+          <ThemeToggle />
           <LogoutButton />
         </div>
       </header>
@@ -47,6 +50,7 @@ export function DashboardShell({
           <Outlet />
         </main>
       </div>
-    </div>
+      <Toasts />
+    </SpaceRoot>
   );
 }

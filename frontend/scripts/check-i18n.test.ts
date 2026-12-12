@@ -21,7 +21,11 @@ describe("compareTranslations", () => {
   });
 
   it("compare les pluriels sans tenir compte du nombre de formes", () => {
-    const fr = { items_one: "{{count}} produit", items_other: "{{count}} produits" };
+    const fr = {
+      items_one: "{{count}} produit",
+      items_many: "{{count}} de produits",
+      items_other: "{{count}} produits",
+    };
     const ar = {
       items_zero: "لا منتجات",
       items_one: "منتج واحد",
@@ -31,6 +35,34 @@ describe("compareTranslations", () => {
       items_other: "{{count}} منتج",
     };
     expect(compareTranslations(fr, ar, "f")).toEqual([]);
+  });
+
+  it("accepte _zero dans les deux langues", () => {
+    const fr = {
+      d_zero: "aujourd'hui",
+      d_one: "1 j",
+      d_many: "{{count}} j",
+      d_other: "{{count}} j",
+    };
+    const ar = {
+      d_zero: "اليوم",
+      d_one: "يوم",
+      d_two: "يومان",
+      d_few: "{{count}} أيام",
+      d_many: "{{count}} يومًا",
+      d_other: "{{count}} يوم",
+    };
+    expect(compareTranslations(fr, ar, "f")).toEqual([]);
+  });
+
+  it("signale une forme plurielle absente ou inutile", () => {
+    const fr = { d_one: "1 j", d_two: "2 j", d_other: "{{count}} j" };
+    const ar = { d_one: "يوم", d_other: "{{count}} يوم" };
+    expect(compareTranslations(fr, ar, "f")).toEqual([
+      "f : formes plurielles absentes en français : d (many)",
+      "f : formes plurielles inutiles en français : d (two)",
+      "f : formes plurielles absentes en arabe : d (zero, two, few, many)",
+    ]);
   });
 
   it("signale une valeur vide", () => {
@@ -66,6 +98,17 @@ describe("checkTranslations", () => {
         "features/cart/locales/fr.json : clé absente en arabe : u",
         "features/orders/locales/fr.json : le fichier français ou arabe correspondant est absent",
       ],
+    });
+  });
+
+  it("vérifie aussi les textes du design system (page /_design)", () => {
+    dir = mkdtempSync(join(tmpdir(), "i18n-"));
+    write("design-system/showcase/locales/fr.json", { titre: "x", aide: "y" });
+    write("design-system/showcase/locales/ar.json", { titre: "س" });
+    write("design-system/components/Button.tsx", "");
+    expect(checkTranslations(dir)).toEqual({
+      checked: 1,
+      problems: ["design-system/showcase/locales/fr.json : clé absente en arabe : aide"],
     });
   });
 

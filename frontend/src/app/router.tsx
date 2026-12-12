@@ -32,11 +32,27 @@ import { RootLayout } from "./RootLayout";
 
 const notFound = page("*", { ns: "common", title: "pages.notFound" });
 
+/**
+ * Présentation du design system (02, phase 2) : chaque composant dans toutes ses variantes.
+ * Développement seulement : au build, la condition vaut `false` et la page n'est pas produite.
+ */
+const designRoutes: RouteObject[] = import.meta.env.DEV
+  ? [
+      page("/_design", {
+        ns: "design",
+        title: "title",
+        component: () =>
+          import("@/design-system/showcase/DesignPage").then((module) => module.DesignPage),
+      }),
+    ]
+  : [];
+
 export const appRoutes: RouteObject[] = [
   {
     Component: RootLayout,
     HydrateFallback: () => null,
     children: [
+      ...designRoutes,
       {
         Component: PublicLayout,
         children: [

@@ -106,7 +106,7 @@ Tous ces textes existent en **arabe** dans les fichiers de traduction. Les varia
 | Import en cours | Illustration `import-processing` + compteur | Interrogation toutes les 3 s |
 | Navigation entre pages | Transition de page ([09 §7](09-systeme-de-design.md)) | Pas d'écran blanc intermédiaire (Suspense avec squelette) |
 
-Squelettes : rôle `surface-sunken`, coins identiques au contenu final, reflet animé de 1,4 s (statique si « réduire les animations »), attribut `aria-busy="true"` sur la zone et texte masqué « Chargement… » pour les lecteurs d'écran.
+Squelettes : rôle `surface-sunken`, coins identiques au contenu final, reflet animé de 1,4 s (statique si « réduire les animations »), attribut `aria-busy="true"` sur la zone et texte masqué « Chargement… » pour les lecteurs d'écran. Le composant `Skeleton` est seulement décoratif : `aria-busy` et « Chargement… » sont portés par la zone qui charge (`LoadingState`, ou `DataTable` pour ses lignes) ; l'attente de 150 ms revient à `LoadingState` (phase 4).
 
 ---
 
@@ -119,7 +119,7 @@ Squelettes : rôle `surface-sunken`, coins identiques au contenu final, reflet a
 | Avertissement | « 1 produit n'est plus disponible et a été retiré » | 6 s |
 | Erreur | « Une erreur est survenue, réessayez » | Jusqu'à fermeture |
 
-Maximum 3 toasts visibles à la fois. Ils sont annoncés aux lecteurs d'écran (`role="status"`, ou `role="alert"` pour les erreurs), positionnés en bas côté « fin » et inversés en arabe.
+Mêmes durées dans l'espace administrateur. Maximum 3 toasts visibles à la fois. Ils sont annoncés aux lecteurs d'écran (`role="status"`, ou `role="alert"` pour les erreurs), positionnés en bas côté « fin » et inversés en arabe.
 
 ---
 

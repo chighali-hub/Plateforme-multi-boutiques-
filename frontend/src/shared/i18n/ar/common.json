@@ -58,5 +58,141 @@
   },
   "pages": {
     "notFound": "الصفحة غير موجودة"
+  },
+  "feedback": {
+    "loading": "جارٍ التحميل…"
+  },
+  "field": {
+    "required": "إلزامي",
+    "counter": "{{current}} / {{max}}",
+    "showPassword": "إظهار كلمة المرور",
+    "phoneInvalid": "أدخل رقمًا موريتانيًا من 8 أرقام يبدأ بـ 2 أو 3 أو 4.",
+    "priceNotInteger": "أدخل مبلغًا صحيحًا دون كسور.",
+    "priceRange": "يجب أن يكون المبلغ بين {{min}} و{{max}} MRU.",
+    "colorInvalid": "أدخل لونًا بالصيغة #RRGGBB.",
+    "colorPalette": "اختيار من لوحة الألوان",
+    "colorText": "نص",
+    "colorButton": "زر",
+    "colorRatio": "التباين {{ratio}}:1",
+    "fileInstructions": "اسحب صورة إلى هنا أو اختر ملفًا",
+    "fileRules": "JPEG أو PNG أو WebP، {{max}} م.ب كحد أقصى",
+    "fileInvalidType": "هذا الملف ليس صورة JPEG أو PNG أو WebP.",
+    "fileTooLarge": "حجم هذا الملف {{size}} م.ب، والحد الأقصى {{max}} م.ب.",
+    "fileRemove": "إزالة الملف",
+    "fileSelected": "الملف المختار: {{name}} ({{size}} م.ب)",
+    "fileUploading": "جارٍ إرسال الملف",
+    "selectPlaceholder": "اختر…",
+    "noResults": "لا توجد نتائج",
+    "showOptions": "عرض الخيارات"
+  },
+  "overlay": {
+    "close": "إغلاق",
+    "cancel": "إلغاء"
+  },
+  "toast": {
+    "region": "الإشعارات",
+    "close": "إغلاق الإشعار",
+    "success": "نجاح",
+    "info": "معلومة",
+    "warning": "تنبيه",
+    "error": "خطأ"
+  },
+  "breadcrumb": {
+    "label": "مسار التنقل"
+  },
+  "pagination": {
+    "label": "ترقيم الصفحات",
+    "previous": "الصفحة السابقة",
+    "next": "الصفحة التالية",
+    "page": "الصفحة {{page}}",
+    "range": "{{from}} إلى {{to}} من {{count}}",
+    "empty": "لا توجد عناصر"
+  },
+  "stepper": {
+    "label": "الخطوات",
+    "progress": "الخطوة {{current}} من {{total}}",
+    "done": "مكتملة",
+    "current": "جارية"
+  },
+  "status": {
+    "order": {
+      "SUBMITTED": "جديد",
+      "CONFIRMED": "مؤكَّد",
+      "DELIVERED": "تم التسليم",
+      "REJECTED": "مرفوض"
+    },
+    "shop": {
+      "ONBOARDING": "التسجيل جارٍ",
+      "PENDING": "قيد المراجعة",
+      "ACTIVE": "نشط",
+      "REJECTED": "مرفوض",
+      "EXPIRED": "منتهي",
+      "BLOCKED": "محظور",
+      "expiring_zero": "ينتهي اليوم",
+      "expiring_one": "ينتهي بعد يوم واحد",
+      "expiring_two": "ينتهي بعد يومين",
+      "expiring_few": "ينتهي بعد {{count}} أيام",
+      "expiring_many": "ينتهي بعد {{count}} يومًا",
+      "expiring_other": "ينتهي بعد {{count}} يوم"
+    },
+    "product": {
+      "DRAFT": "مسودة",
+      "PUBLISHED": "منشور",
+      "UNAVAILABLE": "غير متوفر"
+    }
+  },
+  "card": {
+    "products_zero": "لا توجد منتجات",
+    "products_one": "منتج واحد",
+    "products_two": "منتجان",
+    "products_few": "{{formatted}} منتجات",
+    "products_many": "{{formatted}} منتجًا",
+    "products_other": "{{formatted}} منتج",
+    "noImage": "لا توجد صورة",
+    "add": "إضافة",
+    "addNamed": "إضافة {{name}} إلى السلة",
+    "quantity": "كمية {{name}}",
+    "decrease": "إزالة واحد من {{name}}",
+    "increase": "إضافة واحد من {{name}}",
+    "previousMonth": "مقارنة بالشهر السابق",
+    "expiryTitle": "اشتراكي",
+    "expiresOn": "ينتهي في",
+    "noExpiry": "لا يوجد تاريخ انتهاء",
+    "daysLeft_zero": "ينتهي اليوم",
+    "daysLeft_one": "ينتهي بعد يوم واحد",
+    "daysLeft_two": "ينتهي بعد يومين",
+    "daysLeft_few": "ينتهي بعد {{count}} أيام",
+    "daysLeft_many": "ينتهي بعد {{count}} يومًا",
+    "daysLeft_other": "ينتهي بعد {{count}} يوم",
+    "level": {
+      "OK": "متجرك متاح على الإنترنت.",
+      "WARNING": "ينتهي اشتراكك قريبًا: فكّر في التجديد.",
+      "DANGER": "ينتهي اشتراكك خلال أيام قليلة: جدّد لتبقى متاحًا."
+    },
+    "remaining": "الوقت المتبقي",
+    "recharge": "تجديد",
+    "rechargeUnavailable": "لم يُسجَّل رقم التجديد بعد: تواصل مع المسؤول."
+  },
+  "contact": {
+    "call": "الاتصال بالرقم {{phone}}",
+    "whatsapp": "واتساب",
+    "newTab": "(يُفتح في علامة تبويب جديدة)"
+  },
+  "table": {
+    "selectAll": "تحديد الكل",
+    "selectRow": "تحديد {{name}}",
+    "clearSelection": "إلغاء تحديد الكل",
+    "actions": "إجراءات",
+    "bulkActions": "إجراءات جماعية",
+    "selected_zero": "لم يُحدَّد أي سطر",
+    "selected_one": "سطر واحد محدد",
+    "selected_two": "سطران محددان",
+    "selected_few": "{{formatted}} أسطر محددة",
+    "selected_many": "{{formatted}} سطرًا محددًا",
+    "selected_other": "{{formatted}} سطر محدد",
+    "sortBy": "ترتيب حسب",
+    "ascending": "تصاعدي",
+    "descending": "تنازلي",
+    "empty": "لا توجد بيانات"
   }
 }

@@ -21,7 +21,7 @@
 | Zustand | 5 | État local (panier, préférences) |
 | React Hook Form + Zod | 7.x + 4.x | Formulaires et validation |
 | i18next + react-i18next | Majeures stables | Traductions |
-| Radix UI, Motion, Lucide, Recharts, Sonner | Stables | Composants, animations, icônes, graphiques, toasts |
+| Radix UI, Lucide, Recharts, Sonner | Stables | Composants, icônes, graphiques, toasts (animations en CSS ; Motion chargé à la demande si une phase en a besoin, [09 §7.4](09-systeme-de-design.md)) |
 | ESLint | 9 (la 10 n'est pas encore supportée par `eslint-plugin-jsx-a11y`) | Analyse statique |
 | Vitest, Testing Library, MSW, Playwright, axe-core | Stables | Tests ([06](06-strategie-de-tests.md)) |
 
@@ -132,13 +132,13 @@ frontend/
 └── src/
     ├── main.tsx                point d'entrée : tokens.css, polices, providers, router
     ├── app/
-    │   ├── providers.tsx       QueryClient, i18n, thème, MotionConfig, Toaster
+    │   ├── providers.tsx       QueryClient, i18n (thème : theme-init.js ; toasts : posés par les coquilles)
     │   ├── router.tsx          toutes les routes (03), chargées à la demande par espace
     │   ├── RootLayout.tsx      racine : titre de l'onglet, défilement, redirection boutique bloquée
     │   ├── i18n.ts             branche les traductions des fonctionnalités (chargées à la demande)
     │   ├── guards/             RequireShop, RequireShopState, RequireAdmin, RedirectIfAuthenticated
     │   └── layouts/            PublicLayout, ShopLayout, AdminLayout, AuthLayout, DashboardShell
-    │       └── controls/       langue, thème, tiroir, déconnexion (provisoires, remplacés en phase 2)
+    │       └── controls/       menu de l'espace, tiroir de navigation, déconnexion (langue et thème : design-system)
     ├── design-system/
     │   ├── tokens.css          jetons et thèmes (09 §10)
     │   ├── components/         Button, Input, DataTable, Dialog, ShopCard… (09 §9)
@@ -165,7 +165,7 @@ frontend/
     │   ├── i18n/               configuration, fr/, ar/
     │   ├── routing/            page() et indexPage() des routes.tsx, page vide, titre de la page
     │   ├── hooks/              useMediaQuery, useDebounce, useDocumentTitle…
-    │   └── lib/                cn, color (contraste), format (MRU, dates), whatsapp, storage
+    │   └── lib/                cn, color (contraste), format (MRU, dates), phone, whatsapp, safeUrl, status (libellés des états), storage
     └── test/                   configuration Vitest, serveur MSW, utilitaires de rendu
 ```
 

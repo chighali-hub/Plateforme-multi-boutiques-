@@ -17,24 +17,40 @@ afterAll(() => server.close());
 // l'environnement Node (eslint-rules/, scripts/) n'ont pas de `window`.
 const isBrowserLike = typeof window !== "undefined";
 
+/** Aucune requête média ne correspond : clair, mouvements permis, écran étroit. */
+function defaultMatchMedia(query: string): MediaQueryList {
+  return {
+    matches: false,
+    media: query,
+    onchange: null,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  } as unknown as MediaQueryList;
+}
+
 if (isBrowserLike) {
-  // jsdom n'implémente pas matchMedia : préférence système « clair » par défaut.
+  // jsdom n'implémente pas matchMedia : préférence système « clair » par défaut. Un test qui
+  // change la réponse (mouvements réduits, écran large) la voit remise à zéro après lui.
   Object.defineProperty(window, "matchMedia", {
     writable: true,
-    value: vi.fn().mockImplementation((query: string) => ({
-      matches: false,
-      media: query,
-      onchange: null,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    })),
+    value: vi.fn().mockImplementation(defaultMatchMedia),
   });
 
   // jsdom n'implémente pas le défilement (ScrollRestoration du routeur l'appelle).
   Object.defineProperty(window, "scrollTo", { writable: true, value: vi.fn() });
+
+  // Fonctions du navigateur absentes de jsdom, utilisées par les champs : défilement vers
+  // l'option active (Combobox, Select de Radix UI), capture du pointeur (Radix UI, Sonner),
+  // aperçu d'une image (FileDropzone).
+  Element.prototype.scrollIntoView = vi.fn();
+  Element.prototype.hasPointerCapture = vi.fn(() => false);
+  Element.prototype.releasePointerCapture = vi.fn();
+  Element.prototype.setPointerCapture = vi.fn();
+  URL.createObjectURL = vi.fn(() => "blob:apercu");
+  URL.revokeObjectURL = vi.fn();
 
   const { i18n, setMissingKeyListener } = await import("@/shared/i18n");
   const { resetApiClient } = await import("@/shared/api/client");
@@ -67,6 +83,7 @@ afterEach(() => {
     window.localStorage.clear();
     window.sessionStorage.clear();
     document.documentElement.removeAttribute("data-theme");
+    vi.mocked(window.matchMedia).mockImplementation(defaultMatchMedia);
   }
   vi.restoreAllMocks();
 });
