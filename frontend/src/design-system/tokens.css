@@ -278,6 +278,10 @@
   /* Changement de statut : courte pulsation après le fondu de couleur (09 §7.3). */
   --animate-status-pulse: status-pulse var(--duration-normal) var(--ease-standard)
     var(--duration-normal);
+
+  /* États (10 §1) : illustration en fondu avec légère montée ; coche de succès qui se dessine. */
+  --animate-illustration-in: illustration-in var(--duration-slow) var(--ease-enter) both;
+  --animate-check-draw: check-draw var(--duration-slower) var(--ease-enter) both;
 }
 
 @keyframes shimmer {
@@ -294,6 +298,21 @@
   }
   to {
     transform: translateX(300%);
+  }
+}
+@keyframes illustration-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+/* Tracé de longueur 1 (`pathLength="1"`, `stroke-dasharray: 1`) : de caché à entièrement dessiné. */
+@keyframes check-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
   }
 }
 @keyframes status-pulse {

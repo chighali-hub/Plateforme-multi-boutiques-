@@ -1,8 +1,8 @@
-import { CircleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { cn } from "@/shared/lib/cn";
 
+import { InlineError } from "./InlineError";
 import type { FieldIds } from "./useFieldIds";
 
 /**
@@ -39,12 +39,7 @@ export function FieldMessages({
           )}
         </div>
       )}
-      {error && (
-        <p id={ids.errorId} className="flex items-start gap-1.5 text-sm text-danger">
-          <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          <span>{error}</span>
-        </p>
-      )}
+      {error && <InlineError id={ids.errorId}>{error}</InlineError>}
     </div>
   );
 }
