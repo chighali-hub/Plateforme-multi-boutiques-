@@ -15,6 +15,7 @@ import { CardsGallery } from "./CardsGallery";
 import { ChoiceFieldsGallery } from "./ChoiceFieldsGallery";
 import { DashboardCardsGallery } from "./DashboardCardsGallery";
 import { ErrorBoundaryDemo } from "./ErrorBoundaryDemo";
+import { IllustrationGallery } from "./IllustrationGallery";
 import { FileColorGallery } from "./FileColorGallery";
 import { NumberFieldsGallery } from "./NumberFieldsGallery";
 import { PartA } from "./PartA";
@@ -54,6 +55,7 @@ const SHOWCASES = {
   "4 · états": StatesGallery,
   "4 · squelettes": SkeletonsGallery,
   "4 · pages": ErrorBoundaryDemo,
+  "4 · illustrations": IllustrationGallery,
 } satisfies Record<string, ComponentType>;
 
 type Showcase = keyof typeof SHOWCASES;
@@ -121,6 +123,7 @@ describe(
         "Partie C : fenêtres, navigation et retours",
         "Partie D : affichage des données",
         "Phase 4, partie 1 : états et pages d'erreur",
+        "Phase 4, partie 2 : les 31 illustrations",
       ]) {
         expect(screen.getByRole("heading", { level: 2, name: title })).toBeVisible();
       }
@@ -138,6 +141,7 @@ describe(
         "États vides, d'erreur et de succès",
         "Squelettes types",
         "Pages globales et ErrorBoundary",
+        "Illustrations d'état",
       ]) {
         expect(screen.getByRole("region", { name: title })).toBeVisible();
       }
@@ -479,6 +483,33 @@ describe("phase 4, partie 1 : états et squelettes", () => {
       "href",
       "/compte-bloque",
     );
+  });
+});
+
+describe("phase 4, partie 2 : galerie des illustrations", () => {
+  it("31 illustrations par famille, avec nom, sujet, identifiant et taille", async () => {
+    const { container } = await openPart("4 · illustrations");
+    expect(container.querySelectorAll("ul.grid > li")).toHaveLength(31);
+    for (const family of [
+      "États vides (12)",
+      "Erreurs (10)",
+      "Succès (5)",
+      "Attente et onboarding (4)",
+    ]) {
+      expect(screen.getByRole("heading", { name: family })).toBeVisible();
+    }
+    const cart = screen.getByText("EmptyCartIllustration").closest("li") as HTMLElement;
+    expect(cart).toHaveTextContent("Un panier tressé vide");
+    expect(cart).toHaveTextContent(/empty-cart · \d[\d\u202f]* octets/);
+    expect(cart.querySelector("[aria-hidden='true'] > svg")).not.toBeNull();
+    expect(screen.getByText("Error404Illustration").closest("li")).toHaveTextContent(
+      "retournée en arabe",
+    );
+  });
+
+  it("en arabe : sujets traduits", async () => {
+    await openPart("4 · illustrations", { lang: "ar" });
+    expect(screen.getByText("سلة مضفورة فارغة")).toBeVisible();
   });
 });
 

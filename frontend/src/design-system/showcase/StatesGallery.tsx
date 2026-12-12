@@ -8,8 +8,13 @@ import { ErrorState } from "@/design-system/components/ErrorState";
 import { InlineError } from "@/design-system/components/InlineError";
 import { SuccessState } from "@/design-system/components/SuccessState";
 import { toast } from "@/design-system/components/toast";
+import { EmptyCartIllustration } from "@/design-system/illustrations/EmptyCartIllustration";
+import { EmptyOrdersIllustration } from "@/design-system/illustrations/EmptyOrdersIllustration";
+import { Error404Illustration } from "@/design-system/illustrations/Error404Illustration";
+import { ErrorGenericIllustration } from "@/design-system/illustrations/ErrorGenericIllustration";
+import { ErrorOfflineIllustration } from "@/design-system/illustrations/ErrorOfflineIllustration";
+import { SuccessOrderIllustration } from "@/design-system/illustrations/SuccessOrderIllustration";
 
-import { IllustrationSlotDemo } from "./IllustrationSlotDemo";
 import { ShowcaseGroup } from "./ShowcaseGroup";
 
 const PANEL = "w-full rounded-lg border border-border bg-bg";
@@ -28,6 +33,7 @@ export function StatesGallery() {
           <EmptyState
             className={PANEL}
             headingLevel={3}
+            illustration={<EmptyOrdersIllustration />}
             title={t("phase4.states.emptyTitle")}
             description={t("phase4.states.emptyText")}
             action={<Button>{t("phase4.states.emptyAction")}</Button>}
@@ -36,7 +42,7 @@ export function StatesGallery() {
           <EmptyState
             className={PANEL}
             headingLevel={3}
-            illustration={<IllustrationSlotDemo />}
+            illustration={<EmptyCartIllustration />}
             title={t("phase4.states.slotTitle")}
             description={t("phase4.states.slotText")}
           />
@@ -47,12 +53,14 @@ export function StatesGallery() {
           <ErrorState
             className={PANEL}
             headingLevel={3}
+            illustration={<ErrorGenericIllustration />}
             onRetry={retried}
             helpLink={<Button variant="link">{t("phase4.states.help")}</Button>}
           />
           <ErrorState
             className={PANEL}
             headingLevel={3}
+            illustration={<Error404Illustration />}
             title={tCommon("states.notFound.title")}
             description={tCommon("states.notFound.text")}
             action={<Button variant="outline">{tCommon("states.home")}</Button>}
@@ -60,6 +68,7 @@ export function StatesGallery() {
           <ErrorState
             className={PANEL}
             headingLevel={3}
+            illustration={<ErrorOfflineIllustration />}
             title={tCommon("states.offline.title")}
             description={tCommon("states.offline.text")}
             onRetry={retried}
@@ -68,14 +77,22 @@ export function StatesGallery() {
       </ShowcaseGroup>
       <ShowcaseGroup title={t("phase4.states.success")}>
         <div className="flex w-full flex-col items-center gap-3">
-          <SuccessState
-            key={replays}
-            className={PANEL}
-            headingLevel={3}
-            title={t("phase4.states.successTitle")}
-            description={t("phase4.states.successText")}
-            actions={<Button>{t("phase4.states.successAction")}</Button>}
-          />
+          <div key={replays} className="grid w-full gap-4 lg:grid-cols-2">
+            <SuccessState
+              className={PANEL}
+              headingLevel={3}
+              title={t("phase4.states.successTitle")}
+              description={t("phase4.states.successText")}
+              actions={<Button>{t("phase4.states.successAction")}</Button>}
+            />
+            <SuccessState
+              className={PANEL}
+              headingLevel={3}
+              illustration={<SuccessOrderIllustration />}
+              title={t("phase4.states.successIllustrated")}
+              description={t("phase4.states.successText")}
+            />
+          </div>
           <Button size="sm" variant="outline" onClick={() => setReplays((count) => count + 1)}>
             <RefreshCw aria-hidden="true" />
             {t("phase4.states.replay")}

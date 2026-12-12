@@ -345,7 +345,8 @@
       "inline": "أخطاء ضمن السطر",
       "inlineField": "أدخل رقمًا موريتانيًا من 8 أرقام.",
       "inlineForm": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
-      "retried": "تمت إعادة المحاولة"
+      "retried": "تمت إعادة المحاولة",
+      "successIllustrated": "تم إرسال الدفع!"
     },
     "skeletons": {
       "title": "هياكل التحميل النموذجية",
@@ -364,6 +365,54 @@
       "notFoundLink": "صفحة غير موجودة",
       "expiredLink": "حساب منتهي الصلاحية",
       "blockedLink": "حساب محظور"
+    }
+  },
+  "phase4part2": {
+    "title": "المرحلة 4، الجزء 2: الرسوم التوضيحية الـ 31",
+    "gallery": {
+      "title": "رسوم الحالات",
+      "text": "رسوم أصلية (SOURCES.md) تستعمل أدوار الألوان فقط. حجم الملف المصدر بالبايت (الحد 4 كيلوبايت). تنعكس الرسوم ذات الاتجاه في العربية؛ وفي السجل تكون مصغّرة ورمادية ودون حركة.",
+      "families": {
+        "empty": "الحالات الفارغة (12)",
+        "error": "الأخطاء (10)",
+        "success": "النجاح (5)",
+        "waiting": "الانتظار والبدء (4)"
+      },
+      "size": "{{size}} بايت",
+      "directional": "تنعكس في العربية",
+      "items": {
+        "empty-shops": "شارع فيه ثلاث واجهات متاجر مغلقة الستائر",
+        "empty-search": "عدسة مكبّرة فوق كثيب رملي خالٍ",
+        "empty-filters": "قمع فيه حبة واحدة",
+        "empty-cart": "سلة مضفورة فارغة",
+        "empty-tracked-orders": "طرد عليه علامة استفهام خفيفة",
+        "empty-products": "رف فارغ عليه ملصق «+»",
+        "empty-categories": "ثلاثة صناديق متراكبة",
+        "empty-orders": "صندوق بريد مفتوح",
+        "empty-import-errors": "قائمة مؤشَّر عليها",
+        "empty-notifications": "جرس ساكن",
+        "empty-banks": "محفظة مفتوحة",
+        "empty-admin-pending": "ختم «تم القبول» على مكتب فارغ",
+        "error-404": "لافتة اتجاه بلا كتابة في الصحراء",
+        "error-shop-unavailable": "واجهة متجر ستارتها منسدلة",
+        "error-product-unavailable": "علّاقة ملابس فارغة",
+        "error-generic": "قابس مفصول",
+        "error-offline": "سحابة مشطوبة",
+        "error-forbidden": "قفل",
+        "account-expired": "ساعة رملية فرغت",
+        "account-blocked": "قفل على واجهة متجر",
+        "upload-failed": "سهم صاعد مكسور",
+        "import-failed": "ورقة جدول مطوية",
+        "success-order": "علامة صح وطرد بشريط ذهبي",
+        "success-submitted": "علامة صح وظرف يطير",
+        "success-import": "علامة صح وكومة صناديق",
+        "success-recharged": "علامة صح وتقويم",
+        "success-password": "علامة صح ومفتاح",
+        "welcome": "واجهة متجر تُزيَّن",
+        "pending-validation": "ساعة رملية هادئة",
+        "rejected": "مستند عليه خط أحمر",
+        "import-processing": "صناديق على سير ناقل (حركة متكررة)"
+      }
     }
   }
 }
