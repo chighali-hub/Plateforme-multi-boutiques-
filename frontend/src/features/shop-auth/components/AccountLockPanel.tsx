@@ -16,7 +16,7 @@ export interface AccountLockPanelProps {
   /** Absent pendant le chargement quand il dépend des contacts (numéro). */
   description?: string;
   contact: AdminContact;
-  /** Illustration de 10 §3.2 (`account-expired`, `account-blocked`), en partie 2. */
+  /** Illustration de 10 §3.2 (`account-expired`, `account-blocked`). */
   illustration?: ReactNode;
 }
 

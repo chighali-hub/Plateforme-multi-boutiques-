@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next";
 
+import { AccountBlockedIllustration } from "@/design-system/illustrations/AccountBlockedIllustration";
+
 import { AccountLockPanel } from "../components/AccountLockPanel";
 import { useAdminContact } from "../useAdminContact";
 
@@ -12,6 +14,7 @@ export function AccountBlockedPage() {
       title={t("accountBlocked.title")}
       description={t("accountBlocked.text")}
       contact={contact}
+      illustration={<AccountBlockedIllustration />}
     />
   );
 }

@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 
+import { AccountExpiredIllustration } from "@/design-system/illustrations/AccountExpiredIllustration";
 import { type Language, useLanguage } from "@/shared/i18n";
 import { formatDate } from "@/shared/lib/format";
 
@@ -41,6 +42,7 @@ export function AccountExpiredPage() {
       title={t("accountExpired.title")}
       description={description}
       contact={contact}
+      illustration={<AccountExpiredIllustration />}
     />
   );
 }

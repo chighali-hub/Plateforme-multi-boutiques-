@@ -1,4 +1,4 @@
-import { act, screen, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -59,6 +59,10 @@ describe("ErrorBoundary par espace", () => {
         // La coquille reste : en-tête, navigation, déconnexion.
         expect(screen.getAllByText(shellText).length).toBeGreaterThan(0);
         expect(screen.getByRole("button", { name: "Réessayer" })).toBeInTheDocument();
+        // Illustration error-generic, chargée à la demande, décorative.
+        await waitFor(() =>
+          expect(heading.closest("section")?.querySelector("[aria-hidden] svg")).not.toBeNull(),
+        );
         expect(container).not.toHaveTextContent("Panne de test");
         expect(await axe(container)).toHaveNoViolations();
       } finally {
@@ -112,6 +116,10 @@ describe("page introuvable dans chaque espace", () => {
       screen.getByText("Le lien est peut-être incorrect ou la page a été déplacée."),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Retour à l'accueil" })).toHaveAttribute("href", home);
+    // Illustration error-404 (panneau), chargée à la demande, réduite dans le Registre.
+    await waitFor(() =>
+      expect(heading.closest("section")?.querySelector("[aria-hidden] svg")).not.toBeNull(),
+    );
     expect(await axe(container)).toHaveNoViolations();
   });
 
@@ -151,6 +159,8 @@ describe("hors connexion", () => {
         "Vérifiez votre connexion internet ; nous réessaierons automatiquement.",
       );
       expect(spaceOf(alert)).toBe(space);
+      // Illustration error-offline téléchargée à l'ouverture : elle s'affiche sans réseau.
+      await waitFor(() => expect(alert.querySelector("[aria-hidden] svg")).not.toBeNull());
       // Masquée mais toujours montée : une saisie en cours est conservée.
       expect(page).toBeInTheDocument();
       expect(page).not.toBeVisible();

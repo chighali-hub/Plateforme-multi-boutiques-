@@ -56,6 +56,8 @@ describe("/compte-expire", () => {
 
     const title = await heading("Votre compte a expiré");
     expect(title.closest("[data-space]")).toHaveAttribute("data-space", "public");
+    // Illustration account-expired (sablier écoulé), décorative.
+    expect(title.closest("section")?.querySelector("[aria-hidden='true'] > svg")).not.toBeNull();
     expect(
       screen.getByText(
         `Ce compte a expiré le 20/12/2026. Pour le recharger, contactez le ${phone("+222 36 12 34 56")}.`,
@@ -197,7 +199,8 @@ describe("/compte-bloque", () => {
     });
     const calls = countPlatformInfoCalls();
     const { container } = await renderRoute("/compte-bloque", { session: null });
-    await heading("Votre compte est bloqué");
+    const title = await heading("Votre compte est bloqué");
+    expect(title.closest("section")?.querySelector("[aria-hidden='true'] > svg")).not.toBeNull();
     expect(
       screen.getByText("Votre compte a été bloqué. Contactez l'administration."),
     ).toBeInTheDocument();

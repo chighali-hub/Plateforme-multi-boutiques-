@@ -2,7 +2,10 @@ import { isRouteErrorResponse, useRouteError } from "react-router";
 
 import { ErrorState } from "@/design-system/components/ErrorState";
 
+import { genericErrorIllustration } from "./lazyIllustrations";
 import { NotFoundState } from "./NotFoundState";
+
+const GenericErrorIllustration = genericErrorIllustration.Illustration;
 
 /** Recharge la page : nouveau départ, code à jour (un module manquant après un déploiement…). */
 function reload() {
@@ -17,5 +20,7 @@ function reload() {
 export function RouteErrorBoundary() {
   const error = useRouteError();
   if (isRouteErrorResponse(error) && error.status === 404) return <NotFoundState />;
-  return <ErrorState headingLevel={1} onRetry={reload} />;
+  return (
+    <ErrorState headingLevel={1} illustration={<GenericErrorIllustration />} onRetry={reload} />
+  );
 }
