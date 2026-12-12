@@ -76,12 +76,15 @@ export const PRODUCT_STATUSES: Record<ProductStatus, StatusEntry> = {
   UNAVAILABLE: { labelKey: "status.product.UNAVAILABLE", tone: "neutral", adminTone: "neutral" },
 };
 
-/** État d'un produit à afficher : « Indisponible » l'emporte sur « Publié » (09 §16). */
+/**
+ * État d'un produit à afficher : « Indisponible » l'emporte sur « Publié » (09 §16), jamais sur
+ * « Brouillon » : la boutique doit voir que le produit n'est pas encore publié.
+ */
 export function productStatusOf(product: {
   status: Schemas["ProductStatusEnum"];
   is_available: boolean;
 }): ProductStatus {
-  return product.is_available ? product.status : "UNAVAILABLE";
+  return product.status === "PUBLISHED" && !product.is_available ? "UNAVAILABLE" : product.status;
 }
 
 /** Entrée d'une boutique, avec « Expire dans N j » si elle est active et proche de l'expiration. */

@@ -84,6 +84,22 @@ export function Combobox({
     });
   });
 
+  // Échap, liste ouverte : ferme seulement la liste. Une fenêtre de Radix UI écoute Échap sur
+  // `document` en capture, avant le champ : l'événement est donc arrêté plus haut, sur `window`.
+  useEffect(() => {
+    if (!open) return;
+    const onEscape = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== "Escape" || event.target !== inputRef.current) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setOpen(false);
+      setActive(-1);
+      setQuery(null);
+    };
+    window.addEventListener("keydown", onEscape, { capture: true });
+    return () => window.removeEventListener("keydown", onEscape, { capture: true });
+  }, [open]);
+
   const close = () => {
     setOpen(false);
     setActive(-1);
@@ -127,10 +143,9 @@ export function Combobox({
         }
         break;
       case "Escape":
-        if (open) {
-          event.preventDefault();
-          close();
-        } else if (current !== "") {
+        // Liste fermée (ouverte : voir `onEscape`). Si une fenêtre a déjà pris Échap pour se
+        // fermer, le choix n'est pas effacé.
+        if (current !== "" && !event.defaultPrevented) {
           event.preventDefault();
           setChosen("");
           onValueChange?.("");

@@ -36,7 +36,14 @@ export default defineConfig({
     },
   },
   preview: { port: 4173 },
-  build: { sourcemap: true, target: "es2022" },
+  build: {
+    target: "es2022",
+    // Cartes de source produites pour le débogage, sans lien dans le JavaScript ; l'image de
+    // production ne les contient pas (Dockerfile) : le code source n'est pas téléchargeable.
+    sourcemap: "hidden",
+    // Jamais de police intégrée au CSS en `data:` : la CSP (`font-src 'self'`) la refuserait.
+    assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
+  },
   test: {
     environment: "jsdom",
     globals: true,

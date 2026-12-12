@@ -36,7 +36,8 @@ Tout contrôle du frontend est un **confort pour l'utilisateur**. Aucune décisi
 | `dangerouslySetInnerHTML` interdit | Règle ESLint `no-restricted-syntax` (sélecteur sur l'attribut JSX `dangerouslySetInnerHTML`) en erreur, dans `frontend/eslint.config.js`. Si un jour du texte riche est nécessaire : DOMPurify, avec revue de sécurité |
 | URL contrôlées | Un `href` construit à partir de données (site web, lien) n'accepte que `https:`, `tel:` et `https://wa.me/` ; jamais `javascript:` (fonction `safeUrl()`) |
 | Pas d'`eval` | Ni `new Function`, ni `setTimeout` avec une chaîne (règles ESLint) |
-| Politique de sécurité du contenu (CSP) | Posée par Nginx en production : `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`. Les polices sont auto-hébergées, aucun script tiers n'est chargé |
+| Politique de sécurité du contenu (CSP) | Posée par Nginx en production : `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`. Les polices sont auto-hébergées et jamais intégrées au CSS en `data:` (`assetsInlineLimit` dans `vite.config.ts`), aucun script tiers n'est chargé |
+| Cartes de source (`.map`) | Produites par `npm run build` pour le débogage (`sourcemap: "hidden"`), supprimées de l'image de production : le code source lisible n'est pas téléchargeable |
 
 ---
 

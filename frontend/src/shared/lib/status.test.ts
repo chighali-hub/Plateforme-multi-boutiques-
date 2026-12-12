@@ -48,6 +48,11 @@ describe("dictionnaire des états", () => {
 
   it("produit indisponible avant publié", () => {
     expect(productStatusOf({ status: "PUBLISHED", is_available: false })).toBe("UNAVAILABLE");
+    expect(productStatusOf({ status: "PUBLISHED", is_available: true })).toBe("PUBLISHED");
     expect(productStatusOf({ status: "DRAFT", is_available: true })).toBe("DRAFT");
+  });
+
+  it("un brouillon indisponible reste un brouillon", () => {
+    expect(productStatusOf({ status: "DRAFT", is_available: false })).toBe("DRAFT");
   });
 });
