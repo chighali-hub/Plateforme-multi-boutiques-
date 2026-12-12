@@ -24,6 +24,8 @@ ARG VITE_API_BASE_URL=/api/v1
 ARG VITE_ADMIN_BASE_PATH=/espace-admin
 ENV VITE_API_BASE_URL=${VITE_API_BASE_URL} VITE_ADMIN_BASE_PATH=${VITE_ADMIN_BASE_PATH}
 RUN npm run build && npm run check:bundle
+# Les cartes de source (code source lisible) ne vont pas dans l'image de production.
+RUN find dist -name "*.map" -delete
 
 # ---------- Production ----------
 FROM nginx:1.30.9-alpine AS prod

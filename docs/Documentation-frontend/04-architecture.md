@@ -67,7 +67,11 @@ export default defineConfig({
       "/media": { target: apiTarget, changeOrigin: true },
     },
   },
-  build: { sourcemap: true, target: "es2022" },
+  build: {
+    target: "es2022",
+    sourcemap: "hidden", // cartes de source absentes de l'image de production
+    assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined), // polices : CSP
+  },
   test: { environment: "jsdom", globals: true, setupFiles: ["./src/test/setup.ts"] /* + couverture ≥ 80 % */ },
 });
 ```

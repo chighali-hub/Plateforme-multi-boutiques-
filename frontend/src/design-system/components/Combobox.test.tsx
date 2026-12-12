@@ -7,6 +7,7 @@ import { axe } from "@/test/axe";
 import { renderWithProviders } from "@/test/render";
 
 import { Combobox } from "./Combobox";
+import { Dialog } from "./Dialog";
 
 const CATEGORIES = [
   { value: "robes", label: "Robes" },
@@ -140,5 +141,31 @@ describe("Combobox", () => {
     const { input } = await renderCombobox({ disabled: true });
     expect(input).toBeDisabled();
     expect(screen.getByRole("button", { name: "Afficher les choix" })).toBeDisabled();
+  });
+
+  it("dans une fenêtre : Échap ferme d'abord la liste, puis la fenêtre, sans perdre le choix", async () => {
+    const onValueChange = vi.fn();
+    await renderWithProviders(
+      <Dialog title="Nouveau produit" defaultOpen>
+        <Combobox
+          label="Catégorie"
+          options={CATEGORIES}
+          defaultValue="robes"
+          onValueChange={onValueChange}
+        />
+      </Dialog>,
+    );
+    const input = screen.getByRole("combobox");
+    await userEvent.click(input);
+    await userEvent.keyboard("{ArrowDown}");
+    expect(input).toHaveAttribute("aria-expanded", "true");
+
+    await userEvent.keyboard("{Escape}");
+    expect(input).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 });
