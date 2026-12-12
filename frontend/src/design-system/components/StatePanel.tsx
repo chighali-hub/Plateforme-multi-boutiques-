@@ -2,26 +2,9 @@ import { type ReactNode, useId } from "react";
 
 import { cn } from "@/shared/lib/cn";
 
-export type StateHeadingLevel = 1 | 2 | 3;
+import { IllustrationSlot } from "./IllustrationSlot";
 
-/**
- * Emplacement de l'illustration (10 §1) : 160 × 128 px sur téléphone, 200 × 160 px sur
- * ordinateur, apparition en fondu avec légère montée (320 ms, coupée si « réduire les
- * animations »). Registre (10 §1, 09 §22) : 96 × 80 px, aucune animation, et les couleurs
- * d'accent ramenées au gris discret, remplissages doux retirés : des traits neutres seulement.
- */
-const ILLUSTRATION_SLOT = cn(
-  "flex h-32 w-40 shrink-0 items-center justify-center md:h-40 md:w-50 [&>svg]:size-full",
-  "motion-safe:animate-illustration-in",
-  "in-data-[space=admin]:h-20 in-data-[space=admin]:w-24 in-data-[space=admin]:animate-none",
-  "in-data-[space=admin]:[--primary:var(--text-muted)] in-data-[space=admin]:[--secondary:var(--text-muted)]",
-  "in-data-[space=admin]:[--success:var(--text-muted)] in-data-[space=admin]:[--warning:var(--text-muted)]",
-  "in-data-[space=admin]:[--danger:var(--text-muted)]",
-  // Traits seuls : les remplissages doux disparaissent.
-  "in-data-[space=admin]:[--primary-soft:transparent] in-data-[space=admin]:[--secondary-soft:transparent]",
-  "in-data-[space=admin]:[--success-soft:transparent] in-data-[space=admin]:[--warning-soft:transparent]",
-  "in-data-[space=admin]:[--danger-soft:transparent]",
-);
+export type StateHeadingLevel = 1 | 2 | 3;
 
 export interface StatePanelProps {
   /** Illustration décorative (`aria-hidden`) ; sans elle, l'état reste complet et lisible. */
@@ -65,13 +48,7 @@ export function StatePanel({
         className,
       )}
     >
-      {illustration ? (
-        <div aria-hidden="true" className={ILLUSTRATION_SLOT}>
-          {illustration}
-        </div>
-      ) : (
-        visual
-      )}
+      {illustration ? <IllustrationSlot>{illustration}</IllustrationSlot> : visual}
       <div className="flex flex-col gap-2">
         <Heading
           id={titleId}

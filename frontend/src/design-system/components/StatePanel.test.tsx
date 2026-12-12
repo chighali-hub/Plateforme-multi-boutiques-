@@ -61,7 +61,12 @@ describe("StatePanel", () => {
     expect(slot).toHaveClass(
       "in-data-[space=admin]:h-20",
       "in-data-[space=admin]:w-24",
+      // La taille du Registre l'emporte aussi sur ordinateur (`md:`).
+      "in-data-[space=admin]:md:h-20",
+      "in-data-[space=admin]:md:w-24",
       "in-data-[space=admin]:animate-none",
+      "in-data-[space=admin]:[&_*]:animate-none",
+      "in-data-[space=admin]:[--surface-sunken:transparent]",
       "in-data-[space=admin]:[--primary:var(--text-muted)]",
       "in-data-[space=admin]:[--primary-soft:transparent]",
     );
