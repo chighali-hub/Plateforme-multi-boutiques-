@@ -5,6 +5,7 @@
 export const qk = {
   publicShops: (params: object) => ["public", "shops", params] as const,
   publicShop: (slug: string) => ["public", "shop", slug] as const,
+  platformInfo: () => ["public", "platform-info"] as const,
   shopMe: () => ["shop", "me"] as const,
   shopProducts: (params: object) => ["shop", "products", params] as const,
   shopOrders: (params: object) => ["shop", "orders", params] as const,

@@ -10,6 +10,7 @@ export type User = Schemas["User"];
 export type UserShop = Schemas["UserShop"];
 export type Tokens = Schemas["Tokens"];
 export type TokenPair = Schemas["TokenPair"];
+export type PlatformInfo = Schemas["PlatformInfo"];
 
 let sequence = 0;
 const nextId = () => {
@@ -67,6 +68,17 @@ export function makeTokens(
   overrides: Partial<TokenPair> = {},
 ): Tokens {
   return { ...makeTokenPair(overrides), user };
+}
+
+/** Contacts publics de l'administration (`GET /public/platform-info/`). */
+export function makePlatformInfo(overrides: Partial<PlatformInfo> = {}): PlatformInfo {
+  return {
+    admin_whatsapp: "22334455",
+    admin_whatsapp_url: "https://wa.me/22222334455",
+    admin_contact_email: "contact@plateforme.mr",
+    deposit_percent: 40,
+    ...overrides,
+  };
 }
 
 /** Corps d'erreur au format de l'API (03-reference-api.md §0.4). */
