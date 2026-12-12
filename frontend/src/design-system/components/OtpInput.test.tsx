@@ -12,11 +12,11 @@ function cells(container: HTMLElement) {
 }
 
 describe("OtpInput", () => {
-  it("six cases, un seul champ nommé, remplissage automatique du code SMS", async () => {
+  it("six cases, un seul champ nommé, remplissage automatique du code", async () => {
     const { container } = await renderWithProviders(
-      <OtpInput label="Code reçu par SMS" name="code" hint="Valable 10 minutes" />,
+      <OtpInput label="Code reçu par e-mail" name="code" hint="Valable 10 minutes" />,
     );
-    const input = screen.getByRole("textbox", { name: "Code reçu par SMS" });
+    const input = screen.getByRole("textbox", { name: "Code reçu par e-mail" });
     expect(container.querySelectorAll("[data-otp-cell]")).toHaveLength(6);
     expect(input).toHaveAttribute("autocomplete", "one-time-code");
     expect(input).toHaveAttribute("inputmode", "numeric");

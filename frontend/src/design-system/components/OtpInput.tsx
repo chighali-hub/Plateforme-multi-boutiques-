@@ -6,7 +6,7 @@ import { cn } from "@/shared/lib/cn";
 import { Field, type FieldTextProps } from "./Field";
 import { describedBy, useFieldIds } from "./useFieldIds";
 
-/** Longueur du code reçu par SMS (backend : `OTP_DIGITS`). */
+/** Longueur du code reçu par e-mail (backend : `OTP_DIGITS`). */
 export const OTP_LENGTH = 6;
 
 export interface OtpInputProps
@@ -33,7 +33,7 @@ function digitsOf(text: string): string {
 }
 
 /**
- * Code à 6 chiffres reçu par SMS (03, 09 §9.1) : six cases affichées, un seul champ réel. Le
+ * Code à 6 chiffres reçu par e-mail (03, 09 §9.1) : six cases affichées, un seul champ réel. Le
  * lecteur d'écran lit un champ et son libellé ; le remplissage automatique du téléphone
  * (`autocomplete="one-time-code"`) et le collage d'un code complet remplissent toutes les cases.
  * Chiffres latins, cases de gauche à droite dans les deux langues (09 §6). Le code n'est ni

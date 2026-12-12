@@ -276,7 +276,7 @@ Fichier `.github/workflows/ci-frontend.yml`, créé avec le socle (phase 0), ave
 | Job | Contenu |
 |---|---|
 | `front-lint` | `npm run lint` (ESLint, règles du React Compiler comprises), `npm run format:check` (Prettier), `npm run typecheck`, `npm audit --audit-level=high` ; `npm run i18n:check` y sera ajouté à la phase 3 |
-| `front-test` | `npm run test -- --coverage` (Vitest, couverture ≥ 80 %) |
+| `front-test` | `npm run test` (Vitest, avec le React Compiler comme en production), puis `npm run test -- --coverage` (sans lui, couverture ≥ 80 %) |
 | `front-build` | Après `front-lint` et `front-test` : `npm run build`, `npm run check:bundle` (budget 200 Ko gzip), construction de l'image Docker de production |
 | `front-e2e` | (à ajouter à la phase 14) Tests Playwright sur la stack Docker complète ([06 §5](06-strategie-de-tests.md)) ; **uniquement** sur `dev` et `main` (trop long pour chaque push), non obligatoire pour fusionner une PR |
 

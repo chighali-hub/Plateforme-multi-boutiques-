@@ -83,7 +83,7 @@ describe("ProductCard", () => {
       lang: "ar",
     });
     expect(screen.getByRole("group", { name: "كمية Melhfa bleue royale" })).toBeVisible();
-    expect(screen.getByText(/2.500 MRU/)).toBeVisible();
+    expect(screen.getByText(/2\s500 MRU/)).toBeVisible();
   });
 
   it("aucune violation axe grave, clair et sombre, avec et sans panier", async () => {

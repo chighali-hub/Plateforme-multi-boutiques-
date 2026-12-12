@@ -20,7 +20,7 @@ describe("Price", () => {
   it("en arabe : chiffres latins, « MRU » après le nombre (isolé de gauche à droite)", async () => {
     await renderWithProviders(<Price amount={2500} />, { lang: "ar" });
     expect(document.documentElement).toHaveAttribute("dir", "rtl");
-    const price = screen.getByText("2.500 MRU");
+    const price = screen.getByText("2 500 MRU");
     expect(price).toHaveAttribute("dir", "ltr");
   });
 
@@ -28,7 +28,7 @@ describe("Price", () => {
     await renderWithProviders(<Price amount={1234.5} />);
     expect(screen.getByText("1 234,5 MRU")).toBeVisible();
     await act(() => changeLanguage("ar"));
-    expect(screen.getByText("1.234,5 MRU")).toBeVisible();
+    expect(screen.getByText("1 234,5 MRU")).toBeVisible();
   });
 
   it("aucune violation axe grave", async () => {

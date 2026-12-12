@@ -102,7 +102,7 @@
     "numbers": {
       "title": "Code, téléphone et montant",
       "text": "Chiffres latins, champs de gauche à droite même en arabe. Collez un code complet dans les six cases ; tapez « +222 36 12 34 56 » ou « 2 500 » ; quittez le champ pour voir la vérification.",
-      "otp": "Code reçu par SMS",
+      "otp": "Code reçu par e-mail",
       "otpHint": "Valable 10 minutes",
       "otpError": "Code incorrect ou expiré.",
       "phone": "Téléphone",

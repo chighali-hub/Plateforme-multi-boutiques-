@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { formatNumber } from "./format";
 import { parsePrice, PRICE_MAX } from "./price";
 
 describe("parsePrice", () => {
@@ -26,5 +27,11 @@ describe("parsePrice", () => {
     expect(parsePrice("  ")).toEqual({ ok: false, problem: "empty" });
     expect(parsePrice("0", { min: 0 })).toEqual({ ok: true, value: 0 });
     expect(parsePrice("11", { max: 10 })).toEqual({ ok: false, problem: "outOfRange" });
+  });
+
+  it.each(["fr", "ar"] as const)("accepte un prix tel que le site l'affiche (%s)", (language) => {
+    for (const amount of [2500, 125_000, PRICE_MAX]) {
+      expect(parsePrice(formatNumber(amount, language))).toEqual({ ok: true, value: amount });
+    }
   });
 });

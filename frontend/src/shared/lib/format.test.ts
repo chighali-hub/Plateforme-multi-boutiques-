@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { formatDate, formatMoney, formatNumber, formatPercent, intlLocale, toDate } from "./format";
 
-// Espaces produites par Intl : insécable fine (groupes de chiffres en français) et insécable
+// Espaces produites par Intl : insécable fine (groupes de chiffres) et insécable
 // (avant « MRU »). Marques de direction de l'arabe : RLM (U+200F) et LRM (U+200E).
 const THIN = " ";
 const NBSP = " ";
@@ -24,14 +24,14 @@ describe("formatMoney", () => {
 
   it("garde les chiffres latins en arabe, suivis de MRU", () => {
     const value = formatMoney(2500, "ar");
-    expect(value).toBe(`2.500${NBSP}MRU`);
+    expect(value).toBe(`2${THIN}500${NBSP}MRU`);
     expect(value).not.toMatch(ARABIC_INDIC_DIGITS);
   });
 
   it("accepte la chaîne décimale de l'API et garde au plus deux décimales", () => {
     expect(formatMoney("2500.00", "fr")).toBe(`2${THIN}500${NBSP}MRU`);
     expect(formatMoney("1234.5", "fr")).toBe(`1${THIN}234,5${NBSP}MRU`);
-    expect(formatMoney(1234.567, "ar")).toBe(`1.234,57${NBSP}MRU`);
+    expect(formatMoney(1234.567, "ar")).toBe(`1${THIN}234,57${NBSP}MRU`);
     expect(formatMoney(0, "fr")).toBe(`0${NBSP}MRU`);
   });
 
@@ -43,9 +43,9 @@ describe("formatMoney", () => {
 });
 
 describe("formatNumber et formatPercent", () => {
-  it("groupe les milliers selon la langue, en chiffres latins", () => {
+  it("groupe les milliers par une espace dans les deux langues, en chiffres latins", () => {
     expect(formatNumber(1234567.891, "fr")).toBe(`1${THIN}234${THIN}567,89`);
-    expect(formatNumber(1234567.891, "ar")).toBe("1.234.567,89");
+    expect(formatNumber(1234567.891, "ar")).toBe(`1${THIN}234${THIN}567,89`);
     expect(formatNumber(280, "ar", { maximumFractionDigits: 0 })).toBe("280");
   });
 
