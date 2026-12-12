@@ -14,10 +14,13 @@ import { renderRoute, renderWithProviders } from "@/test/render";
 import { CardsGallery } from "./CardsGallery";
 import { ChoiceFieldsGallery } from "./ChoiceFieldsGallery";
 import { DashboardCardsGallery } from "./DashboardCardsGallery";
+import { ErrorBoundaryDemo } from "./ErrorBoundaryDemo";
 import { FileColorGallery } from "./FileColorGallery";
 import { NumberFieldsGallery } from "./NumberFieldsGallery";
 import { PartA } from "./PartA";
 import { PartC } from "./PartC";
+import { SkeletonsGallery } from "./SkeletonsGallery";
+import { StatesGallery } from "./StatesGallery";
 import { StatusContactGallery } from "./StatusContactGallery";
 import { TableGallery } from "./TableGallery";
 import { TextFieldsGallery } from "./TextFieldsGallery";
@@ -48,6 +51,9 @@ const SHOWCASES = {
   "D · chiffres": DashboardCardsGallery,
   "D · états": StatusContactGallery,
   "D · tableau": TableGallery,
+  "4 · états": StatesGallery,
+  "4 · squelettes": SkeletonsGallery,
+  "4 · pages": ErrorBoundaryDemo,
 } satisfies Record<string, ComponentType>;
 
 type Showcase = keyof typeof SHOWCASES;
@@ -114,6 +120,7 @@ describe(
         "Partie B : champs de formulaire",
         "Partie C : fenêtres, navigation et retours",
         "Partie D : affichage des données",
+        "Phase 4, partie 1 : états et pages d'erreur",
       ]) {
         expect(screen.getByRole("heading", { level: 2, name: title })).toBeVisible();
       }
@@ -128,12 +135,29 @@ describe(
         "Chiffres clés et abonnement",
         "États et contacts",
         "Tableau de données",
+        "États vides, d'erreur et de succès",
+        "Squelettes types",
+        "Pages globales et ErrorBoundary",
       ]) {
         expect(screen.getByRole("region", { name: title })).toBeVisible();
       }
       await waitFor(() =>
         expect(document.title).toBe("Système de design · Plateforme multi-boutiques"),
       );
+    });
+
+    it("phase 4 : le bouton provoque une erreur, l'ErrorBoundary affiche l'état d'erreur", async () => {
+      const user = userEvent.setup();
+      vi.spyOn(console, "error").mockImplementation(() => undefined);
+      await openDesignPage();
+      await user.click(screen.getByRole("button", { name: "Provoquer une erreur" }));
+      const heading = await screen.findByRole("heading", {
+        level: 1,
+        name: "Une erreur est survenue",
+      });
+      expect(heading.closest("[data-space]")).toHaveAttribute("data-space", "public");
+      expect(screen.getByRole("button", { name: "Réessayer" })).toBeVisible();
+      expect(screen.queryByText(/Erreur de démonstration/)).not.toBeInTheDocument();
     });
 
     it("bascule entre les thèmes Oasis et Registre", async () => {
@@ -406,6 +430,55 @@ describe("partie D : affichage des données", () => {
     expect(
       region.getAllByRole("listitem").filter((item) => item.closest("ul[aria-label]")),
     ).toHaveLength(5);
+  });
+});
+
+describe("phase 4, partie 1 : états et squelettes", () => {
+  it("états vides, d'erreur, de succès et erreurs en ligne", async () => {
+    const user = userEvent.setup();
+    const { container } = await openPart("4 · états");
+    expect(screen.getByRole("heading", { name: "Aucune commande pour l'instant" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Une erreur est survenue" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Page introuvable" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Vous êtes hors connexion" })).toBeVisible();
+    expect(screen.getByText("E-mail ou mot de passe incorrect.").closest("[role]")).toHaveAttribute(
+      "role",
+      "alert",
+    );
+    // Emplacement d'illustration de démonstration, décoratif.
+    expect(container.querySelector("[aria-hidden='true'] > svg")).toBeInTheDocument();
+
+    await user.click(screen.getAllByRole("button", { name: "Réessayer" })[0] as HTMLElement);
+    expect(await screen.findByText("Nouvelle tentative lancée")).toBeInTheDocument();
+
+    const check = () =>
+      screen.getByRole("heading", { name: "Commande envoyée" }).closest("section");
+    const before = check();
+    await user.click(screen.getByRole("button", { name: "Rejouer l'animation" }));
+    // Nouvelle coche montée : l'animation repart.
+    expect(check()).not.toBe(before);
+  });
+
+  it("squelettes dans des zones « Chargement… » ; liens vers les pages réelles", async () => {
+    await openPart(["4 · squelettes", "4 · pages"]);
+    const zones = screen.getAllByText("Chargement…");
+    expect(zones).toHaveLength(5);
+    for (const zone of zones) {
+      expect(zone).toHaveAttribute("role", "status");
+      expect(zone.parentElement).toHaveAttribute("aria-busy", "true");
+    }
+    expect(screen.getByRole("link", { name: "Une page qui n'existe pas" })).toHaveAttribute(
+      "href",
+      "/page-qui-n-existe-pas",
+    );
+    expect(screen.getByRole("link", { name: "Compte expiré" })).toHaveAttribute(
+      "href",
+      "/compte-expire",
+    );
+    expect(screen.getByRole("link", { name: "Compte bloqué" })).toHaveAttribute(
+      "href",
+      "/compte-bloque",
+    );
   });
 });
 

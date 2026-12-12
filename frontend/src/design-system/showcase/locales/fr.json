@@ -319,5 +319,51 @@
       "blocked": "Boutiques bloquées : {{count}}",
       "opened": "Fiche ouverte : {{name}}"
     }
+  },
+  "phase4": {
+    "title": "Phase 4, partie 1 : états et pages d'erreur",
+    "states": {
+      "title": "États vides, d'erreur et de succès",
+      "text": "Titre, texte utile, action principale et emplacement d'illustration (les 31 illustrations arrivent en partie 2). Dans le Registre : illustration de 96 × 80 px, traits gris, aucune animation.",
+      "empty": "État vide",
+      "emptyTitle": "Aucune commande pour l'instant",
+      "emptyText": "Partagez le lien de votre boutique pour recevoir vos premières commandes.",
+      "emptyAction": "Ajouter un produit",
+      "emptySecondary": "Copier le lien",
+      "withSlot": "Avec un emplacement d'illustration",
+      "slotTitle": "Votre panier est vide",
+      "slotText": "Ajoutez des produits pour passer commande.",
+      "error": "État d'erreur",
+      "help": "Contacter l'administration",
+      "notFound": "Page introuvable",
+      "offline": "Hors connexion",
+      "success": "État de succès",
+      "successTitle": "Commande envoyée",
+      "successText": "La boutique vous contactera sur WhatsApp pour confirmer.",
+      "successAction": "Continuer mes achats",
+      "replay": "Rejouer l'animation",
+      "inline": "Erreurs en ligne",
+      "inlineField": "Saisissez un numéro mauritanien de 8 chiffres.",
+      "inlineForm": "E-mail ou mot de passe incorrect.",
+      "retried": "Nouvelle tentative lancée"
+    },
+    "skeletons": {
+      "title": "Squelettes types",
+      "text": "Construits avec Skeleton, dans une zone LoadingState (aria-busy et « Chargement… » pour les lecteurs d'écran). Ils apparaissent après 150 ms.",
+      "shops": "Grille de boutiques",
+      "products": "Grille de produits",
+      "table": "Tableau",
+      "detail": "Fiche",
+      "dashboard": "Tableau de bord"
+    },
+    "pages": {
+      "title": "Pages globales et ErrorBoundary",
+      "text": "Le bouton provoque une erreur pendant l'affichage : l'ErrorBoundary remplace la page par l'état d'erreur, sans écran blanc ni pile d'appels. Dans le site, l'erreur s'affiche dans la coquille de l'espace.",
+      "throw": "Provoquer une erreur",
+      "links": "Pages réelles",
+      "notFoundLink": "Une page qui n'existe pas",
+      "expiredLink": "Compte expiré",
+      "blockedLink": "Compte bloqué"
+    }
   }
 }
