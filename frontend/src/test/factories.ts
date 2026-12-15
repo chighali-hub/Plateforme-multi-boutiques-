@@ -11,6 +11,9 @@ export type UserShop = Schemas["UserShop"];
 export type Tokens = Schemas["Tokens"];
 export type TokenPair = Schemas["TokenPair"];
 export type PlatformInfo = Schemas["PlatformInfo"];
+export type PublicShopCard = Schemas["PublicShopCard"];
+export type PublicShopSuggestion = Schemas["PublicShopSuggestion"];
+export type PaginatedPublicShopCardList = Schemas["PaginatedPublicShopCardList"];
 
 let sequence = 0;
 const nextId = () => {
@@ -79,6 +82,38 @@ export function makePlatformInfo(overrides: Partial<PlatformInfo> = {}): Platfor
     deposit_percent: 40,
     ...overrides,
   };
+}
+
+/** Carte d'une boutique sur la page d'accueil (`GET /public/shops/`). */
+export function makePublicShopCard(overrides: Partial<PublicShopCard> = {}): PublicShopCard {
+  const id = nextId();
+  return {
+    id,
+    name: `Boutique ${id}`,
+    slug: `boutique-${id}`,
+    description: `Description de la boutique ${id}.`,
+    logo_url: null,
+    primary_color: "#7C2D5B",
+    accent_color: "#D4A52A",
+    products_count: 12,
+    ...overrides,
+  };
+}
+
+/** Suggestion d'autocomplétion (`GET /public/shops/suggest/`). */
+export function makePublicShopSuggestion(
+  overrides: Partial<PublicShopSuggestion> = {},
+): PublicShopSuggestion {
+  const id = nextId();
+  return { name: `Boutique ${id}`, slug: `boutique-${id}`, logo_url: null, ...overrides };
+}
+
+/** Page paginée de boutiques (`{count, next, previous, results}`). */
+export function makePublicShopPage(
+  results: PublicShopCard[],
+  overrides: Partial<PaginatedPublicShopCardList> = {},
+): PaginatedPublicShopCardList {
+  return { count: results.length, next: null, previous: null, results, ...overrides };
 }
 
 /** Corps d'erreur au format de l'API (03-reference-api.md §0.4). */

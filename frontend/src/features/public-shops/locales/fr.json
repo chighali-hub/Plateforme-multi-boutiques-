@@ -2,5 +2,29 @@
   "titles": {
     "home": "Accueil",
     "search": "Résultats de recherche"
+  },
+  "home": {
+    "title": "Toutes les boutiques de Mauritanie, au même endroit",
+    "subtitle": "Trouvez une boutique, parcourez ses produits et commandez en quelques minutes.",
+    "shopsHeading": "Les boutiques",
+    "emptyTitle": "Les premières boutiques arrivent",
+    "emptyText": "Aucune boutique n'est encore en ligne. Revenez bientôt pour découvrir les premières.",
+    "merchantTitle": "Vous êtes commerçant ?",
+    "merchantText": "Créez votre boutique en 15 minutes et vendez en ligne dès aujourd'hui.",
+    "merchantCta": "Créer votre boutique"
+  },
+  "search": {
+    "label": "Rechercher une boutique",
+    "placeholder": "Rechercher une boutique…",
+    "suggestions": "Suggestions de boutiques",
+    "resultsFor": "Résultats pour « {{query}} »",
+    "emptyTitle": "Aucune boutique trouvée",
+    "emptyText": "Vérifiez l'orthographe ou essayez un autre mot. Vous pouvez aussi chercher dans l'autre langue.",
+    "promptTitle": "Que cherchez-vous ?",
+    "promptText": "Saisissez le nom d'une boutique pour lancer la recherche."
+  },
+  "results": {
+    "loading": "Chargement des boutiques…",
+    "more": "Voir plus"
   }
 }

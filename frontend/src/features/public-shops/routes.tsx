@@ -9,6 +9,14 @@ import { indexPage, page } from "@/shared/routing";
 const ns = "public-shops";
 
 export const publicShopsRoutes: RouteObject[] = [
-  indexPage({ ns, title: "titles.home" }),
-  page("recherche", { ns, title: "titles.search" }),
+  indexPage({
+    ns,
+    title: "titles.home",
+    component: () => import("./pages/HomePage").then((module) => module.HomePage),
+  }),
+  page("recherche", {
+    ns,
+    title: "titles.search",
+    component: () => import("./pages/SearchResultsPage").then((module) => module.SearchResultsPage),
+  }),
 ];
