@@ -5,7 +5,7 @@ import { useNavigate } from "react-router";
 
 import { cn } from "@/shared/lib/cn";
 
-import { SUGGEST_MIN_LENGTH, useShopSuggestions } from "../api";
+import { SEARCH_MAX_LENGTH, SEARCH_MIN_LENGTH, useShopSuggestions } from "../api";
 
 /** Attente après la dernière touche avant d'interroger les suggestions (03 §2.1). */
 const DEBOUNCE_MS = 250;
@@ -28,7 +28,7 @@ export interface SearchBoxProps {
 
 /**
  * Barre de recherche des boutiques (03 §2.1) : un combobox ARIA. Pendant la frappe (après
- * {@link SUGGEST_MIN_LENGTH} caractères et {@link DEBOUNCE_MS} ms), une liste de suggestions
+ * {@link SEARCH_MIN_LENGTH} caractères et {@link DEBOUNCE_MS} ms), une liste de suggestions
  * s'ouvre ; les flèches la parcourent (`aria-activedescendant`, sans déplacer le focus), Entrée
  * ouvre la boutique active ou, à défaut, lance la recherche, Échap referme. Valider le formulaire
  * mène à `/recherche?q=`, choisir une suggestion mène à la boutique.
@@ -48,7 +48,7 @@ export function SearchBox({ defaultQuery = "", className }: SearchBoxProps) {
   // champ est prérempli mais fermé, ne lance aucune requête de suggestion inutile.
   const { data: suggestions = [] } = useShopSuggestions(open ? debounced : "");
   const hasActive = activeIndex >= 0 && activeIndex < suggestions.length;
-  const showList = open && debounced.length >= SUGGEST_MIN_LENGTH && suggestions.length > 0;
+  const showList = open && debounced.length >= SEARCH_MIN_LENGTH && suggestions.length > 0;
 
   function close() {
     setOpen(false);
@@ -111,6 +111,7 @@ export function SearchBox({ defaultQuery = "", className }: SearchBoxProps) {
           type="search"
           role="combobox"
           autoComplete="off"
+          maxLength={SEARCH_MAX_LENGTH}
           aria-label={t("search.label")}
           aria-expanded={showList}
           aria-controls={listId}
@@ -150,7 +151,7 @@ export function SearchBox({ defaultQuery = "", className }: SearchBoxProps) {
               // Pointer plutôt que clic : garde le focus sur le champ (pas de fermeture avant le choix).
               onMouseDown={(event) => {
                 event.preventDefault();
-                goToShop(shop.slug);
+                if (event.button === 0) goToShop(shop.slug); // Clic gauche ou toucher seulement.
               }}
               onMouseEnter={() => setActiveIndex(index)}
               className={cn(

@@ -72,7 +72,11 @@ describe("SearchBox — suggestions", () => {
     const input = await findSearchInput();
 
     await user.type(input, "kh");
+    expect(input).toHaveAttribute("maxlength", "100");
     const option = await screen.findByRole("option", { name: /Khadija/ });
+    // Un clic droit ouvre le menu du navigateur, pas la boutique.
+    await user.pointer({ keys: "[MouseRight]", target: option });
+    expect(router.state.location.pathname).toBe("/");
     await user.click(option);
     await waitFor(() => expect(router.state.location.pathname).toBe("/boutiques/khadija"));
   });

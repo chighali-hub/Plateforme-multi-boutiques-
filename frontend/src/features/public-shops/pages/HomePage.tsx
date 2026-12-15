@@ -35,7 +35,7 @@ export function HomePage() {
         <h2 id="boutiques-titre" className="text-xl font-semibold text-text">
           {t("home.shopsHeading")}
         </h2>
-        <ShopResults query={shops} variant="home" />
+        <ShopResults query={shops} />
       </section>
 
       <section

@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -36,11 +36,30 @@ describe("Résultats /recherche", () => {
   it("aucun résultat : état vide avec conseils", async () => {
     server.use(http.get(SHOPS, () => HttpResponse.json(makePublicShopPage([]))));
     await renderRoute("/recherche?q=xyztrouvepas", { session: null });
-    expect(await screen.findByText("Aucune boutique trouvée")).toBeInTheDocument();
+    expect(await screen.findByText("Aucun résultat pour « xyztrouvepas »")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Effacer la recherche" })).toHaveAttribute(
+      "href",
+      "/recherche",
+    );
     expect(screen.getByText(/Vérifiez l'orthographe ou essayez un autre mot/)).toBeInTheDocument();
   });
 
-  it("sans q : invite à saisir une recherche, sans appeler la liste", async () => {
+  it("plus de 100 caractères dans l'adresse : recherche limitée à ce que l'API accepte", async () => {
+    let search: string | null = null;
+    server.use(
+      http.get(SHOPS, ({ request }) => {
+        search = new URL(request.url).searchParams.get("search");
+        return HttpResponse.json(makePublicShopPage([]));
+      }),
+    );
+    await renderRoute(`/recherche?q=${"a".repeat(150)}`, { session: null });
+    await waitFor(() => expect(search).toBe("a".repeat(100)));
+  });
+
+  it.each([
+    ["sans q", "/recherche"],
+    ["avec un seul caractère", "/recherche?q=z"],
+  ])("%s : invite à saisir une recherche, sans appeler la liste", async (_case, path) => {
     let called = false;
     server.use(
       http.get(SHOPS, () => {
@@ -48,8 +67,10 @@ describe("Résultats /recherche", () => {
         return HttpResponse.json(makePublicShopPage([]));
       }),
     );
-    await renderRoute("/recherche", { session: null });
-    expect(await screen.findByText("Que cherchez-vous ?")).toBeInTheDocument();
+    await renderRoute(path, { session: null });
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Que cherchez-vous ?" }),
+    ).toBeInTheDocument();
     expect(called).toBe(false);
   });
 });

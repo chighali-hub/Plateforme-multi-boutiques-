@@ -65,7 +65,12 @@ describe("Accueil /", () => {
   it("aucune boutique : état vide « Les premières boutiques arrivent »", async () => {
     server.use(http.get(SHOPS, () => HttpResponse.json(makePublicShopPage([]))));
     await renderRoute("/", { session: null });
-    expect(await screen.findByText("Les premières boutiques arrivent")).toBeInTheDocument();
+    const title = await screen.findByText("Les premières boutiques arrivent");
+    const state = title.closest("section") as HTMLElement;
+    expect(within(state).getByRole("link", { name: "Créer votre boutique" })).toHaveAttribute(
+      "href",
+      "/creer-ma-boutique",
+    );
   });
 
   it("erreur serveur : état d'erreur, « Réessayer » recharge", async () => {
@@ -114,6 +119,64 @@ describe("Accueil /", () => {
     await user.click(more);
     expect(await screen.findByRole("link", { name: /Deuxième page/ })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Voir plus" })).not.toBeInTheDocument();
+  });
+
+  it("« Voir plus » en échec : les boutiques restent affichées, « Réessayer » charge la suite", async () => {
+    let failing = true;
+    server.use(
+      http.get(SHOPS, ({ request }) => {
+        if (new URL(request.url).searchParams.get("page") !== "2") {
+          return HttpResponse.json(
+            makePublicShopPage([makePublicShopCard({ name: "Première page", slug: "page-1" })], {
+              count: 25,
+              next: "http://localhost/api/v1/public/shops/?page=2",
+            }),
+          );
+        }
+        return failing
+          ? HttpResponse.json(apiErrorBody("SERVER_ERROR"), { status: 500 })
+          : HttpResponse.json(
+              makePublicShopPage([makePublicShopCard({ name: "Deuxième page", slug: "page-2" })]),
+            );
+      }),
+    );
+    const user = userEvent.setup();
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    await renderRoute("/", { session: null, queryClient });
+
+    await user.click(await screen.findByRole("button", { name: "Voir plus" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("La suite n'a pas pu être chargée");
+    expect(screen.getByRole("link", { name: /Première page/ })).toBeInTheDocument();
+
+    failing = false;
+    await user.click(screen.getByRole("button", { name: "Réessayer" }));
+    expect(await screen.findByRole("link", { name: /Deuxième page/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Première page/ })).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("préchargement au survol : une réponse par langue", async () => {
+    const languages: (string | null)[] = [];
+    server.use(
+      http.get("*/api/v1/public/shops/aicha/", ({ request }) => {
+        languages.push(new URL(request.url).searchParams.get("lang"));
+        return HttpResponse.json({});
+      }),
+      http.get(SHOPS, () =>
+        HttpResponse.json(
+          makePublicShopPage([makePublicShopCard({ name: "Aïcha", slug: "aicha" })]),
+        ),
+      ),
+    );
+    const user = userEvent.setup();
+    await renderRoute("/", { session: null });
+    await user.hover(await screen.findByRole("link", { name: /Aïcha/ }));
+    await waitFor(() => expect(languages).toEqual(["fr"]));
+
+    await user.click(screen.getByRole("button", { name: "العربية" }));
+    await screen.findByRole("heading", { level: 1, name: "كل متاجر موريتانيا في مكان واحد" });
+    await user.hover(await screen.findByRole("link", { name: /Aïcha/ }));
+    await waitFor(() => expect(languages).toEqual(["fr", "ar"]));
   });
 
   it("en arabe : titre arabe et page de droite à gauche", async () => {

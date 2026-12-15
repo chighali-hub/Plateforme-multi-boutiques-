@@ -1,0 +1,16 @@
+# Fins de ligne LF pour tout le monde, Windows compris : un script shell en CRLF
+# (backend/entrypoint.sh) empeche le conteneur de demarrer.
+* text=auto eol=lf
+
+# Fichiers binaires : jamais convertis.
+*.mo binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.xlsx binary
+*.zip binary
+*.pdf binary

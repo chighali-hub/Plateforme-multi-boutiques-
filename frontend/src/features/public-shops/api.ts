@@ -12,7 +12,9 @@ import { useLanguage } from "@/shared/i18n";
 /** Boutiques par page sur l'accueil et les résultats (03 §2.1, défaut de l'API). */
 export const SHOPS_PAGE_SIZE = 24;
 /** La recherche et les suggestions sont ignorées sous ce nombre de caractères (03 §2.1). */
-export const SUGGEST_MIN_LENGTH = 2;
+export const SEARCH_MIN_LENGTH = 2;
+/** Au-delà, l'API répond `400` (03-reference-api.md, `GET /public/shops/`). */
+export const SEARCH_MAX_LENGTH = 100;
 
 /** Texte de recherche nettoyé, ou `undefined` s'il est vide (pour ne pas l'envoyer à l'API). */
 function normalizeSearch(search: string | undefined): string | undefined {
@@ -43,7 +45,7 @@ export function usePublicShops(search?: string, { enabled = true }: { enabled?: 
 
 /**
  * Suggestions pendant la frappe (`GET /public/shops/suggest/`, 03 §2.1). Désactivée sous
- * {@link SUGGEST_MIN_LENGTH} caractères ; garde les suggestions précédentes affichées pendant
+ * {@link SEARCH_MIN_LENGTH} caractères ; garde les suggestions précédentes affichées pendant
  * qu'on récupère les suivantes, pour ne pas vider la liste à chaque touche.
  */
 export function useShopSuggestions(query: string) {
@@ -52,7 +54,7 @@ export function useShopSuggestions(query: string) {
   return useQuery({
     queryKey: ["public", "shops", "suggest", { q, lang }] as const,
     queryFn: () => apiGet("/public/shops/suggest/", { query: { q, lang } }),
-    enabled: q.length >= SUGGEST_MIN_LENGTH,
+    enabled: q.length >= SEARCH_MIN_LENGTH,
     placeholderData: keepPreviousData,
     staleTime: 60_000,
   });

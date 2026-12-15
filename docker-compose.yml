@@ -5,6 +5,8 @@
 x-backend-common: &backend-common
   build:
     context: ./backend
+  # Redemarre avec Docker (apres un redemarrage de la machine), sauf arret volontaire.
+  restart: unless-stopped
   env_file: .env
   volumes:
     - ./backend:/app
@@ -68,6 +70,7 @@ services:
     build:
       context: ./frontend
       target: dev
+    restart: unless-stopped
     environment:
       # Le serveur Vite transmet /api et /media au backend (meme origine).
       VITE_DEV_API_TARGET: http://backend:8000

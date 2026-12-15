@@ -63,8 +63,9 @@ export default defineConfig({
     strictPort: true,
     // Même origine que l'API en développement : pas de souci CORS ni de cookies.
     proxy: {
-      "/api": { target: apiTarget, changeOrigin: true },
-      "/media": { target: apiTarget, changeOrigin: true },
+      // Sans changeOrigin : le backend construit les adresses des images avec l'hôte reçu.
+      "/api": { target: apiTarget },
+      "/media": { target: apiTarget },
     },
   },
   build: {

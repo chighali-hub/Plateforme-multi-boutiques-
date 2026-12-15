@@ -4,7 +4,8 @@
  */
 export const qk = {
   publicShops: (params: object) => ["public", "shops", params] as const,
-  publicShop: (slug: string) => ["public", "shop", slug] as const,
+  /** La réponse est traduite : la langue fait partie de la clé. */
+  publicShop: (slug: string, lang: string) => ["public", "shop", slug, { lang }] as const,
   platformInfo: () => ["public", "platform-info"] as const,
   shopMe: () => ["shop", "me"] as const,
   shopProducts: (params: object) => ["shop", "products", params] as const,
