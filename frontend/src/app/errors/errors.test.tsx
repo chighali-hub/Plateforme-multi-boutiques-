@@ -24,7 +24,7 @@ vi.mock("@/shared/routing/PlaceholderPage", async (importOriginal) => {
 type Space = "public" | "shop" | "admin";
 
 const SPACES: [string, string, Space, () => User | null, string][] = [
-  ["site public", "/", "public", () => null, "Créer votre boutique"],
+  ["site public", "/mes-commandes", "public", () => null, "Créer votre boutique"],
   ["connexion boutique", "/connexion", "shop", () => null, "Plateforme multi-boutiques"],
   ["connexion admin", "/espace-admin/connexion", "admin", () => null, "Administration"],
   [
@@ -77,7 +77,7 @@ describe("ErrorBoundary par espace", () => {
     const reload = vi.fn();
     vi.spyOn(window, "location", "get").mockReturnValue({ ...window.location, reload });
     try {
-      await renderRoute("/", { session: null });
+      await renderRoute("/mes-commandes", { session: null });
       await userEvent.click(await screen.findByRole("button", { name: "Réessayer" }));
       expect(reload).toHaveBeenCalledOnce();
     } finally {
@@ -89,7 +89,7 @@ describe("ErrorBoundary par espace", () => {
     crash.on = true;
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     try {
-      await renderRoute("/", { session: null, lang: "ar" });
+      await renderRoute("/mes-commandes", { session: null, lang: "ar" });
       expect(await screen.findByRole("heading", { level: 1, name: "حدث خطأ" })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "إعادة المحاولة" })).toBeInTheDocument();
     } finally {
@@ -141,7 +141,13 @@ describe("hors connexion", () => {
   }
 
   it.each([
-    ["site public", "/", (): User | null => null, "Accueil", "public"],
+    [
+      "site public",
+      "/",
+      (): User | null => null,
+      "Toutes les boutiques de Mauritanie, au même endroit",
+      "public",
+    ],
     ["espace admin", "/espace-admin/audit", () => makeAdminUser(), "Journal d'audit", "admin"],
   ] as const)(
     "%s : l'état apparaît avec offline et disparaît avec online, la page reste montée",
@@ -175,7 +181,7 @@ describe("hors connexion", () => {
 
   it("en arabe", async () => {
     await renderRoute("/", { session: null, lang: "ar" });
-    await screen.findByRole("heading", { level: 1, name: "الرئيسية" });
+    await screen.findByRole("heading", { level: 1, name: "كل متاجر موريتانيا في مكان واحد" });
     goOffline(true);
     expect(screen.getByRole("alert")).toHaveTextContent("أنت غير متصل بالإنترنت");
   });

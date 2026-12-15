@@ -17,6 +17,8 @@ export async function preloadLazyModules(): Promise<void> {
     import("@/app/layouts/AdminLayout"),
     import("@/shared/routing/PlaceholderPage"),
     import("@/app/errors/NotFoundPage"),
+    import("@/features/public-shops/pages/HomePage"),
+    import("@/features/public-shops/pages/SearchResultsPage"),
     import("@/features/shop-auth/pages/AccountExpiredPage"),
     import("@/features/shop-auth/pages/AccountBlockedPage"),
     import("@/design-system/components/ToastViewport"),

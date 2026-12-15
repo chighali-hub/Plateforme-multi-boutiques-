@@ -59,6 +59,8 @@ const ROUTES: [string, Space, string, "visitor" | "shop" | "admin"][] = [
 
 /** Pages réelles dont le titre visible diffère du titre de l'onglet (10 §3.2). */
 const HEADINGS: Record<string, string> = {
+  "/": "Toutes les boutiques de Mauritanie, au même endroit",
+  "/recherche?q=melehfa": "Résultats pour « melehfa »",
   "/compte-expire": "Votre compte a expiré",
   "/compte-bloque": "Votre compte est bloqué",
 };
@@ -263,19 +265,19 @@ describe("langue et sens de lecture", () => {
   it("le bouton عربي passe l'interface en arabe, de droite à gauche", async () => {
     const user = userEvent.setup();
     await renderRoute("/", { session: null });
-    await pageHeading("Accueil");
+    await pageHeading("Toutes les boutiques de Mauritanie, au même endroit");
     expect(document.documentElement).toHaveAttribute("dir", "ltr");
 
     await user.click(screen.getByRole("button", { name: "العربية" }));
 
-    await pageHeading("الرئيسية");
+    await pageHeading("كل متاجر موريتانيا في مكان واحد");
     expect(document.documentElement).toHaveAttribute("lang", "ar");
     expect(document.documentElement).toHaveAttribute("dir", "rtl");
     expect(window.localStorage.getItem("pmb:lang")).toBe("ar");
     await waitFor(() => expect(document.title).toBe("الرئيسية · منصة المتاجر المتعددة"));
 
     await user.click(screen.getByRole("button", { name: "Français" }));
-    await pageHeading("Accueil");
+    await pageHeading("Toutes les boutiques de Mauritanie, au même endroit");
     expect(document.documentElement).toHaveAttribute("dir", "ltr");
   });
 

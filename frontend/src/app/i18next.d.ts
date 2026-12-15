@@ -6,6 +6,7 @@
 import "i18next";
 
 import type frDesign from "@/design-system/showcase/locales/fr.json";
+import type frPublicShops from "@/features/public-shops/locales/fr.json";
 import type frShopAuth from "@/features/shop-auth/locales/fr.json";
 import type frCommon from "@/shared/i18n/fr/common.json";
 import type frErrors from "@/shared/i18n/fr/errors.json";
@@ -17,6 +18,7 @@ declare module "i18next" {
       common: typeof frCommon;
       errors: typeof frErrors;
       "shop-auth": typeof frShopAuth;
+      "public-shops": typeof frPublicShops;
       // Page /_design, développement seulement (src/design-system/showcase).
       design: typeof frDesign;
     };
