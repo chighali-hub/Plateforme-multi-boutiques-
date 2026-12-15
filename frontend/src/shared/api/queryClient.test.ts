@@ -35,7 +35,7 @@ describe("nouvelles tentatives des requêtes", () => {
 describe("clés de requêtes", () => {
   it("suivent les fabriques de 07 §3", () => {
     expect(qk.publicShops({ page: 1 })).toEqual(["public", "shops", { page: 1 }]);
-    expect(qk.publicShop("thé")).toEqual(["public", "shop", "thé"]);
+    expect(qk.publicShop("thé", "ar")).toEqual(["public", "shop", "thé", { lang: "ar" }]);
     expect(qk.shopMe()).toEqual(["shop", "me"]);
     expect(qk.shopProducts({})).toEqual(["shop", "products", {}]);
     expect(qk.shopOrders({ status: "SUBMITTED" })).toEqual([

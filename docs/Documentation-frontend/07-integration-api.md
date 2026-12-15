@@ -48,7 +48,7 @@ Fabriques centralisées dans `src/shared/api/queryKeys.ts` pour invalider préci
 ```ts
 export const qk = {
   publicShops: (params: object) => ["public", "shops", params] as const,
-  publicShop: (slug: string) => ["public", "shop", slug] as const,
+  publicShop: (slug: string, lang: string) => ["public", "shop", slug, { lang }] as const,
   shopMe: () => ["shop", "me"] as const,
   shopProducts: (params: object) => ["shop", "products", params] as const,
   shopOrders: (params: object) => ["shop", "orders", params] as const,
@@ -58,7 +58,7 @@ export const qk = {
 };
 ```
 
-La langue fait partie des paramètres des requêtes publiques (`lang`) : changer de langue recharge automatiquement les contenus traduits.
+La langue fait partie des paramètres **et de la clé** des requêtes publiques (`lang`) : changer de langue recharge automatiquement les contenus traduits.
 
 ---
 
@@ -121,7 +121,7 @@ TanStack Query : `retry` désactivé pour les erreurs `4xx`, 2 nouvelles tentati
 ## 6. Pagination, filtres, tri
 
 - Paramètres `page` et `page_size` ; réponse `{count, next, previous, results}`.
-- Site public : « Voir plus » avec `useInfiniteQuery`. Dashboards : pagination numérotée (`DataTable`).
+- Site public : « Voir plus » avec `useInfiniteQuery`. `isError` y devient vrai même quand des pages sont déjà chargées : on n'affiche l'état d'erreur que si `data` est absent, sinon la liste reste et « Réessayer » s'affiche dessous. Dashboards : pagination numérotée (`DataTable`).
 - Les filtres et le tri vivent **dans l'URL** et sont passés tels quels à l'API ; une valeur invalide (`400`) est affichée sous le filtre concerné.
 
 ---

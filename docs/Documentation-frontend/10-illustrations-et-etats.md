@@ -43,7 +43,7 @@ Le texte est toujours **utile** : ce qui s'est passé, pourquoi (si on le sait) 
 | Id | Où | Titre (FR) | Texte (FR) | Action | Illustration |
 |---|---|---|---|---|---|
 | `empty-shops` | Accueil sans boutique | Les premières boutiques arrivent | Revenez bientôt, ou ouvrez la vôtre dès aujourd'hui. | Créer votre boutique | Une rue avec trois devantures aux stores fermés |
-| `empty-search` | Recherche sans résultat | Aucun résultat pour « {{q}} » | Vérifiez l'orthographe ou essayez en arabe. | Effacer la recherche | Une loupe au-dessus d'une dune vide |
+| `empty-search` | Recherche sans résultat | Aucun résultat pour « {{q}} » | Vérifiez l'orthographe ou essayez un autre mot. Vous pouvez aussi chercher dans l'autre langue. | Effacer la recherche | Une loupe au-dessus d'une dune vide |
 | `empty-filters` | Produits filtrés vides | Aucun produit ne correspond | Élargissez la fourchette de prix ou changez de catégorie. | Réinitialiser les filtres | Un entonnoir avec un seul grain |
 | `empty-cart` | Panier vide | Votre panier est vide | Ajoutez des produits de cette boutique pour commencer. | Voir les produits | Un panier tressé vide |
 | `empty-tracked-orders` | `/mes-commandes` vide | Aucune commande suivie | Vos commandes apparaîtront ici après votre premier paiement. | Découvrir les boutiques | Un colis avec un point d'interrogation discret |

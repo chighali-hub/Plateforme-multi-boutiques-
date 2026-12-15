@@ -8,7 +8,7 @@
     "subtitle": "Trouvez une boutique, parcourez ses produits et commandez en quelques minutes.",
     "shopsHeading": "Les boutiques",
     "emptyTitle": "Les premières boutiques arrivent",
-    "emptyText": "Aucune boutique n'est encore en ligne. Revenez bientôt pour découvrir les premières.",
+    "emptyText": "Revenez bientôt, ou ouvrez la vôtre dès aujourd'hui.",
     "merchantTitle": "Vous êtes commerçant ?",
     "merchantText": "Créez votre boutique en 15 minutes et vendez en ligne dès aujourd'hui.",
     "merchantCta": "Créer votre boutique"
@@ -18,13 +18,15 @@
     "placeholder": "Rechercher une boutique…",
     "suggestions": "Suggestions de boutiques",
     "resultsFor": "Résultats pour « {{query}} »",
-    "emptyTitle": "Aucune boutique trouvée",
+    "emptyTitle": "Aucun résultat pour « {{query}} »",
     "emptyText": "Vérifiez l'orthographe ou essayez un autre mot. Vous pouvez aussi chercher dans l'autre langue.",
+    "clear": "Effacer la recherche",
     "promptTitle": "Que cherchez-vous ?",
-    "promptText": "Saisissez le nom d'une boutique pour lancer la recherche."
+    "promptText": "Saisissez au moins 2 caractères du nom d'une boutique pour lancer la recherche."
   },
   "results": {
     "loading": "Chargement des boutiques…",
-    "more": "Voir plus"
+    "more": "Voir plus",
+    "moreError": "La suite n'a pas pu être chargée. Vérifiez votre connexion, puis réessayez."
   }
 }

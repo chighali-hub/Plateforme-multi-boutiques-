@@ -31,8 +31,10 @@ export default defineConfig({
     strictPort: true,
     // Même origine que l'API : pas de CORS en développement.
     proxy: {
-      "/api": { target: apiTarget, changeOrigin: true },
-      "/media": { target: apiTarget, changeOrigin: true },
+      // L'hôte du navigateur est transmis tel quel (pas de `changeOrigin`) : le backend construit
+      // avec lui les adresses des images, sinon `http://backend:8000/…`, injoignable du navigateur.
+      "/api": { target: apiTarget },
+      "/media": { target: apiTarget },
     },
   },
   preview: { port: 4173 },
