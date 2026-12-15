@@ -1,12 +1,15 @@
+import { onlineManager } from "@tanstack/react-query";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { http, HttpResponse } from "msw";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { type User } from "@/shared/auth";
 import { axe } from "@/test/axe";
 import { makeAdminUser, makeShopUser } from "@/test/factories";
 import { PRELOAD_TIMEOUT, preloadLazyModules } from "@/test/preload";
 import { renderRoute } from "@/test/render";
+import { server } from "@/test/server";
 
 /** Les pages provisoires échouent à l'affichage tant que `crash.on` est vrai. */
 const crash = vi.hoisted(() => ({ on: false }));
@@ -133,7 +136,12 @@ describe("page introuvable dans chaque espace", () => {
 });
 
 describe("hors connexion", () => {
-  function goOffline(offline: boolean) {
+  const HEALTH = "*/api/v1/health/";
+  afterEach(() => onlineManager.setOnline(true));
+
+  /** `apiUp` : l'API répond malgré tout (site hébergé sur la machine, sans Internet). */
+  function goOffline(offline: boolean, { apiUp = false } = {}) {
+    if (offline && !apiUp) server.use(http.get(HEALTH, () => HttpResponse.error()));
     vi.spyOn(navigator, "onLine", "get").mockReturnValue(!offline);
     act(() => {
       window.dispatchEvent(new Event(offline ? "offline" : "online"));
@@ -152,9 +160,8 @@ describe("hors connexion", () => {
   ] as const)(
     "%s : l'état apparaît avec offline et disparaît avec online, la page reste montée",
     async (_name, path, user, title, space) => {
-      const { queryClient } = await renderRoute(path, { session: user() });
+      await renderRoute(path, { session: user() });
       const page = await screen.findByRole("heading", { level: 1, name: title });
-      const refetch = vi.spyOn(queryClient, "refetchQueries");
 
       goOffline(true);
       const alert = screen.getByRole("alert");
@@ -170,14 +177,44 @@ describe("hors connexion", () => {
       // Masquée mais toujours montée : une saisie en cours est conservée.
       expect(page).toBeInTheDocument();
       expect(page).not.toBeVisible();
-      await userEvent.click(within(alert).getByRole("button", { name: "Réessayer" }));
-      expect(refetch).toHaveBeenCalledWith({ type: "active" });
+      // Sans réponse de l'API, « Réessayer » garde l'état affiché.
+      const retry = within(alert).getByRole("button", { name: "Réessayer" });
+      await userEvent.click(retry);
+      await waitFor(() => expect(retry).not.toHaveAttribute("aria-busy", "true"));
+      expect(page).not.toBeVisible();
 
       goOffline(false);
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
       expect(page).toBeVisible();
     },
   );
+
+  it("navigateur déconnecté mais API joignable : la page revient toute seule", async () => {
+    await renderRoute("/", { session: null });
+    const page = await screen.findByRole("heading", { level: 1 });
+    goOffline(true, { apiUp: true });
+    await waitFor(() => expect(page).toBeVisible());
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(onlineManager.isOnline()).toBe(true);
+  });
+
+  it("« Réessayer » réaffiche la page dès que l'API répond", async () => {
+    await renderRoute("/", { session: null });
+    const page = await screen.findByRole("heading", { level: 1 });
+    goOffline(true);
+    const retry = await screen.findByRole("button", { name: "Réessayer" });
+    expect(onlineManager.isOnline()).toBe(false);
+
+    server.use(http.get(HEALTH, () => HttpResponse.json({ status: "ok" })));
+    await userEvent.click(retry);
+    await waitFor(() => expect(page).toBeVisible());
+    expect(onlineManager.isOnline()).toBe(true);
+
+    // Nouvelle coupure : la réponse précédente ne compte plus.
+    goOffline(true);
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+    expect(page).not.toBeVisible();
+  });
 
   it("en arabe", async () => {
     await renderRoute("/", { session: null, lang: "ar" });

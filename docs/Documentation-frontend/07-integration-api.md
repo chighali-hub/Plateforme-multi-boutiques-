@@ -58,7 +58,33 @@ export const qk = {
 };
 ```
 
-La langue fait partie des paramètres **et de la clé** des requêtes publiques (`lang`) : changer de langue recharge automatiquement les contenus traduits.
+#### Règle : la langue fait partie de la clé des contenus traduits
+
+Les réponses publiques (boutique, produits, recherche, suggestions) sont traduites par l'API selon `lang`. La langue doit donc être dans les paramètres de la requête **et dans sa clé**. Sinon, le cache ressort la réponse de l'ancienne langue après un changement de langue.
+
+| Requête | Clé |
+|---|---|
+| Une boutique | `qk.publicShop(slug, lang)` |
+| Liste de boutiques, recherche | `qk.publicShops({ search, lang })` |
+| Toute nouvelle clé d'un contenu traduit (produits, fiche produit…) | `lang` dans les paramètres de la clé, sur le même modèle |
+
+Page boutique (phase 6), dans `src/features/public-shop/api.ts` :
+
+```ts
+export function usePublicShop(slug: string) {
+  const lang = useLanguage(); // valeur réactive : jamais i18n.language (04 §2.3)
+  return useQuery({
+    queryKey: qk.publicShop(slug, lang),
+    queryFn: () => apiGet("/public/shops/{slug}/", { path: { slug }, query: { lang } }),
+    staleTime: 60_000,
+  });
+}
+```
+
+- **Même clé que l'accueil** : les cartes de l'accueil préchargent la boutique au survol avec `qk.publicShop(slug, lang)`. Avec la même clé et le même `staleTime`, la page s'affiche sans nouvelle requête.
+- **Ne pas écrire la clé à la main** (`["public", "shop", slug]`) : elle ne correspondrait pas au préchargement et mélangerait les langues. TypeScript refuse `qk.publicShop(slug)` sans la langue.
+- **Invalider toutes les langues** d'une boutique : `queryClient.invalidateQueries({ queryKey: ["public", "shop", slug] })` (TanStack Query compare le début de la clé). C'est le seul cas où l'on écrit ce préfixe.
+- **Test attendu** : changer de langue déclenche une requête avec le nouveau `lang` (exemple : « préchargement au survol : une réponse par langue » dans `src/features/public-shops/pages/HomePage.test.tsx`).
 
 ---
 

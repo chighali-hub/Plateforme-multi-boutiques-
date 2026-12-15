@@ -131,7 +131,9 @@ Accueil (bandeau, grille de `ShopCard` avec couleurs de chaque boutique, « Voir
 
 En-tête aux couleurs de la boutique, 4 mises en page (`GRID`, `LIST`, `MAGAZINE`, `MINIMAL`), catégories (seulement s'il y en a plusieurs), filtres dans l'URL, grille de produits, fiche produit (page et fenêtre), boutons Appeler et WhatsApp, 404 de boutique. [03 §2.3-2.4](03-pages-et-parcours.md).
 
-**Tests :** filtres combinés et erreurs `400`, affichage des catégories, conservation des filtres au retour arrière.
+**À savoir :** la boutique se lit avec la clé `qk.publicShop(slug, lang)`, langue comprise, déjà utilisée par le préchargement de l'accueil ; les clés des produits contiennent aussi `lang` ([07 §3](07-integration-api.md), « la langue fait partie de la clé »).
+
+**Tests :** filtres combinés et erreurs `400`, affichage des catégories, conservation des filtres au retour arrière, contenu rechargé au changement de langue.
 
 ### Phase 7 — Panier, paiement et suivi des commandes
 **Branche :** `feat/front-07-panier-paiement` · **Dev D** · **Vague 4**
