@@ -6,6 +6,7 @@ import { buttonVariants } from "@/design-system/components/buttonVariants";
 import { DetailSkeleton } from "@/design-system/components/DetailSkeleton";
 import { ErrorState } from "@/design-system/components/ErrorState";
 import { ApiError } from "@/shared/api/errors";
+import { useDynamicPageTitle } from "@/shared/routing";
 
 import { usePublicProduct, usePublicShop } from "../api";
 import { ProductBody } from "./ProductBody";
@@ -22,6 +23,8 @@ export function ProductPageView({ slug, id }: { slug: string; id: number }) {
   const productQuery = usePublicProduct(slug, id);
   const product = productQuery.data;
   const notFound = productQuery.error instanceof ApiError && productQuery.error.status === 404;
+  // Onglet : nom du produit, devant celui de la boutique quand la fiche est en fenêtre.
+  useDynamicPageTitle(product?.name, 2);
 
   const current = product?.name ?? t(notFound ? "product.unavailableTitle" : "product.loading");
 
@@ -39,6 +42,7 @@ export function ProductPageView({ slug, id }: { slug: string; id: number }) {
         <DetailSkeleton />
       ) : notFound ? (
         <ProductUnavailable
+          headingLevel={1}
           action={
             <Link to={`/boutiques/${slug}`} className={buttonVariants({ variant: "outline" })}>
               {t("product.backToShop")}

@@ -15,7 +15,8 @@
     "label": "Filtres",
     "search": {
       "label": "Rechercher dans la boutique",
-      "placeholder": "Nom d'un produit…"
+      "placeholder": "Nom d'un produit…",
+      "tooShort": "Saisissez au moins {{min}} caractères pour lancer la recherche."
     },
     "price": {
       "min": "Prix min",

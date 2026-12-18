@@ -8,9 +8,12 @@ import { InlineError } from "@/design-system/components/InlineError";
 import { Input } from "@/design-system/components/Input";
 import { PriceInput } from "@/design-system/components/PriceInput";
 import { Select, type SelectOption } from "@/design-system/components/Select";
+import { useLanguage } from "@/shared/i18n";
+import { formatNumber } from "@/shared/lib/format";
 
 import {
   clearFilters,
+  SEARCH_MIN_LENGTH,
   ORDERINGS,
   type Ordering,
   PARAM,
@@ -28,6 +31,8 @@ function fieldValue(data: FormData, name: string): string | null {
 export interface ShopFiltersProps {
   /** Message d'erreur `400` d'un filtre de prix (`min_price > max_price`…), affiché sous les champs. */
   priceError?: string;
+  /** Bornes réelles des produits (`price_range`) : indiquées dans les champs de prix vides. */
+  priceRange?: { min: number; max: number } | null;
 }
 
 /**
@@ -36,8 +41,9 @@ export interface ShopFiltersProps {
  * s'appliquent au formulaire (Entrée ou « Appliquer »), le tri immédiatement. Un filtre de prix
  * invalide fait répondre l'API en `400` : le message s'affiche sous les champs.
  */
-export function ShopFilters({ priceError }: ShopFiltersProps) {
+export function ShopFilters({ priceError, priceRange }: ShopFiltersProps) {
   const { t } = useTranslation("public-shop");
+  const language = useLanguage();
   const [params, setParams] = useSearchParams();
   const filters = parseShopFilters(params);
 
@@ -46,6 +52,11 @@ export function ShopFilters({ priceError }: ShopFiltersProps) {
   const urlMax = params.get(PARAM.maxPrice) ?? "";
 
   const searching = filters.search !== undefined;
+  // Un seul caractère : l'API ignorerait la recherche ; on le dit au lieu de tout afficher.
+  const searchTooShort = urlSearch.trim().length > 0 && !searching;
+  // Indication seulement (texte grisé) : les champs restent vides et ne filtrent rien (03 §2.3).
+  const minHint = priceRange ? formatNumber(priceRange.min, language) : undefined;
+  const maxHint = priceRange ? formatNumber(priceRange.max, language) : undefined;
   // Radix Select interdit une valeur vide : « pertinence » (tri par défaut avec recherche, donc
   // aucun paramètre `ordering`) porte le sentinelle « relevance ».
   const RELEVANCE = "relevance";
@@ -108,11 +119,15 @@ export function ShopFilters({ priceError }: ShopFiltersProps) {
           startAddon={<Search aria-hidden="true" className="size-4 shrink-0 text-muted" />}
           className="min-w-0 basis-full sm:flex-1 sm:basis-56"
           maxLength={100}
+          error={
+            searchTooShort ? t("filters.search.tooShort", { min: SEARCH_MIN_LENGTH }) : undefined
+          }
         />
         <PriceInput
           name={PARAM.minPrice}
           defaultValue={urlMin}
           min={0}
+          placeholder={minHint}
           label={t("filters.price.min")}
           className="basis-full sm:w-32 sm:basis-auto"
         />
@@ -120,6 +135,7 @@ export function ShopFilters({ priceError }: ShopFiltersProps) {
           name={PARAM.maxPrice}
           defaultValue={urlMax}
           min={0}
+          placeholder={maxHint}
           label={t("filters.price.max")}
           className="basis-full sm:w-32 sm:basis-auto"
         />
