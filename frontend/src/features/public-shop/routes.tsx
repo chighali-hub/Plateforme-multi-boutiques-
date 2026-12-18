@@ -1,14 +1,33 @@
 /**
- * Routes de la fonctionnalité « public-shop » : Page boutique et fiche produit (03-pages-et-parcours.md §1).
- * Chemins relatifs à l'espace qui les accueille (src/app/routes.tsx).
+ * Routes de la fonctionnalité « public-shop » : page boutique et fiche produit
+ * (03-pages-et-parcours.md §1). La fiche produit est une route **enfant** de la boutique : elle
+ * s'affiche en fenêtre par-dessus la boutique (clic dans la grille) ou en page pleine (ouverture
+ * directe). Chemins relatifs à l'espace qui les accueille (src/app/router.tsx).
  */
 import type { RouteObject } from "react-router";
 
+import { i18n } from "@/shared/i18n";
 import { page } from "@/shared/routing";
 
 const ns = "public-shop";
 
 export const publicShopRoutes: RouteObject[] = [
-  page("boutiques/:slug", { ns, title: "titles.shop" }),
-  page("boutiques/:slug/produits/:id", { ns, title: "titles.product" }),
+  {
+    path: "boutiques/:slug",
+    handle: { ns, title: "titles.shop" },
+    lazy: async () => {
+      const [{ ShopPage }] = await Promise.all([
+        import("./pages/ShopPage"),
+        i18n.loadNamespaces(ns),
+      ]);
+      return { Component: ShopPage };
+    },
+    children: [
+      page("produits/:id", {
+        ns,
+        title: "titles.product",
+        component: () => import("./pages/ProductPage").then((module) => module.ProductPage),
+      }),
+    ],
+  },
 ];

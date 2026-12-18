@@ -14,6 +14,11 @@ export type PlatformInfo = Schemas["PlatformInfo"];
 export type PublicShopCard = Schemas["PublicShopCard"];
 export type PublicShopSuggestion = Schemas["PublicShopSuggestion"];
 export type PaginatedPublicShopCardList = Schemas["PaginatedPublicShopCardList"];
+export type PublicShopDetail = Schemas["PublicShopDetail"];
+export type PublicCategory = Schemas["PublicCategory"];
+export type PublicProduct = Schemas["PublicProduct"];
+export type PublicProductDetail = Schemas["PublicProductDetail"];
+export type PaginatedPublicProductList = Schemas["PaginatedPublicProductList"];
 
 let sequence = 0;
 const nextId = () => {
@@ -106,6 +111,70 @@ export function makePublicShopSuggestion(
 ): PublicShopSuggestion {
   const id = nextId();
   return { name: `Boutique ${id}`, slug: `boutique-${id}`, logo_url: null, ...overrides };
+}
+
+/** Catégorie visible d'une boutique (`GET /public/shops/{slug}/`). */
+export function makePublicCategory(overrides: Partial<PublicCategory> = {}): PublicCategory {
+  const id = nextId();
+  return { id, name: `Catégorie ${id}`, products_count: 8, ...overrides };
+}
+
+/** Page d'une boutique (`GET /public/shops/{slug}/`). */
+export function makePublicShopDetail(overrides: Partial<PublicShopDetail> = {}): PublicShopDetail {
+  const id = nextId();
+  return {
+    id,
+    name: `Boutique ${id}`,
+    slug: `boutique-${id}`,
+    description: `Description de la boutique ${id}.`,
+    logo_url: null,
+    address: "Tevragh Zeina, Nouakchott",
+    phone: "36123456",
+    whatsapp: "36123456",
+    whatsapp_url: "https://wa.me/22236123456",
+    theme: { code: "classique", layout: "GRID" },
+    primary_color: "#7C2D5B",
+    accent_color: "#D4A52A",
+    categories: [],
+    has_multiple_categories: false,
+    has_uncategorized_products: false,
+    price_range: { min: 500, max: 45000 },
+    products_count: 12,
+    ...overrides,
+  };
+}
+
+/** Produit d'une boutique (`results` de `GET /public/shops/{slug}/products/`). */
+export function makePublicProduct(overrides: Partial<PublicProduct> = {}): PublicProduct {
+  const id = nextId();
+  return {
+    id,
+    name: `Produit ${id}`,
+    price: 2500,
+    image_url: `http://localhost:8000/media/products/p${id}.webp`,
+    thumbnail_url: `http://localhost:8000/media/products/p${id}_thumb.webp`,
+    category: null,
+    ...overrides,
+  };
+}
+
+/** Fiche d'un produit (`GET /public/shops/{slug}/products/{id}/`) : comme le produit, plus la description. */
+export function makePublicProductDetail(
+  overrides: Partial<PublicProductDetail> = {},
+): PublicProductDetail {
+  return {
+    ...makePublicProduct(),
+    description: "Tissu de qualité, coutures soignées, disponible en plusieurs teintes.",
+    ...overrides,
+  };
+}
+
+/** Page paginée de produits (`{count, next, previous, results}`). */
+export function makePublicProductPage(
+  results: PublicProduct[],
+  overrides: Partial<PaginatedPublicProductList> = {},
+): PaginatedPublicProductList {
+  return { count: results.length, next: null, previous: null, results, ...overrides };
 }
 
 /** Page paginée de boutiques (`{count, next, previous, results}`). */

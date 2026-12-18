@@ -2,5 +2,62 @@
   "titles": {
     "shop": "Boutique",
     "product": "Fiche produit"
+  },
+  "header": {
+    "call": "Appeler"
+  },
+  "categories": {
+    "label": "Catégories",
+    "all": "Tous",
+    "uncategorized": "Sans catégorie"
+  },
+  "filters": {
+    "label": "Filtres",
+    "search": {
+      "label": "Rechercher dans la boutique",
+      "placeholder": "Nom d'un produit…"
+    },
+    "price": {
+      "min": "Prix min",
+      "max": "Prix max",
+      "invalidRange": "Le prix minimum doit être inférieur ou égal au prix maximum.",
+      "invalid": "Un filtre de prix n'est pas valide."
+    },
+    "sort": {
+      "label": "Trier",
+      "relevance": "Pertinence",
+      "recent": "Plus récents",
+      "priceAsc": "Prix croissant",
+      "priceDesc": "Prix décroissant"
+    },
+    "apply": "Appliquer",
+    "reset": "Réinitialiser les filtres"
+  },
+  "grid": {
+    "loading": "Chargement des produits…",
+    "more": "Voir plus",
+    "moreError": "La suite n'a pas pu être chargée. Vérifiez votre connexion, puis réessayez.",
+    "reset": "Réinitialiser les filtres",
+    "featured": "À la une",
+    "view": "Voir le produit",
+    "invalidTitle": "Filtre non valide",
+    "invalidText": "Ajustez vos filtres pour afficher des produits.",
+    "emptyTitle": "Aucun produit pour le moment",
+    "emptyText": "Cette boutique n'a pas encore publié de produits. Revenez bientôt.",
+    "emptyFilteredTitle": "Aucun produit ne correspond",
+    "emptyFilteredText": "Aucun produit ne correspond à vos filtres. Essayez d'en retirer un."
+  },
+  "product": {
+    "loading": "Chargement du produit…",
+    "askQuestion": "Poser une question sur ce produit",
+    "whatsappMessage": "Bonjour, j'ai une question sur « {{name}} ».",
+    "backToShop": "Retour à la boutique",
+    "unavailableTitle": "Ce produit n'est plus disponible",
+    "unavailableText": "Il a peut-être été retiré ou vendu. Découvrez les autres produits de la boutique."
+  },
+  "shop": {
+    "loading": "Chargement de la boutique…",
+    "unavailableTitle": "Cette boutique n'est pas disponible",
+    "unavailableText": "Le lien est peut-être incorrect, ou la boutique n'est plus en ligne."
   }
 }
