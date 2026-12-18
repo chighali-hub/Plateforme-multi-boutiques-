@@ -367,4 +367,58 @@ describe("Page boutique /boutiques/:slug", () => {
     expect(await screen.findByRole("link", { name: "ملحفة زرقاء" })).toBeVisible();
     expect(document.documentElement).toHaveAttribute("dir", "rtl");
   });
+
+  it("titre de l'onglet : nom de la boutique, titre générique pendant le chargement", async () => {
+    server.use(
+      http.get(SHOP, () =>
+        HttpResponse.json(makePublicShopDetail({ slug: "aicha-mode", name: "Aïcha Mode" })),
+      ),
+    );
+    await renderRoute("/boutiques/aicha-mode", { session: null });
+    await screen.findByRole("heading", { level: 1, name: "Aïcha Mode" });
+    await waitFor(() => expect(document.title).toBe("Aïcha Mode · Plateforme multi-boutiques"));
+  });
+
+  it("prix : bornes de la boutique indiquées dans les champs vides, sans filtrer", async () => {
+    let params: URLSearchParams | undefined;
+    server.use(
+      http.get(SHOP, () =>
+        HttpResponse.json(
+          makePublicShopDetail({ slug: "aicha-mode", price_range: { min: 500, max: 45000 } }),
+        ),
+      ),
+      http.get(PRODUCTS, ({ request }) => {
+        params = new URL(request.url).searchParams;
+        return HttpResponse.json(makePublicProductPage([makePublicProduct()]));
+      }),
+    );
+    await renderRoute("/boutiques/aicha-mode", { session: null });
+    const min = await screen.findByRole("textbox", { name: "Prix min" });
+    expect(min).toHaveValue("");
+    expect(min).toHaveAttribute("placeholder", "500");
+    expect(screen.getByRole("textbox", { name: "Prix max" })).toHaveAttribute(
+      "placeholder",
+      "45\u202F000",
+    );
+    await waitFor(() => expect(params).toBeDefined());
+    expect(params?.has("min_price")).toBe(false);
+    expect(params?.has("max_price")).toBe(false);
+  });
+
+  it("recherche d'un seul caractère : message sous le champ au lieu de tout afficher", async () => {
+    let search: string | null | undefined;
+    server.use(
+      http.get(PRODUCTS, ({ request }) => {
+        search = new URL(request.url).searchParams.get("search");
+        return HttpResponse.json(makePublicProductPage([makePublicProduct()]));
+      }),
+    );
+    await renderRoute("/boutiques/aicha-mode?search=z", { session: null });
+    const field = await screen.findByRole("searchbox", { name: "Rechercher dans la boutique" });
+    expect(field).toHaveAccessibleDescription(
+      "Saisissez au moins 2 caractères pour lancer la recherche.",
+    );
+    expect(field).toHaveAttribute("aria-invalid", "true");
+    await waitFor(() => expect(search).toBeNull());
+  });
 });

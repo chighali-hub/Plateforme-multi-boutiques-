@@ -6,6 +6,7 @@ import { ErrorState } from "@/design-system/components/ErrorState";
 import { LoadingState } from "@/design-system/components/LoadingState";
 import { Skeleton } from "@/design-system/components/Skeleton";
 import { ApiError } from "@/shared/api/errors";
+import { useDynamicPageTitle } from "@/shared/routing";
 
 import { usePublicShop, useShopProducts } from "../api";
 import { CategoryChips } from "../components/CategoryChips";
@@ -45,6 +46,8 @@ function ShopContent({ slug }: { slug: string }) {
   const filters = parseShopFilters(params);
   const shopQuery = usePublicShop(slug);
   const productsQuery = useShopProducts(slug, filters, { enabled: shopQuery.isSuccess });
+  // Onglet : « Aicha Mode · Plateforme multi-boutiques » une fois la boutique chargée.
+  useDynamicPageTitle(shopQuery.data?.name, 1);
 
   if (shopQuery.isPending) {
     return (
@@ -98,7 +101,7 @@ function ShopContent({ slug }: { slug: string }) {
         />
       )}
 
-      <ShopFilters priceError={priceError} />
+      <ShopFilters priceError={priceError} priceRange={shop.price_range} />
 
       <ProductGrid
         query={productsQuery}

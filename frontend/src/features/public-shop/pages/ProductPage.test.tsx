@@ -46,6 +46,7 @@ describe("Fiche produit — page /boutiques/:slug/produits/:id", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "Melhfa bleue royale" }),
     ).toBeVisible();
+    expect(document.title).toBe("Melhfa bleue royale · Plateforme multi-boutiques");
     expect(screen.getByText("2 500 MRU")).toBeVisible();
     expect(screen.getByText("Belle melhfa de qualité.")).toBeVisible();
     expect(screen.getByRole("link", { name: "Aïcha Mode" })).toHaveAttribute(
@@ -73,9 +74,11 @@ describe("Fiche produit — page /boutiques/:slug/produits/:id", () => {
     );
     await renderRoute("/boutiques/aicha-mode/produits/120", { session: null });
 
+    // Fiche en page : l'état est le titre principal (h1).
     expect(
-      await screen.findByRole("heading", { name: "Ce produit n'est plus disponible" }),
+      await screen.findByRole("heading", { level: 1, name: "Ce produit n'est plus disponible" }),
     ).toBeVisible();
+    expect(document.title).toBe("Fiche produit · Plateforme multi-boutiques");
     expect(screen.getByRole("link", { name: "Retour à la boutique" })).toHaveAttribute(
       "href",
       "/boutiques/aicha-mode",
@@ -103,6 +106,7 @@ describe("Fiche produit — fenêtre depuis la grille", () => {
     const user = userEvent.setup();
     const { router } = await renderRoute("/boutiques/aicha-mode", { session: null });
 
+    await waitFor(() => expect(document.title).toBe("Aïcha Mode · Plateforme multi-boutiques"));
     await user.click(await screen.findByRole("link", { name: "Melhfa bleue royale" }));
 
     const dialog = await screen.findByRole("dialog");
@@ -111,6 +115,10 @@ describe("Fiche produit — fenêtre depuis la grille", () => {
     // Route partageable, boutique toujours montée derrière (la fenêtre modale masque l'arrière-plan
     // aux technologies d'assistance via `aria-hidden`, d'où `hidden: true`).
     expect(router.state.location.pathname).toBe("/boutiques/aicha-mode/produits/120");
+    // Onglet : le produit ouvert l'emporte sur la boutique restée derrière.
+    await waitFor(() =>
+      expect(document.title).toBe("Melhfa bleue royale · Plateforme multi-boutiques"),
+    );
     expect(
       screen.getByRole("heading", { level: 1, name: "Aïcha Mode", hidden: true }),
     ).toBeInTheDocument();
@@ -118,5 +126,7 @@ describe("Fiche produit — fenêtre depuis la grille", () => {
     await user.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(router.state.location.pathname).toBe("/boutiques/aicha-mode");
+    // Fenêtre fermée : le nom de la boutique revient.
+    await waitFor(() => expect(document.title).toBe("Aïcha Mode · Plateforme multi-boutiques"));
   });
 });

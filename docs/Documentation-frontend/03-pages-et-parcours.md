@@ -75,9 +75,9 @@ Même grille, triée par pertinence. Rappel « Résultats pour « melehfa » ».
 ### 2.3 Page boutique `/boutiques/:slug`
 | Élément | Détail | API |
 |---|---|---|
-| En-tête de boutique | Bannière aux couleurs de la boutique (`primary_color`, `accent_color`), logo, nom, description dans la langue active, adresse, boutons **Appeler** (`tel:`) et **WhatsApp** | `GET /public/shops/{slug}/` |
+| En-tête de boutique | Titre de l'onglet : nom de la boutique (nom du produit quand une fiche est ouverte). Bannière aux couleurs de la boutique (`primary_color`, `accent_color`), logo, nom, description dans la langue active, adresse, boutons **Appeler** (`tel:`) et **WhatsApp** | `GET /public/shops/{slug}/` |
 | Catégories | Puces horizontales défilantes, **seulement si** `has_multiple_categories` | (même réponse) |
-| Filtres | Prix min / max (pré-remplis avec `price_range`), tri, recherche dans la boutique ; tous dans l'URL | `GET /public/shops/{slug}/products/?category=&min_price=&max_price=&search=&ordering=&lang=` |
+| Filtres | Prix min / max (bornes de `price_range` affichées en texte indicatif dans les champs vides : elles ne filtrent rien), tri, recherche dans la boutique ; tous dans l'URL | `GET /public/shops/{slug}/products/?category=&min_price=&max_price=&search=&ordering=&lang=` |
 | Produits | Grille de `ProductCard`, bouton « Ajouter » | (même requête) |
 | Panier | Icône en haut avec pastille ; ouvre le tiroir | `POST /public/shops/{slug}/cart/quote/` |
 | Mise en page | Suit le `theme.layout` de la boutique (`GRID`, `LIST`, `MAGAZINE`, `MINIMAL`) | |
