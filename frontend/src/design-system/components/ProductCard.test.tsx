@@ -67,6 +67,15 @@ describe("ProductCard", () => {
     expect(screen.getByRole("button", { name: /Ajouter Melhfa/ })).toBeVisible();
   });
 
+  it("showAdd=false : carte de parcours, prix seul, aucun bouton panier", async () => {
+    await renderWithProviders(
+      <ProductCard product={product} to="/boutiques/aicha-mode/produits/120" showAdd={false} />,
+    );
+    expect(screen.getByRole("link", { name: "Melhfa bleue royale" })).toBeVisible();
+    expect(screen.getByText("2 500 MRU")).toBeVisible();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
   it("sans image : emplacement neutre annoncé « Pas de photo »", async () => {
     const onAdd = vi.fn();
     await renderWithProviders(

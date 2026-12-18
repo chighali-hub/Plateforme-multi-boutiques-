@@ -1,12 +1,18 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { bootstrapSession, readShopLock, type User } from "@/shared/auth";
 import { REFRESH_STORAGE_KEY } from "@/shared/auth/tokens";
 import { i18n } from "@/shared/i18n";
-import { apiErrorBody, makeAdminUser, makeShopUser } from "@/test/factories";
+import {
+  apiErrorBody,
+  makeAdminUser,
+  makePublicProductDetail,
+  makePublicShopDetail,
+  makeShopUser,
+} from "@/test/factories";
 import { PRELOAD_TIMEOUT, preloadLazyModules } from "@/test/preload";
 import { renderRoute } from "@/test/render";
 import { server } from "@/test/server";
@@ -82,6 +88,20 @@ function spaceOf(element: HTMLElement): string | null {
 beforeAll(preloadLazyModules, PRELOAD_TIMEOUT);
 
 describe("toutes les routes de 03 §1", () => {
+  // Les pages boutique (06) et fiche produit affichent le nom (dynamique) de la boutique ou du
+  // produit en <h1>. Pour vérifier ici la coquille et le titre d'onglet, on fixe des données
+  // déterministes dont le nom vaut le titre attendu, comme la carte HEADINGS le fait ailleurs.
+  beforeEach(() => {
+    server.use(
+      http.get("*/api/v1/public/shops/:slug/", () =>
+        HttpResponse.json(makePublicShopDetail({ slug: "aicha-mode", name: "Boutique" })),
+      ),
+      http.get("*/api/v1/public/shops/:slug/products/:id/", () =>
+        HttpResponse.json(makePublicProductDetail({ name: "Fiche produit" })),
+      ),
+    );
+  });
+
   it.each(ROUTES)("%s → coquille %s, page « %s »", async (path, space, title, kind) => {
     const { router } = await renderRoute(path, { session: userFor(kind) });
     const heading = await pageHeading(HEADINGS[path] ?? title);

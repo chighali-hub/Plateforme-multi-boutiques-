@@ -29,6 +29,12 @@ export interface ProductCardProps {
   onQuantityChange?: (quantity: number) => void;
   /** Quantité maximale (stock ou limite du panier). */
   maxQuantity?: number;
+  /**
+   * Affiche le bouton « Ajouter » (ou le sélecteur de quantité). Faux pour une carte de simple
+   * parcours, sans panier : le pied ne montre alors que le prix (phase 6, le panier arrive en
+   * phase 7). Vrai par défaut.
+   */
+  showAdd?: boolean;
   headingLevel?: 2 | 3 | 4 | 5;
   className?: string;
 }
@@ -46,6 +52,7 @@ export function ProductCard({
   onAdd,
   onQuantityChange,
   maxQuantity,
+  showAdd = true,
   headingLevel = 3,
   className,
 }: ProductCardProps) {
@@ -81,7 +88,7 @@ export function ProductCard({
       </Link>
       <div className="mt-auto flex items-center justify-between gap-2 px-4 pt-2 pb-4">
         <Price amount={product.price} className="text-base font-bold text-text" />
-        {quantity > 0 ? (
+        {!showAdd ? null : quantity > 0 ? (
           <div
             role="group"
             aria-label={t("card.quantity", { name })}
