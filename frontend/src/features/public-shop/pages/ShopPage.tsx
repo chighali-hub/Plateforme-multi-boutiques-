@@ -5,6 +5,7 @@ import { CardGridSkeleton } from "@/design-system/components/CardGridSkeleton";
 import { ErrorState } from "@/design-system/components/ErrorState";
 import { LoadingState } from "@/design-system/components/LoadingState";
 import { Skeleton } from "@/design-system/components/Skeleton";
+import { CartButton } from "@/features/cart";
 import { ApiError } from "@/shared/api/errors";
 import { useDynamicPageTitle } from "@/shared/routing";
 
@@ -90,6 +91,11 @@ function ShopContent({ slug }: { slug: string }) {
       data-shop-colors={colors.custom ? "" : undefined}
       className="flex flex-col gap-6"
     >
+      {/* Panier de la boutique : épinglé en haut, côté « fin », au fil du défilement (03 §2.5). */}
+      <div className="pointer-events-none sticky top-4 z-30 -mb-6 flex justify-end">
+        <CartButton slug={slug} className="pointer-events-auto shadow-md" />
+      </div>
+
       <ShopHeader shop={shop} custom={colors.custom} />
 
       {shop.has_multiple_categories && (

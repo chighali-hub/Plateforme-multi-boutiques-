@@ -15,6 +15,9 @@
 import type { RequestHandler } from "msw";
 import { setupServer } from "msw/node";
 
+import { cartHandlers } from "@/features/cart/handlers";
+import { checkoutHandlers } from "@/features/checkout/handlers";
+import { orderTrackingHandlers } from "@/features/order-tracking/handlers";
 import { publicShopHandlers } from "@/features/public-shop/handlers";
 import { publicShopsHandlers } from "@/features/public-shops/handlers";
 import { shopAuthHandlers } from "@/features/shop-auth/handlers";
@@ -29,6 +32,9 @@ export const handlers: RequestHandler[] = [
   // le préchargement de l'accueil garde la sienne (gestionnaires plus spécifiques d'abord).
   ...publicShopHandlers,
   ...publicShopsHandlers,
+  ...cartHandlers,
+  ...checkoutHandlers,
+  ...orderTrackingHandlers,
 ];
 
 export const server = setupServer(...handlers);

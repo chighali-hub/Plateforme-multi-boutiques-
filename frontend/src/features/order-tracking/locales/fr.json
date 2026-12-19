@@ -1,5 +1,34 @@
 {
   "titles": {
     "tracking": "Suivi de mes commandes"
+  },
+  "heading": "Mes commandes",
+  "subtitle": "Suivez l'avancement des commandes passées depuis ce navigateur. Les statuts se mettent à jour automatiquement.",
+  "loading": "Chargement de vos commandes…",
+  "error": {
+    "title": "Suivi indisponible",
+    "text": "Nous n'avons pas pu récupérer vos commandes. Réessayez dans un instant."
+  },
+  "empty": {
+    "title": "Aucune commande suivie",
+    "text": "Les commandes que vous passez apparaissent ici, avec leur statut en temps réel.",
+    "action": "Découvrir les boutiques"
+  },
+  "bell": {
+    "label": "Suivi de mes commandes"
+  },
+  "card": {
+    "reference": "Référence",
+    "total": "Total",
+    "paid": "Déjà payé",
+    "placedOn": "Passée le {{date}}",
+    "updatedOn": "Mise à jour le {{date}}",
+    "rejectionReason": "Motif du refus",
+    "viewShop": "Voir la boutique",
+    "untrack": "Ne plus suivre",
+    "notFound": "Commande introuvable : vérifiez la référence et le numéro de téléphone."
+  },
+  "notification": {
+    "title": "Commande {{reference}} mise à jour"
   }
 }

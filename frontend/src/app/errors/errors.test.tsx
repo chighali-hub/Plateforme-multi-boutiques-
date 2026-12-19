@@ -11,7 +11,7 @@ import { PRELOAD_TIMEOUT, preloadLazyModules } from "@/test/preload";
 import { renderRoute } from "@/test/render";
 import { server } from "@/test/server";
 
-/** Les pages provisoires échouent à l'affichage tant que `crash.on` est vrai. */
+/** Les pages ciblées échouent à l'affichage tant que `crash.on` est vrai. */
 const crash = vi.hoisted(() => ({ on: false }));
 
 vi.mock("@/shared/routing/PlaceholderPage", async (importOriginal) => {
@@ -20,6 +20,19 @@ vi.mock("@/shared/routing/PlaceholderPage", async (importOriginal) => {
     PlaceholderPage: () => {
       if (crash.on) throw new Error("Panne de test : pile technique");
       return <actual.PlaceholderPage />;
+    },
+  };
+});
+
+// Le site public n'a plus de page provisoire : « Mes commandes » (désormais implémentée) sert de
+// page qui échoue pour l'espace public, pilotée par le même drapeau `crash.on`.
+vi.mock("@/features/order-tracking/pages/MyOrdersPage", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@/features/order-tracking/pages/MyOrdersPage")>();
+  return {
+    MyOrdersPage: () => {
+      if (crash.on) throw new Error("Panne de test : pile technique");
+      return <actual.MyOrdersPage />;
     },
   };
 });

@@ -9,6 +9,15 @@ import { page } from "@/shared/routing";
 const ns = "checkout";
 
 export const checkoutRoutes: RouteObject[] = [
-  page("boutiques/:slug/paiement", { ns, title: "titles.payment" }),
-  page("commande/:reference", { ns, title: "titles.confirmation" }),
+  page("boutiques/:slug/paiement", {
+    ns,
+    title: "titles.payment",
+    component: () => import("./pages/CheckoutPage").then((module) => module.CheckoutPage),
+  }),
+  page("commande/:reference", {
+    ns,
+    title: "titles.confirmation",
+    component: () =>
+      import("./pages/OrderConfirmationPage").then((module) => module.OrderConfirmationPage),
+  }),
 ];

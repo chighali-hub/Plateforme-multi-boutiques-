@@ -5,6 +5,7 @@ import { LanguageSwitch } from "@/design-system/components/LanguageSwitch";
 import { SpaceRoot } from "@/design-system/components/SpaceRoot";
 import { ThemeToggle } from "@/design-system/components/ThemeToggle";
 import { Toasts } from "@/design-system/components/Toasts";
+import { OrderBell } from "@/features/order-tracking";
 
 import { OnlineGate } from "./OnlineGate";
 import { MAIN_CONTENT_ID, SkipLink } from "./SkipLink";
@@ -34,6 +35,7 @@ export function PublicLayout() {
               {t("nav.login")}
             </Link>
           </nav>
+          <OrderBell />
           <LanguageSwitch />
           <ThemeToggle />
         </div>

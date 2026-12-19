@@ -16,9 +16,12 @@ export const publicShopRoutes: RouteObject[] = [
     path: "boutiques/:slug",
     handle: { ns, title: "titles.shop" },
     lazy: async () => {
+      // La boutique et la fiche produit utilisent aussi les textes du panier (bouton, tiroir,
+      // ajout) : on charge l'espace « cart » avec la page, pour la boutique comme pour sa fiche
+      // enfant (la route parente est toujours montée).
       const [{ ShopPage }] = await Promise.all([
         import("./pages/ShopPage"),
-        i18n.loadNamespaces(ns),
+        i18n.loadNamespaces([ns, "cart"]),
       ]);
       return { Component: ShopPage };
     },

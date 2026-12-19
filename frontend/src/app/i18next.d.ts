@@ -6,6 +6,9 @@
 import "i18next";
 
 import type frDesign from "@/design-system/showcase/locales/fr.json";
+import type frCart from "@/features/cart/locales/fr.json";
+import type frCheckout from "@/features/checkout/locales/fr.json";
+import type frOrderTracking from "@/features/order-tracking/locales/fr.json";
 import type frPublicShop from "@/features/public-shop/locales/fr.json";
 import type frPublicShops from "@/features/public-shops/locales/fr.json";
 import type frShopAuth from "@/features/shop-auth/locales/fr.json";
@@ -21,6 +24,9 @@ declare module "i18next" {
       "shop-auth": typeof frShopAuth;
       "public-shop": typeof frPublicShop;
       "public-shops": typeof frPublicShops;
+      cart: typeof frCart;
+      checkout: typeof frCheckout;
+      "order-tracking": typeof frOrderTracking;
       // Page /_design, développement seulement (src/design-system/showcase).
       design: typeof frDesign;
     };
