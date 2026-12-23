@@ -9,5 +9,9 @@ import { page } from "@/shared/routing";
 const ns = "order-tracking";
 
 export const orderTrackingRoutes: RouteObject[] = [
-  page("mes-commandes", { ns, title: "titles.tracking" }),
+  page("mes-commandes", {
+    ns,
+    title: "titles.tracking",
+    component: () => import("./pages/MyOrdersPage").then((module) => module.MyOrdersPage),
+  }),
 ];

@@ -1,0 +1,38 @@
+{
+  "add": {
+    "label": "Ajouter au panier",
+    "quantity": "Quantité",
+    "decrease": "Diminuer la quantité",
+    "increase": "Augmenter la quantité",
+    "added": "{{name}} ajouté au panier"
+  },
+  "button": {
+    "open": "Voir le panier",
+    "openCount": "Voir le panier, {{count}} au panier"
+  },
+  "drawer": {
+    "title": "Votre panier",
+    "loading": "Mise à jour du panier…",
+    "remove": "Retirer {{name}} du panier",
+    "quantity": "Quantité de {{name}}",
+    "decrease": "Retirer un exemplaire",
+    "increase": "Ajouter un exemplaire",
+    "unavailableRemoved": "Un ou plusieurs produits ne sont plus disponibles et ont été retirés du panier."
+  },
+  "empty": {
+    "title": "Votre panier est vide",
+    "text": "Parcourez la boutique et ajoutez les produits qui vous plaisent.",
+    "action": "Continuer mes achats"
+  },
+  "error": {
+    "title": "Panier indisponible",
+    "text": "Nous n'avons pas pu mettre à jour votre panier. Réessayez dans un instant."
+  },
+  "summary": {
+    "total": "Total",
+    "deposit": "Acompte à payer maintenant",
+    "depositHint": "{{percent}} % du total",
+    "remaining": "Reste à payer à la livraison"
+  },
+  "checkout": "Effectuer le paiement"
+}

@@ -13,6 +13,7 @@ import { Price } from "@/design-system/components/Price";
 import { ProductCard } from "@/design-system/components/ProductCard";
 import { EmptyFiltersIllustration } from "@/design-system/illustrations/EmptyFiltersIllustration";
 import { EmptyProductsIllustration } from "@/design-system/illustrations/EmptyProductsIllustration";
+import { cart, CART_MAX_QUANTITY, useCartQuantity } from "@/features/cart";
 import { apiGet } from "@/shared/api/http";
 import { ApiError } from "@/shared/api/errors";
 import { qk } from "@/shared/api/queryKeys";
@@ -37,7 +38,7 @@ export interface ProductGridProps {
  * erreur avec « Réessayer », état vide selon qu'un filtre est actif ou non, filtre invalide (`400`)
  * géré à part (le message précis est sous le champ de prix). La grille suit la mise en page de la
  * boutique ; en « magazine », le premier produit est mis en avant. Chaque carte précharge sa fiche
- * au survol. Le panier (bouton « Ajouter ») arrive en phase 7 : ici les cartes mènent à la fiche.
+ * au survol et porte le bouton « Ajouter » du panier (03 §2.5), relié au magasin du panier.
  */
 export function ProductGrid({
   query,
@@ -156,6 +157,7 @@ function PrefetchProductCard({
   const queryClient = useQueryClient();
   const language = useLanguage();
   const location = useLocation();
+  const quantity = useCartQuantity(slug, product.id);
   // Chemin absolu (indépendant de la route courante, y compris derrière une fenêtre) + filtres
   // courants, pour que la grille derrière la fenêtre garde ses filtres.
   const to = `/boutiques/${slug}/produits/${product.id}${location.search}`;
@@ -174,7 +176,15 @@ function PrefetchProductCard({
 
   return (
     <div onMouseEnter={prefetch} onFocus={prefetch}>
-      <ProductCard product={product} to={to} showAdd={false} className={cardClassName} />
+      <ProductCard
+        product={product}
+        to={to}
+        quantity={quantity}
+        maxQuantity={CART_MAX_QUANTITY}
+        onAdd={() => cart.add(slug, product.id)}
+        onQuantityChange={(next) => cart.setQuantity(slug, product.id, next)}
+        className={cardClassName}
+      />
     </div>
   );
 }

@@ -12,6 +12,19 @@ export const qk = {
   /** Fiche d'un produit : la langue fait partie de la clé. */
   publicProduct: (slug: string, id: number, lang: string) =>
     ["public", "shop", slug, "product", id, { lang }] as const,
+  /**
+   * Devis d'un panier : le contenu (produits et quantités) et la langue font partie de la clé,
+   * un changement de panier recalcule le devis (phase 7). Les clés sont hachées en profondeur
+   * par TanStack Query : l'identité de `items` n'importe pas.
+   */
+  cartQuote: (
+    slug: string,
+    items: readonly { product_id: number; quantity: number }[],
+    lang: string,
+  ) => ["public", "shop", slug, "cart-quote", { items, lang }] as const,
+  /** Suivi de commandes : les couples (téléphone, références) font partie de la clé (phase 7). */
+  trackOrders: (groups: readonly { phone: string; references: readonly string[] }[]) =>
+    ["public", "orders", "track", { groups }] as const,
   platformInfo: () => ["public", "platform-info"] as const,
   shopMe: () => ["shop", "me"] as const,
   shopProducts: (params: object) => ["shop", "products", params] as const,

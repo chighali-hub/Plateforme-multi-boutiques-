@@ -19,6 +19,12 @@ export type PublicCategory = Schemas["PublicCategory"];
 export type PublicProduct = Schemas["PublicProduct"];
 export type PublicProductDetail = Schemas["PublicProductDetail"];
 export type PaginatedPublicProductList = Schemas["PaginatedPublicProductList"];
+export type CartQuote = Schemas["CartQuote"];
+export type CartQuoteLine = Schemas["CartQuoteLine"];
+export type CartBank = Schemas["CartBank"];
+export type OrderCreated = Schemas["OrderCreated"];
+export type TrackResponse = Schemas["TrackResponse"];
+export type TrackedOrder = Schemas["TrackedOrder"];
 
 let sequence = 0;
 const nextId = () => {
@@ -183,6 +189,96 @@ export function makePublicShopPage(
   overrides: Partial<PaginatedPublicShopCardList> = {},
 ): PaginatedPublicShopCardList {
   return { count: results.length, next: null, previous: null, results, ...overrides };
+}
+
+/** Ligne recalculée d'un devis de panier (`CartQuoteLine`). */
+export function makeCartQuoteLine(overrides: Partial<CartQuoteLine> = {}): CartQuoteLine {
+  const id = overrides.product_id ?? nextId();
+  const unitPrice = overrides.unit_price ?? 2500;
+  const quantity = overrides.quantity ?? 1;
+  return {
+    product_id: id,
+    name: `Produit ${id}`,
+    thumbnail_url: `http://localhost:8000/media/products/p${id}_thumb.webp`,
+    unit_price: unitPrice,
+    quantity,
+    line_total: unitPrice * quantity,
+    ...overrides,
+  };
+}
+
+/** Banque d'encaissement d'une boutique (`CartBank`). */
+export function makeCartBank(overrides: Partial<CartBank> = {}): CartBank {
+  const id = overrides.id ?? nextId();
+  return { id, bank_name: `Banque ${id}`, payment_code: `220${id}0000`, ...overrides };
+}
+
+/**
+ * Devis d'un panier (`POST /public/shops/{slug}/cart/quote/`). Le total, l'acompte et le total par
+ * ligne sont calculés depuis les lignes passées, pour des tests cohérents sans les répéter.
+ */
+export function makeCartQuote(overrides: Partial<CartQuote> = {}): CartQuote {
+  const items = overrides.items ?? [makeCartQuoteLine()];
+  const total = items.reduce((sum, line) => sum + line.line_total, 0);
+  const depositPercent = overrides.deposit_percent ?? 40;
+  return {
+    items,
+    unavailable_product_ids: [],
+    total_amount: total,
+    deposit_percent: depositPercent,
+    deposit_amount: Math.ceil((total * depositPercent) / 100),
+    banks: [makeCartBank()],
+    shop: { name: "Aicha Mode", phone: "36123456", whatsapp: "36123456" },
+    ...overrides,
+  };
+}
+
+/** Commande créée (`201` de `POST /public/shops/{slug}/orders/`). */
+export function makeOrderCreated(overrides: Partial<OrderCreated> = {}): OrderCreated {
+  const total = overrides.total_amount ?? 5000;
+  const paid = overrides.amount_paid ?? 2000;
+  return {
+    reference: "CMD-2026-000042",
+    status: "SUBMITTED",
+    total_amount: total,
+    deposit_required: 2000,
+    amount_paid: paid,
+    remaining_amount: total - paid,
+    created_at: "2026-12-18T10:00:00+00:00",
+    shop: {
+      name: "Aicha Mode",
+      phone: "36123456",
+      whatsapp: "36123456",
+      whatsapp_url: "https://wa.me/22236123456",
+    },
+    ...overrides,
+  };
+}
+
+/** Commande suivie (`results` de `POST /public/orders/track/`). */
+export function makeTrackedOrder(overrides: Partial<TrackedOrder> = {}): TrackedOrder {
+  const total = overrides.total_amount ?? 5000;
+  return {
+    reference: "CMD-2026-000042",
+    status: "SUBMITTED",
+    rejection_reason: "",
+    total_amount: total,
+    amount_paid: 2000,
+    created_at: "2026-12-18T10:00:00+00:00",
+    updated_at: "2026-12-18T10:00:00+00:00",
+    shop: {
+      name: "Aicha Mode",
+      slug: "aicha-mode",
+      phone: "36123456",
+      whatsapp_url: "https://wa.me/22236123456",
+    },
+    ...overrides,
+  };
+}
+
+/** Réponse du suivi de commandes (`TrackResponse`). */
+export function makeTrackResponse(results: TrackedOrder[] = [makeTrackedOrder()]): TrackResponse {
+  return { results };
 }
 
 /** Corps d'erreur au format de l'API (03-reference-api.md §0.4). */

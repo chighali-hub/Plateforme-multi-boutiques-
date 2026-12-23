@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import { buttonVariants } from "@/design-system/components/buttonVariants";
 import { Price } from "@/design-system/components/Price";
 import { WhatsAppButton } from "@/design-system/components/WhatsAppButton";
+import { AddToCart } from "@/features/cart";
 import { formatPhone, normalizePhone, telHref } from "@/shared/lib/phone";
 
 import type { PublicProductDetail, PublicShopDetail } from "../types";
@@ -70,6 +71,8 @@ export function ProductBody({ slug, product, shop, headingLevel }: ProductBodyPr
             {product.description}
           </p>
         )}
+
+        <AddToCart slug={slug} productId={product.id} productName={product.name} />
 
         {shop && (
           <div className="mt-auto flex flex-col gap-2 border-t border-border pt-4 sm:flex-row sm:flex-wrap">

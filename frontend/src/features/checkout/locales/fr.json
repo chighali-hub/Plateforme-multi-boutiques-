@@ -2,5 +2,76 @@
   "titles": {
     "payment": "Paiement",
     "confirmation": "Confirmation de commande"
+  },
+  "heading": "Finaliser le paiement",
+  "back": "Retour à la boutique",
+  "loading": "Préparation du paiement…",
+  "error": {
+    "title": "Paiement indisponible",
+    "text": "Nous n'avons pas pu préparer votre paiement. Réessayez dans un instant."
+  },
+  "empty": {
+    "title": "Votre panier est vide",
+    "text": "Ajoutez des produits à votre panier avant de passer au paiement.",
+    "action": "Retour à la boutique"
+  },
+  "pay": {
+    "title": "Payer",
+    "depositLabel": "Acompte à payer maintenant",
+    "totals": "Total : {{total}} · reste à la livraison : {{remaining}}",
+    "banksTitle": "Où payer l'acompte",
+    "banksHint": "Payez l'acompte via l'un de ces comptes, puis joignez la capture ci-dessous.",
+    "copy": "Copier",
+    "copyCode": "Copier le code de {{bank}}",
+    "copied": "Code de paiement copié",
+    "noBanks": "La boutique n'a pas encore renseigné de compte de paiement. Contactez-la pour régler l'acompte."
+  },
+  "form": {
+    "proof": "Capture du paiement",
+    "proofHint": "Photo ou capture d'écran de la preuve de paiement.",
+    "name": "Votre nom",
+    "phone": "Votre téléphone",
+    "amount": "Montant payé",
+    "amountHint": "Pré-rempli avec l'acompte ; vous pouvez le modifier.",
+    "bank": "Banque utilisée",
+    "bankNone": "Non précisé",
+    "address": "Adresse de livraison",
+    "addressHint": "Facultatif : où livrer la commande.",
+    "submit": "Soumettre le paiement",
+    "belowDeposit": "Le montant est inférieur à l'acompte demandé ; vous compléterez à la livraison.",
+    "errors": {
+      "proofRequired": "Ajoutez la capture de votre paiement.",
+      "nameRequired": "Indiquez votre nom.",
+      "phoneRequired": "Indiquez un numéro mauritanien valide.",
+      "amountRequired": "Indiquez le montant payé.",
+      "amountTooHigh": "Le montant payé ne peut pas dépasser le total de {{total}}.",
+      "fileTooLarge": "La capture est trop lourde : 5 Mo maximum."
+    }
+  },
+  "summary": {
+    "title": "Votre commande",
+    "lineUnit": "{{price}} × {{quantity}}",
+    "total": "Total",
+    "deposit": "Acompte ({{percent}} %)",
+    "remaining": "Reste à la livraison"
+  },
+  "toast": {
+    "cartChanged": "Votre panier a changé : le récapitulatif a été mis à jour.",
+    "throttled": "Trop de tentatives. Réessayez dans un instant.",
+    "error": "Le paiement n'a pas pu être envoyé. Réessayez."
+  },
+  "confirmation": {
+    "title": "Merci pour votre commande !",
+    "text": "La boutique a bien reçu votre paiement. Elle vous contactera pour la livraison.",
+    "directText": "Retrouvez l'état de cette commande dans le suivi de vos commandes.",
+    "reference": "Référence de la commande",
+    "copyReference": "Copier la référence",
+    "copied": "Référence copiée",
+    "paid": "Acompte payé",
+    "remaining": "Reste à la livraison",
+    "contactTitle": "Contacter la boutique",
+    "call": "Appeler",
+    "continue": "Continuer mes achats",
+    "track": "Suivre mes commandes"
   }
 }

@@ -69,6 +69,11 @@ const HEADINGS: Record<string, string> = {
   "/recherche?q=melehfa": "Résultats pour « melehfa »",
   "/compte-expire": "Votre compte a expiré",
   "/compte-bloque": "Votre compte est bloqué",
+  // Pages de la phase 7 au premier affichage, sans panier ni commande suivie : états
+  // (panier vide au paiement, aucune commande au suivi) et confirmation (ouverte sans état).
+  "/boutiques/aicha-mode/paiement": "Votre panier est vide",
+  "/commande/CMD-2026-000042": "Merci pour votre commande !",
+  "/mes-commandes": "Aucune commande suivie",
 };
 
 function userFor(kind: "visitor" | "shop" | "admin"): User | null {

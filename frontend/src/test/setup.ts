@@ -56,6 +56,7 @@ if (isBrowserLike) {
   const { resetApiClient } = await import("@/shared/api/client");
   const { queryClient } = await import("@/shared/api/queryClient");
   const { resetSession } = await import("@/shared/auth/session");
+  const { resetRegisteredStores } = await import("@/shared/store/testReset");
 
   // Une clé de traduction introuvable fait échouer le test (06-strategie-de-tests.md §4).
   const missingKeys: string[] = [];
@@ -70,6 +71,8 @@ if (isBrowserLike) {
     resetSession();
     resetApiClient();
     queryClient.clear();
+    // Panier et suivi des commandes (magasins Zustand) remis à vide (voir testReset.ts).
+    resetRegisteredStores();
     if (missingKeys.length > 0) {
       const keys = missingKeys.splice(0).join(", ");
       throw new Error(`Clés de traduction manquantes : ${keys}`);
