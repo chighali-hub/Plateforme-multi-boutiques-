@@ -45,7 +45,13 @@
       "recharges": "عمليات الشحن",
       "audit": "سجل التدقيق",
       "settings": "الإعدادات"
-    }
+    },
+    "ordersUpdated_zero": "متابعة طلباتي: لا توجد تحديثات",
+    "ordersUpdated_one": "متابعة طلباتي: طلب واحد محدَّث",
+    "ordersUpdated_two": "متابعة طلباتي: طلبان محدَّثان",
+    "ordersUpdated_few": "متابعة طلباتي: {{count}} طلبات محدَّثة",
+    "ordersUpdated_many": "متابعة طلباتي: {{count}} طلبًا محدَّثًا",
+    "ordersUpdated_other": "متابعة طلباتي: {{count}} طلب محدَّث"
   },
   "session": {
     "loading": "جارٍ تحميل جلستك…",
@@ -211,5 +217,8 @@
       "title": "أنت غير متصل بالإنترنت",
       "text": "تحقّق من اتصالك بالإنترنت؛ سنعيد المحاولة تلقائيًا."
     }
+  },
+  "orderUpdate": {
+    "title": "تم تحديث الطلب {{reference}}"
   }
 }

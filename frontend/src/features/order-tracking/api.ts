@@ -20,7 +20,13 @@ interface PhoneGroup {
   references: string[];
 }
 
-/** Regroupe les références par téléphone (références uniques par groupe), ordre stable. */
+/** L'API accepte au plus 20 références par appel (03-reference-api.md, `POST /public/orders/track/`). */
+export const TRACK_MAX_REFERENCES = 20;
+
+/**
+ * Regroupe les références par téléphone (références uniques, ordre stable), puis découpe chaque
+ * groupe en appels de 20 références au plus.
+ */
 export function groupByPhone(refs: readonly TrackedRef[]): PhoneGroup[] {
   const byPhone = new Map<string, string[]>();
   for (const { phone, reference } of refs) {
@@ -28,7 +34,13 @@ export function groupByPhone(refs: readonly TrackedRef[]): PhoneGroup[] {
     if (!references.includes(reference)) references.push(reference);
     byPhone.set(phone, references);
   }
-  return [...byPhone].map(([phone, references]) => ({ phone, references }));
+  const groups: PhoneGroup[] = [];
+  for (const [phone, references] of byPhone) {
+    for (let start = 0; start < references.length; start += TRACK_MAX_REFERENCES) {
+      groups.push({ phone, references: references.slice(start, start + TRACK_MAX_REFERENCES) });
+    }
+  }
+  return groups;
 }
 
 /** Interroge le suivi pour toutes les commandes suivies et fusionne les résultats. */

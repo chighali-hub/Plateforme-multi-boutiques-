@@ -1,5 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -38,6 +38,27 @@ describe("magasin de suivi", () => {
     expect(useTrackingStore.getState().orders.map((order) => order.reference)).toEqual(["R1"]);
   });
 
+  it("premier statut connu : rien de nouveau ; changement suivant : non vu jusqu'à la lecture", () => {
+    tracking.track("R1", "36123456");
+    tracking.setStatus("R1", "SUBMITTED");
+    expect(tracking.list()[0]?.unseen).toBeFalsy();
+    tracking.setStatus("R1", "DELIVERED");
+    expect(tracking.list()[0]?.unseen).toBe(true);
+    tracking.markAllSeen();
+    expect(tracking.list()[0]?.unseen).toBe(false);
+  });
+
+  it("découpe en appels de 20 références au plus (limite de l'API)", () => {
+    const refs = Array.from({ length: 25 }, (_, index) => ({
+      reference: `CMD-${index}`,
+      phone: "36123456",
+      status: null,
+    }));
+    const groups = groupByPhone(refs);
+    expect(groups.map((group) => group.references.length)).toEqual([20, 5]);
+    expect(groups.every((group) => group.phone === "36123456")).toBe(true);
+  });
+
   it("regroupe les références par téléphone", () => {
     const groups = groupByPhone([
       { reference: "A", phone: "1", status: null },
@@ -57,11 +78,23 @@ describe("cloche de suivi", () => {
     expect(screen.queryByRole("link", { name: "Suivi de mes commandes" })).toBeNull();
   });
 
-  it("présente avec une pastille quand une commande est suivie", async () => {
+  it("présente sans pastille quand une commande est suivie sans changement", async () => {
     tracking.track("CMD-1", "36123456");
     await renderWithProviders(<OrderBell />, { session: null });
     const link = screen.getByRole("link", { name: "Suivi de mes commandes" });
     expect(link).toHaveAttribute("href", "/mes-commandes");
+    expect(link).toHaveTextContent("");
+  });
+
+  it("pastille du nombre de commandes dont le statut a changé", async () => {
+    tracking.track("CMD-1", "36123456");
+    tracking.track("CMD-2", "36123456");
+    tracking.setStatus("CMD-1", "SUBMITTED");
+    tracking.setStatus("CMD-1", "CONFIRMED");
+    await renderWithProviders(<OrderBell />, { session: null });
+    const link = screen.getByRole("link", {
+      name: "Suivi de mes commandes : 1 commande mise à jour",
+    });
     expect(link).toHaveTextContent("1");
   });
 });
@@ -95,6 +128,25 @@ describe("page Mes commandes", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it("ouvrir « Mes commandes » efface la pastille de la cloche", async () => {
+    server.use(
+      http.post(TRACK, () =>
+        HttpResponse.json(
+          makeTrackResponse([makeTrackedOrder({ reference: "CMD-1", status: "CONFIRMED" })]),
+        ),
+      ),
+    );
+    tracking.track("CMD-1", "36123456");
+    tracking.setStatus("CMD-1", "SUBMITTED");
+    tracking.setStatus("CMD-1", "CONFIRMED");
+    await renderRoute("/mes-commandes", { session: null, queryClient: noRetry() });
+
+    await screen.findByText("CMD-1");
+    await waitFor(() =>
+      expect(screen.getByRole("link", { name: "Suivi de mes commandes" })).toBeInTheDocument(),
+    );
+  });
+
   it("notifie quand le statut d'une commande change", async () => {
     server.use(
       http.post(TRACK, () =>
@@ -125,5 +177,39 @@ describe("page Mes commandes", () => {
     await screen.findByText("CMD-1");
     await user.click(screen.getByRole("button", { name: "Ne plus suivre" }));
     await screen.findByRole("heading", { level: 1, name: "Aucune commande suivie" });
+  });
+});
+
+describe("suivi sur tout le site public", () => {
+  it("dès l'accueil : notification et pastille quand un statut change", async () => {
+    server.use(
+      http.post(TRACK, () =>
+        HttpResponse.json(
+          makeTrackResponse([makeTrackedOrder({ reference: "CMD-7", status: "DELIVERED" })]),
+        ),
+      ),
+    );
+    tracking.track("CMD-7", "36123456");
+    tracking.setStatus("CMD-7", "CONFIRMED");
+    await renderRoute("/", { session: null, queryClient: noRetry() });
+
+    expect(await screen.findByText("Commande CMD-7 mise à jour")).toBeVisible();
+    expect(
+      await screen.findByRole("link", { name: "Suivi de mes commandes : 1 commande mise à jour" }),
+    ).toHaveTextContent("1");
+    expect(tracking.statusOf("CMD-7")).toBe("DELIVERED");
+  });
+
+  it("aucune commande suivie : aucune requête de suivi", async () => {
+    let called = false;
+    server.use(
+      http.post(TRACK, () => {
+        called = true;
+        return HttpResponse.json(makeTrackResponse([]));
+      }),
+    );
+    await renderRoute("/", { session: null, queryClient: noRetry() });
+    await screen.findByRole("heading", { level: 1 });
+    expect(called).toBe(false);
   });
 });
