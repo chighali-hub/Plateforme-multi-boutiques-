@@ -68,6 +68,11 @@ const HEADINGS: Record<string, string> = {
   "/": "Toutes les boutiques de Mauritanie, au même endroit",
   "/recherche?q=melehfa": "Résultats pour « melehfa »",
   "/compte-expire": "Votre compte a expiré",
+  // Pages de la phase 8 : titre de la carte ; sans code en attente, la page du code l'indique.
+  "/connexion": "Connexion à votre boutique",
+  "/creer-ma-boutique": "Créer votre boutique",
+  "/mot-de-passe-oublie": "Mot de passe oublié",
+  "/creer-ma-boutique/verification": "Aucune vérification en cours",
   "/compte-bloque": "Votre compte est bloqué",
   // Pages de la phase 7 au premier affichage, sans panier ni commande suivie : états
   // (panier vide au paiement, aucune commande au suivi) et confirmation (ouverte sans état).
@@ -119,7 +124,7 @@ describe("toutes les routes de 03 §1", () => {
 describe("gardes", () => {
   it("visiteur dans l'espace boutique → connexion avec next", async () => {
     const { router } = await renderRoute("/espace-boutique/commandes?page=2", { session: null });
-    await pageHeading("Connexion");
+    await pageHeading("Connexion à votre boutique");
     expect(router.state.location.pathname).toBe("/connexion");
     expect(router.state.location.search).toBe(
       `?next=${encodeURIComponent("/espace-boutique/commandes?page=2")}`,
@@ -226,7 +231,7 @@ describe("session dans les coquilles", () => {
     expect(within(dialog).getByRole("button", { name: "Annuler" })).toHaveFocus();
     await user.click(within(dialog).getByRole("button", { name: "Se déconnecter" }));
 
-    await pageHeading("Connexion");
+    await pageHeading("Connexion à votre boutique");
     expect(router.state.location.pathname).toBe("/connexion");
     expect(router.state.location.search).toBe("");
     expect(window.localStorage.getItem(REFRESH_STORAGE_KEY)).toBeNull();
@@ -260,7 +265,7 @@ describe("session dans les coquilles", () => {
     const { api } = await import("@/shared/api/client");
     await expect(api.get("/shop/orders/")).rejects.toMatchObject({ code: "TOKEN_INVALID" });
 
-    await pageHeading("Connexion");
+    await pageHeading("Connexion à votre boutique");
     expect(router.state.location.search).toBe(
       `?next=${encodeURIComponent("/espace-boutique/commandes")}`,
     );

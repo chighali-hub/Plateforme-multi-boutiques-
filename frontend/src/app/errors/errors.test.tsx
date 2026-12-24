@@ -37,6 +37,17 @@ vi.mock("@/features/order-tracking/pages/MyOrdersPage", async (importOriginal) =
   };
 });
 
+// Même principe pour l'espace de connexion des boutiques : la page de connexion (phase 8).
+vi.mock("@/features/shop-auth/pages/LoginPage", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/features/shop-auth/pages/LoginPage")>();
+  return {
+    LoginPage: () => {
+      if (crash.on) throw new Error("Panne de test : pile technique");
+      return <actual.LoginPage />;
+    },
+  };
+});
+
 type Space = "public" | "shop" | "admin";
 
 const SPACES: [string, string, Space, () => User | null, string][] = [

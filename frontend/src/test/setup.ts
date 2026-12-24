@@ -1,9 +1,14 @@
 import "@testing-library/jest-dom/vitest";
 
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, vi } from "vitest";
 
 import { server } from "./server";
+
+// Attente des `findBy*` et `waitFor` : 3 s au lieu de 1 s. Les fichiers de test tournent en
+// parallèle ; sous cette charge, un écran à plusieurs étapes peut dépasser la seconde. Un test qui
+// réussit n'attend que le temps nécessaire.
+configure({ asyncUtilTimeout: 3000 });
 
 // API simulée par MSW (06-strategie-de-tests.md §3) : démarrée une fois, réponses remplacées
 // par un test annulées après lui, arrêtée à la fin. Une requête sans réponse simulée fait

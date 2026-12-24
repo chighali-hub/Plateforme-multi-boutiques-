@@ -34,7 +34,7 @@ export function AuthLayout({ space }: { space: "shop" | "admin" }) {
       <main
         id={MAIN_CONTENT_ID}
         tabIndex={-1}
-        className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center p-4"
+        className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center p-4"
       >
         <OnlineGate>
           <Outlet />

@@ -9,10 +9,27 @@ import { page } from "@/shared/routing";
 const ns = "shop-auth";
 
 export const shopAuthRoutes: RouteObject[] = [
-  page("creer-ma-boutique", { ns, title: "titles.register" }),
-  page("creer-ma-boutique/verification", { ns, title: "titles.verifyEmail" }),
-  page("connexion", { ns, title: "titles.login" }),
-  page("mot-de-passe-oublie", { ns, title: "titles.forgotPassword" }),
+  page("creer-ma-boutique", {
+    ns,
+    title: "titles.register",
+    component: () => import("./pages/RegisterPage").then((module) => module.RegisterPage),
+  }),
+  page("creer-ma-boutique/verification", {
+    ns,
+    title: "titles.verifyEmail",
+    component: () => import("./pages/VerifyEmailPage").then((module) => module.VerifyEmailPage),
+  }),
+  page("connexion", {
+    ns,
+    title: "titles.login",
+    component: () => import("./pages/LoginPage").then((module) => module.LoginPage),
+  }),
+  page("mot-de-passe-oublie", {
+    ns,
+    title: "titles.forgotPassword",
+    component: () =>
+      import("./pages/ForgotPasswordPage").then((module) => module.ForgotPasswordPage),
+  }),
 ];
 
 export const shopLockRoutes: RouteObject[] = [
