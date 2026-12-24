@@ -66,6 +66,12 @@ describe("page de paiement", () => {
     await user.click(screen.getByRole("button", { name: "Soumettre le paiement" }));
 
     await screen.findByRole("heading", { level: 1, name: "Merci pour votre commande !" });
+    // Le paiement n'est pas encore vérifié par la boutique (03 §2.7).
+    expect(
+      screen.getByText(
+        "Votre paiement a été envoyé avec succès. La boutique va le vérifier et vous contacter.",
+      ),
+    ).toBeVisible();
     expect(screen.getByText("CMD-2026-000042")).toBeVisible();
     expect(cart.linesOf("aicha-mode")).toHaveLength(0);
     expect(tracking.list().map((order) => order.reference)).toContain("CMD-2026-000042");
@@ -108,6 +114,112 @@ describe("page de paiement", () => {
     await waitFor(() =>
       expect(cart.linesOf("aicha-mode").map((line) => line.product_id)).toEqual([102]),
     );
+  });
+});
+
+describe("page de paiement : corrections de la revue de la phase 7", () => {
+  it("adresse de plus de 255 caractères : message sous le champ, aucune commande", async () => {
+    withShop();
+    let sent = false;
+    server.use(
+      http.post(ORDER, () => {
+        sent = true;
+        return HttpResponse.json(makeOrderCreated(), { status: 201 });
+      }),
+    );
+    cart.add("aicha-mode", 101, 1);
+    const user = userEvent.setup();
+    await renderRoute("/boutiques/aicha-mode/paiement", { session: null, queryClient: noRetry() });
+
+    await screen.findByRole("heading", { level: 1, name: "Finaliser le paiement" });
+    await fillPayment(user);
+    const address = screen.getByLabelText(/Adresse de livraison/);
+    expect(address).toHaveAttribute("maxlength", "255");
+    // Contourne la limite du navigateur (collage d'un texte trop long par un script).
+    address.removeAttribute("maxlength");
+    await user.type(address, "a".repeat(260));
+    await user.click(screen.getByRole("button", { name: "Soumettre le paiement" }));
+
+    expect(await screen.findByText("L'adresse ne doit pas dépasser 255 caractères.")).toBeVisible();
+    expect(sent).toBe(false);
+  }, 15_000);
+
+  it("erreur du serveur sur l'adresse (400) : affichée sous le champ", async () => {
+    withShop();
+    server.use(
+      http.post(ORDER, () =>
+        HttpResponse.json(
+          apiErrorBody("VALIDATION_ERROR", {
+            delivery_address: ["Adresse refusée par le serveur."],
+          }),
+          { status: 400 },
+        ),
+      ),
+    );
+    cart.add("aicha-mode", 101, 1);
+    const user = userEvent.setup();
+    await renderRoute("/boutiques/aicha-mode/paiement", { session: null, queryClient: noRetry() });
+
+    await screen.findByRole("heading", { level: 1, name: "Finaliser le paiement" });
+    await fillPayment(user);
+    await user.click(screen.getByRole("button", { name: "Soumettre le paiement" }));
+    expect(await screen.findByText("Adresse refusée par le serveur.")).toBeVisible();
+  });
+
+  it("montant inférieur à l'acompte : avertissement conforme à 03 §2.6", async () => {
+    withShop();
+    cart.add("aicha-mode", 101, 2);
+    const user = userEvent.setup();
+    await renderRoute("/boutiques/aicha-mode/paiement", { session: null, queryClient: noRetry() });
+
+    const amount = await screen.findByLabelText(/Montant payé/);
+    await user.clear(amount);
+    await user.type(amount, "100");
+    expect(
+      screen.getByText(
+        "Ce montant est inférieur à l'acompte demandé : la boutique pourra vous demander de compléter l'acompte.",
+      ),
+    ).toBeVisible();
+  });
+
+  it("panier modifié (409) : le montant suit le nouvel acompte", async () => {
+    withShop();
+    server.use(
+      http.post(ORDER, () =>
+        HttpResponse.json(apiErrorBody("CART_CHANGED", { unavailable_product_ids: [101] }), {
+          status: 409,
+        }),
+      ),
+    );
+    cart.add("aicha-mode", 101, 1);
+    cart.add("aicha-mode", 102, 1);
+    const user = userEvent.setup();
+    await renderRoute("/boutiques/aicha-mode/paiement", { session: null, queryClient: noRetry() });
+
+    const amount = await screen.findByLabelText(/Montant payé/);
+    // Devis de test : acompte de 40 %, 2 produits à 2 500 MRU, puis 1 seul.
+    expect(amount).toHaveValue("2000");
+    await fillPayment(user);
+    await user.click(screen.getByRole("button", { name: "Soumettre le paiement" }));
+
+    await waitFor(() => expect(screen.getByLabelText(/Montant payé/)).toHaveValue("1000"));
+  }, 15_000);
+
+  it("trop de tentatives (429) : délai indiqué en minutes", async () => {
+    withShop();
+    server.use(
+      http.post(ORDER, () =>
+        HttpResponse.json(apiErrorBody("THROTTLED", { retry_after: 600 }), { status: 429 }),
+      ),
+    );
+    cart.add("aicha-mode", 101, 1);
+    const user = userEvent.setup();
+    await renderRoute("/boutiques/aicha-mode/paiement", { session: null, queryClient: noRetry() });
+
+    await screen.findByRole("heading", { level: 1, name: "Finaliser le paiement" });
+    await fillPayment(user);
+    await user.click(screen.getByRole("button", { name: "Soumettre le paiement" }));
+    expect(await screen.findByText("Trop de tentatives. Réessayez dans 10 min.")).toBeVisible();
   });
 });
 

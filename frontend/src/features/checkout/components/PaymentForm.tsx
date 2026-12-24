@@ -20,11 +20,15 @@ import { useCreateOrder } from "../api";
 import type { OrderConfirmationState } from "../types";
 import { BankCard } from "./BankCard";
 
+/** Longueur maximale de l'adresse acceptée par l'API (`delivery_address`). */
+const ADDRESS_MAX_LENGTH = 255;
+
 interface FieldErrorState {
   proof?: string;
   name?: string;
   phone?: string;
   amount?: string;
+  address?: string;
 }
 
 interface PaymentFormProps {
@@ -51,10 +55,23 @@ export function PaymentForm({ slug, quote, refetchQuote }: PaymentFormProps) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState<string | null>(null);
   const [amount, setAmount] = useState<number | null>(quote.deposit_amount);
+  // Texte du champ « Montant payé », contrôlé pour suivre un nouveau devis (voir plus bas).
+  const [amountText, setAmountText] = useState(String(quote.deposit_amount));
+  const [knownDeposit, setKnownDeposit] = useState(quote.deposit_amount);
   const [proof, setProof] = useState<File | null>(null);
   const [bankId, setBankId] = useState("");
   const [address, setAddress] = useState("");
   const [errors, setErrors] = useState<FieldErrorState>({});
+
+  // Nouveau devis (panier modifié, 409 CART_CHANGED) : le montant suit le nouvel acompte s'il était
+  // resté sur l'ancien, ou s'il dépasse le nouveau total. Un montant choisi par le client est gardé.
+  if (quote.deposit_amount !== knownDeposit) {
+    setKnownDeposit(quote.deposit_amount);
+    if (amount === knownDeposit || (amount !== null && amount > quote.total_amount)) {
+      setAmount(quote.deposit_amount);
+      setAmountText(String(quote.deposit_amount));
+    }
+  }
 
   const remaining = quote.total_amount - quote.deposit_amount;
   const belowDeposit = amount !== null && amount > 0 && amount < quote.deposit_amount;
@@ -87,6 +104,7 @@ export function PaymentForm({ slug, quote, refetchQuote }: PaymentFormProps) {
           customer_phone: "phone",
           amount_paid: "amount",
           payment_proof: "proof",
+          delivery_address: "address",
         };
         const next: FieldErrorState = {};
         let handled = false;
@@ -102,7 +120,12 @@ export function PaymentForm({ slug, quote, refetchQuote }: PaymentFormProps) {
         return;
       }
       if (error.status === 429 || error.code === "THROTTLED") {
-        toast.error(t("toast.throttled"));
+        const seconds = Number(error.details.retry_after);
+        toast.error(
+          Number.isFinite(seconds) && seconds > 0
+            ? t("toast.throttled", { minutes: Math.ceil(seconds / 60) })
+            : t("toast.throttledNow"),
+        );
         return;
       }
     }
@@ -115,6 +138,9 @@ export function PaymentForm({ slug, quote, refetchQuote }: PaymentFormProps) {
     if (!proof) nextErrors.proof = t("form.errors.proofRequired");
     if (!name.trim()) nextErrors.name = t("form.errors.nameRequired");
     if (!phone) nextErrors.phone = t("form.errors.phoneRequired");
+    if (address.trim().length > ADDRESS_MAX_LENGTH) {
+      nextErrors.address = t("form.errors.addressTooLong", { max: ADDRESS_MAX_LENGTH });
+    }
     if (amount === null || amount <= 0) nextErrors.amount = t("form.errors.amountRequired");
     else if (amount > quote.total_amount) {
       nextErrors.amount = t("form.errors.amountTooHigh", {
@@ -215,8 +241,9 @@ export function PaymentForm({ slug, quote, refetchQuote }: PaymentFormProps) {
           label={t("form.amount")}
           hint={t("form.amountHint")}
           required
-          defaultValue={String(quote.deposit_amount)}
+          value={amountText}
           error={errors.amount}
+          onChange={(event) => setAmountText(event.target.value)}
           onValueChange={(value) => {
             setAmount(value);
             setErrors((previous) => ({ ...previous, amount: undefined }));
@@ -236,9 +263,13 @@ export function PaymentForm({ slug, quote, refetchQuote }: PaymentFormProps) {
       <Textarea
         label={t("form.address")}
         hint={t("form.addressHint")}
-        maxLength={500}
+        maxLength={ADDRESS_MAX_LENGTH}
         value={address}
-        onChange={(event) => setAddress(event.target.value)}
+        error={errors.address}
+        onChange={(event) => {
+          setAddress(event.target.value);
+          setErrors((previous) => ({ ...previous, address: undefined }));
+        }}
       />
 
       <Button type="submit" variant="secondary" size="lg" loading={mutation.isPending}>

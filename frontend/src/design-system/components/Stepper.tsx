@@ -63,10 +63,12 @@ export function Stepper({ steps, current, className }: StepperProps) {
                   )}
                 >
                   {step.label}
-                  <span className="sr-only">
-                    {" "}
-                    ({done ? t("stepper.done") : active ? t("stepper.current") : ""})
-                  </span>
+                  {(done || active) && (
+                    <span className="sr-only">
+                      {" "}
+                      ({done ? t("stepper.done") : t("stepper.current")})
+                    </span>
+                  )}
                 </span>
                 {step.description && (
                   <span className="hidden truncate text-xs text-muted lg:block">

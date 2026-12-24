@@ -7,7 +7,6 @@ import { EmptyState } from "@/design-system/components/EmptyState";
 import { ErrorState } from "@/design-system/components/ErrorState";
 import { LoadingState } from "@/design-system/components/LoadingState";
 import { Skeleton } from "@/design-system/components/Skeleton";
-import { toast } from "@/design-system/components/toast";
 import { EmptyTrackedOrdersIllustration } from "@/design-system/illustrations/EmptyTrackedOrdersIllustration";
 
 import { useTrackedOrders } from "../api";
@@ -16,31 +15,22 @@ import { tracking, useTrackedRefs } from "../store";
 
 /**
  * Page « Mes commandes » `/mes-commandes` (03 §2.8). Sans session : le navigateur réinterroge le
- * suivi pour chaque commande mémorisée, toutes les 60 s quand l'onglet est visible. Un statut qui
- * change depuis le dernier affichage déclenche une notification ; la pastille de statut pulse. Sans
- * commande suivie, un état vide invite à découvrir les boutiques.
+ * suivi pour chaque commande mémorisée, toutes les 60 s quand l'onglet est visible (la requête est
+ * partagée avec `OrderTrackingWatcher`, qui notifie les changements sur tout le site). Ouvrir la
+ * page vaut lecture : la pastille de la cloche disparaît. Sans commande suivie, un état vide invite
+ * à découvrir les boutiques.
  */
 export function MyOrdersPage() {
   const { t } = useTranslation("order-tracking");
-  const { t: tCommon } = useTranslation();
   const refs = useTrackedRefs();
   const query = useTrackedOrders(refs, { enabled: refs.length > 0 });
   const results = query.data;
 
-  // À chaque réponse : un statut différent du dernier connu est notifié, puis mémorisé.
+  // Les changements affichés ici sont vus : la pastille de la cloche s'efface, y compris pour ceux
+  // qui arrivent pendant que la page reste ouverte.
   useEffect(() => {
-    if (!results) return;
-    for (const order of results) {
-      const known = tracking.statusOf(order.reference);
-      if (known !== null && known !== order.status) {
-        toast.info(t("notification.title", { reference: order.reference }), {
-          description: tCommon(`status.order.${order.status}`),
-          id: `order-${order.reference}`,
-        });
-      }
-      tracking.setStatus(order.reference, order.status);
-    }
-  }, [results, t, tCommon]);
+    tracking.markAllSeen();
+  }, [results]);
 
   if (refs.length === 0) {
     return (

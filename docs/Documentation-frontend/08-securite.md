@@ -67,7 +67,8 @@ Tout contrôle du frontend est un **confort pour l'utilisateur**. Aucune décisi
 | Donnée | Où | Règle |
 |---|---|---|
 | Panier | `localStorage` | Identifiants de produits et quantités seulement, sans prix ni donnée personnelle |
-| Commandes suivies | `localStorage` | Références et numéro de téléphone du client, nécessaires au suivi sans compte (RG-49). Bouton « Oublier mes commandes » sur `/mes-commandes` |
+| Commandes suivies | `localStorage` | Références et numéro de téléphone du client, nécessaires au suivi sans compte (RG-49). Bouton « Ne plus suivre » sur chaque commande de `/mes-commandes` |
+| Vérification de l'e-mail en attente | `sessionStorage` | Adresse et échéances du code (`pmb:verify-email`), jamais le code ; effacées après la vérification |
 | Captures, cartes d'identité | Mémoire (URL `blob:`) | Jamais mises en cache sur disque par le frontend ; URL libérées dès que la page se ferme |
 | Formulaires | Mémoire | Les mots de passe et codes OTP ne sont jamais stockés ni journalisés ; `autocomplete="one-time-code"` sur le code, `new-password` à l'inscription |
 

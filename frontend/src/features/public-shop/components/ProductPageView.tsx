@@ -5,7 +5,6 @@ import { Breadcrumb } from "@/design-system/components/Breadcrumb";
 import { buttonVariants } from "@/design-system/components/buttonVariants";
 import { DetailSkeleton } from "@/design-system/components/DetailSkeleton";
 import { ErrorState } from "@/design-system/components/ErrorState";
-import { CartButton } from "@/features/cart";
 import { ApiError } from "@/shared/api/errors";
 import { useDynamicPageTitle } from "@/shared/routing";
 
@@ -31,16 +30,13 @@ export function ProductPageView({ slug, id }: { slug: string; id: number }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-3">
-        <Breadcrumb
-          items={[
-            { label: tCommon("nav.home"), to: "/" },
-            { label: shopQuery.data?.name ?? slug, to: `/boutiques/${slug}` },
-            { label: current },
-          ]}
-        />
-        <CartButton slug={slug} className="shrink-0" />
-      </div>
+      <Breadcrumb
+        items={[
+          { label: tCommon("nav.home"), to: "/" },
+          { label: shopQuery.data?.name ?? slug, to: `/boutiques/${slug}` },
+          { label: current },
+        ]}
+      />
 
       {productQuery.isPending ? (
         <DetailSkeleton />

@@ -38,14 +38,15 @@
     "address": "Adresse de livraison",
     "addressHint": "Facultatif : où livrer la commande.",
     "submit": "Soumettre le paiement",
-    "belowDeposit": "Le montant est inférieur à l'acompte demandé ; vous compléterez à la livraison.",
+    "belowDeposit": "Ce montant est inférieur à l'acompte demandé : la boutique pourra vous demander de compléter l'acompte.",
     "errors": {
       "proofRequired": "Ajoutez la capture de votre paiement.",
       "nameRequired": "Indiquez votre nom.",
       "phoneRequired": "Indiquez un numéro mauritanien valide.",
       "amountRequired": "Indiquez le montant payé.",
       "amountTooHigh": "Le montant payé ne peut pas dépasser le total de {{total}}.",
-      "fileTooLarge": "La capture est trop lourde : 5 Mo maximum."
+      "fileTooLarge": "La capture est trop lourde : 5 Mo maximum.",
+      "addressTooLong": "L'adresse ne doit pas dépasser {{max}} caractères."
     }
   },
   "summary": {
@@ -57,12 +58,13 @@
   },
   "toast": {
     "cartChanged": "Votre panier a changé : le récapitulatif a été mis à jour.",
-    "throttled": "Trop de tentatives. Réessayez dans un instant.",
-    "error": "Le paiement n'a pas pu être envoyé. Réessayez."
+    "throttled": "Trop de tentatives. Réessayez dans {{minutes}} min.",
+    "error": "Le paiement n'a pas pu être envoyé. Réessayez.",
+    "throttledNow": "Trop de tentatives. Réessayez dans un instant."
   },
   "confirmation": {
     "title": "Merci pour votre commande !",
-    "text": "La boutique a bien reçu votre paiement. Elle vous contactera pour la livraison.",
+    "text": "Votre paiement a été envoyé avec succès. La boutique va le vérifier et vous contacter.",
     "directText": "Retrouvez l'état de cette commande dans le suivi de vos commandes.",
     "reference": "Référence de la commande",
     "copyReference": "Copier la référence",

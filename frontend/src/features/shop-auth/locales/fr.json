@@ -22,5 +22,124 @@
     "whatsapp": "Contacter sur WhatsApp",
     "email": "E-mail de l'administration",
     "login": "Aller à la connexion"
+  },
+  "auth": {
+    "orLogin": "Vous avez déjà une boutique ?",
+    "loginLink": "Se connecter",
+    "noAccount": "Pas encore de boutique ?",
+    "registerLink": "Créer votre boutique",
+    "backToLogin": "Retour à la connexion"
+  },
+  "login": {
+    "title": "Connexion à votre boutique",
+    "subtitle": "Gérez vos produits, vos commandes et votre compte.",
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "forgot": "Mot de passe oublié ?",
+    "submit": "Se connecter",
+    "sessionExpired": "Votre session a expiré. Reconnectez-vous pour continuer.",
+    "passwordResetTitle": "Mot de passe modifié",
+    "passwordResetText": "Connectez-vous avec votre nouveau mot de passe.",
+    "errors": {
+      "emailRequired": "Indiquez votre adresse e-mail.",
+      "passwordRequired": "Indiquez votre mot de passe."
+    },
+    "notVerifiedSent": "Votre adresse n'est pas encore vérifiée : un nouveau code vient de vous être envoyé."
+  },
+  "register": {
+    "title": "Créer votre boutique",
+    "subtitle": "Trois étapes, environ 15 minutes. Votre demande sera ensuite vérifiée par l'administrateur.",
+    "steps": {
+      "shop": "Votre boutique",
+      "contact": "Vos coordonnées",
+      "identity": "Vérification d'identité"
+    },
+    "shopName": "Nom de la boutique",
+    "shopNameHint": "Le nom affiché aux clients.",
+    "logo": "Logo",
+    "logoHint": "Image carrée de préférence.",
+    "descriptionFr": "Description en français",
+    "descriptionAr": "Description en arabe",
+    "descriptionHint": "10 à 500 caractères : ce que vous vendez, ce qui vous distingue.",
+    "address": "Adresse",
+    "addressHint": "Quartier et ville, par exemple Tevragh Zeina, Nouakchott.",
+    "ownerName": "Nom complet",
+    "phone": "Téléphone",
+    "whatsappSame": "Mon numéro WhatsApp est le même",
+    "whatsapp": "Numéro WhatsApp",
+    "email": "Adresse e-mail",
+    "emailHint": "Le code de vérification sera envoyé à cette adresse.",
+    "password": "Mot de passe",
+    "passwordConfirm": "Confirmez le mot de passe",
+    "idFront": "Carte d'identité, recto",
+    "idBack": "Carte d'identité, verso",
+    "idPrivacy": "Vos documents ne sont visibles que par l'administrateur.",
+    "next": "Continuer",
+    "previous": "Retour",
+    "submit": "Créer ma boutique",
+    "errors": {
+      "shopName": "Le nom doit faire entre 2 et 80 caractères.",
+      "logo": "Ajoutez le logo de la boutique.",
+      "description": "La description doit faire entre 10 et 500 caractères.",
+      "address": "L'adresse doit faire entre 5 et 255 caractères.",
+      "ownerName": "Le nom doit faire entre 3 et 120 caractères.",
+      "phone": "Indiquez un numéro mauritanien valide.",
+      "email": "Indiquez une adresse e-mail valide.",
+      "passwordConfirm": "Les deux mots de passe ne sont pas identiques.",
+      "idFront": "Ajoutez le recto de la carte d'identité.",
+      "idBack": "Ajoutez le verso de la carte d'identité.",
+      "emailUsed": "Cette adresse e-mail est déjà utilisée.",
+      "stepHasErrors": "Corrigez les champs signalés pour continuer."
+    },
+    "resendExisting": "Recevoir un nouveau code"
+  },
+  "password": {
+    "rules": "8 caractères minimum, pas uniquement des chiffres.",
+    "strength": "Robustesse : {{level}}",
+    "levels": {
+      "weak": "faible",
+      "medium": "moyenne",
+      "strong": "élevée"
+    },
+    "problems": {
+      "tooShort": "Le mot de passe doit contenir au moins 8 caractères.",
+      "onlyDigits": "Le mot de passe ne peut pas contenir uniquement des chiffres.",
+      "likeEmail": "Le mot de passe ne doit pas ressembler à votre adresse e-mail."
+    }
+  },
+  "verify": {
+    "title": "Vérifiez votre adresse e-mail",
+    "subtitle": "Saisissez le code à 6 chiffres envoyé à {{email}}.",
+    "code": "Code de vérification",
+    "codeHint": "Vous pouvez coller le code reçu par e-mail.",
+    "expiresIn": "Le code expire dans {{time}}.",
+    "expired": "Le code a expiré. Demandez un nouveau code.",
+    "submit": "Vérifier",
+    "resend": "Renvoyer le code",
+    "resendIn": "Renvoyer le code ({{time}})",
+    "resent": "Un nouveau code a été envoyé à {{email}}.",
+    "spamHint": "Pas reçu ? Vérifiez vos courriers indésirables.",
+    "missingTitle": "Aucune vérification en cours",
+    "missingText": "Créez votre boutique ou connectez-vous pour recevoir un code.",
+    "alreadyVerified": "Cette adresse est déjà vérifiée. Vous pouvez vous connecter.",
+    "codeRequired": "Saisissez les 6 chiffres du code."
+  },
+  "forgot": {
+    "title": "Mot de passe oublié",
+    "steps": {
+      "email": "Adresse e-mail",
+      "code": "Code",
+      "password": "Nouveau mot de passe"
+    },
+    "emailText": "Indiquez l'adresse de votre compte : nous vous enverrons un code.",
+    "email": "Adresse e-mail",
+    "sendCode": "Recevoir un code",
+    "codeText": "Si un compte existe avec l'adresse {{email}}, un code à 6 chiffres vient d'y être envoyé.",
+    "verifyCode": "Valider le code",
+    "passwordText": "Choisissez votre nouveau mot de passe. Vos autres sessions seront fermées.",
+    "newPassword": "Nouveau mot de passe",
+    "newPasswordConfirm": "Confirmez le nouveau mot de passe",
+    "submit": "Enregistrer le mot de passe",
+    "tokenInvalid": "Le délai pour changer le mot de passe est dépassé. Recommencez la procédure."
   }
 }

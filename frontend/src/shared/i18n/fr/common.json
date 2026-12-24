@@ -45,7 +45,10 @@
       "recharges": "Recharges",
       "audit": "Journal d'audit",
       "settings": "Paramètres"
-    }
+    },
+    "ordersUpdated_one": "Suivi de mes commandes : 1 commande mise à jour",
+    "ordersUpdated_many": "Suivi de mes commandes : {{count}} commandes mises à jour",
+    "ordersUpdated_other": "Suivi de mes commandes : {{count}} commandes mises à jour"
   },
   "session": {
     "loading": "Chargement de votre session…",
@@ -203,5 +206,8 @@
       "title": "Vous êtes hors connexion",
       "text": "Vérifiez votre connexion internet ; nous réessaierons automatiquement."
     }
+  },
+  "orderUpdate": {
+    "title": "Commande {{reference}} mise à jour"
   }
 }

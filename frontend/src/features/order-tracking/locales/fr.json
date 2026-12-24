@@ -27,8 +27,5 @@
     "viewShop": "Voir la boutique",
     "untrack": "Ne plus suivre",
     "notFound": "Commande introuvable : vérifiez la référence et le numéro de téléphone."
-  },
-  "notification": {
-    "title": "Commande {{reference}} mise à jour"
   }
 }
