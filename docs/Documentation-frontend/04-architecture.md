@@ -207,11 +207,11 @@ Clés `localStorage` (toutes préfixées et versionnées) :
 |---|---|
 | `pmb:theme` | `system`, `light` ou `dark` |
 | `pmb:lang` | `fr` ou `ar` |
-| `pmb:cart:v1:<slug>` | `[{ productId, quantity }]`, sans prix (les prix viennent du devis de l'API) |
-| `pmb:orders:v1` | `{ phone, references: [] }` pour le suivi des commandes |
+| `pmb:cart:v1` | Paniers de toutes les boutiques : `{ byShop: { <slug>: [{ product_id, quantity }] } }`, sans prix (les prix viennent du devis de l'API) |
+| `pmb:orders:v1` | Commandes suivies : `{ orders: [{ reference, phone, status, unseen }] }` |
 | `pmb:auth:refresh` | Jeton de rafraîchissement ([07](07-integration-api.md), [08](08-securite.md)) |
 
-Clé `sessionStorage` : `pmb:shop-lock`, les `details` d'un `403 SHOP_EXPIRED` / `SHOP_BLOCKED` (date d'expiration, WhatsApp de l'administrateur) pour les pages `/compte-expire` et `/compte-bloque` ([07](07-integration-api.md) §3).
+Clés `sessionStorage` : `pmb:verify-email` (adresse et échéances du code de vérification en attente, jamais le code) et `pmb:shop-lock`, les `details` d'un `403 SHOP_EXPIRED` / `SHOP_BLOCKED` (date d'expiration, WhatsApp de l'administrateur) pour les pages `/compte-expire` et `/compte-bloque` ([07](07-integration-api.md) §3).
 
 ---
 

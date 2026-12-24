@@ -155,6 +155,17 @@ Au démarrage, le service `backend` attend PostgreSQL puis applique les migratio
 
 > Si le port 5433 est déjà pris sur votre machine, changez `POSTGRES_HOST_PORT` dans `.env`.
 
+### Envoyer de vrais e-mails (Gmail)
+
+Par défaut, les e-mails (codes de vérification, mot de passe oublié, validation…) arrivent dans **Mailpit** (http://localhost:8025) et ne partent pas sur Internet. Pour les envoyer depuis une adresse Gmail :
+
+1. Activer la **validation en deux étapes** sur le compte Google.
+2. Créer un **mot de passe d'application** : https://myaccount.google.com/apppasswords (16 lettres). Ne jamais utiliser le mot de passe du compte.
+3. Dans `.env`, remplacer le bloc « E-mail » par le bloc Gmail commenté de `.env.example`, avec l'adresse Gmail et ce mot de passe d'application.
+4. Relancer les services : `docker compose up -d` (le `worker` qui envoie les e-mails relit `.env`).
+
+Le fichier `.env` n'est jamais commité : l'adresse et le mot de passe d'application restent sur la machine.
+
 ### Services Docker
 
 | Service | Rôle |

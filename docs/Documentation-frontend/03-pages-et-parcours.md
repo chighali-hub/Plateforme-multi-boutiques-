@@ -59,7 +59,9 @@ Le **panier** n'a pas de route propre : c'est un **tiroir** ouvert depuis la pag
 ## 2. Site public
 
 ### En-tête commun
-Logo · barre de recherche (accueil et résultats) · **« Créer votre boutique »** (bouton or) · **« Se connecter »** · sélecteur FR/عربي · bouton thème · cloche de **suivi des commandes** (visible si le navigateur suit au moins une commande).
+Logo · **« Créer votre boutique »** (bouton or) · **« Se connecter »** · sélecteur FR/عربي · bouton thème · cloche de **suivi des commandes** (visible si le navigateur suit au moins une commande ; pastille = commandes dont le statut a changé depuis la dernière visite de « Mes commandes ») · **panier** de la boutique en cours (pages `/boutiques/:slug/…`). La barre de recherche est dans la page (accueil et résultats).
+
+L'en-tête reste **fixé en haut** pendant le défilement. Sur téléphone, il tient sur une ligne (logo, cloche, panier, bouton menu) : les liens, la langue et le thème passent dans un menu (tiroir).
 
 ### 2.1 Accueil `/`
 | Élément | Détail | API |
@@ -115,7 +117,7 @@ Effets : le panier de la boutique est vidé ; la référence et le téléphone s
 
 ### 2.8 Suivi des commandes `/mes-commandes`
 Liste des commandes suivies par ce navigateur : référence, boutique, date, total, payé, **statut** (pastille), motif en cas de refus, bouton WhatsApp de la boutique.
-API : `POST /public/orders/track/` (à l'ouverture du site, puis toutes les 60 s quand l'onglet est visible). Un changement de statut affiche une **notification à l'écran** et une pastille sur la cloche de l'en-tête. Le client peut retirer une commande de son suivi.
+API : `POST /public/orders/track/` (à l'ouverture du site, sur toutes les pages publiques, puis toutes les 60 s quand l'onglet est visible ; références groupées par téléphone, 20 au plus par appel). Un changement de statut affiche une **notification à l'écran** et une pastille sur la cloche de l'en-tête, effacée à l'ouverture de « Mes commandes ». Le client peut retirer une commande de son suivi (« Ne plus suivre »).
 
 ### 2.9 Pages d'erreur et d'information
 `/compte-expire` et `/compte-bloque` (voir §3.3), `404`, erreur inattendue, hors connexion : [10](10-illustrations-et-etats.md).
@@ -133,11 +135,11 @@ Formulaire en **3 étapes** avec un indicateur de progression (`Stepper`). Les d
 | 2. Vos coordonnées | Nom complet, téléphone, WhatsApp (case « identique au téléphone »), e-mail, mot de passe (indicateur de robustesse), confirmation |
 | 3. Vérification d'identité | Carte d'identité recto et verso (glisser-déposer, aperçu), rappel « Vos documents ne sont visibles que par l'administrateur » |
 
-API : `POST /auth/shop/register/` → `201` → redirection vers l'étape « code ».
+API : `POST /auth/shop/register/` → `201` → redirection vers l'étape « code ». Chaque étape est vérifiée avant la suivante (mêmes règles que l'API) ; les trois étapes restent dans la page, si bien qu'un retour en arrière ne perd ni les saisies ni les photos. Un champ refusé par le serveur ramène à son étape, avec le message du serveur.
 Erreurs : `409 EMAIL_ALREADY_USED` → message sur le champ e-mail. Si `details.is_verified` vaut `false`, lien « Recevoir un nouveau code ».
 
 ### 3.2 Code de vérification `/creer-ma-boutique/verification`
-Six cases (`OtpInput`, collage accepté), minuteur d'expiration (10 min), bouton « Renvoyer le code » actif après 60 s.
+Six cases (`OtpInput`, collage accepté ; envoi automatique au 6ᵉ chiffre), minuteur d'expiration (10 min), bouton « Renvoyer le code » actif après 60 s (temps restant dans le libellé). L'adresse et les échéances sont gardées dans `sessionStorage` (`pmb:verify-email`) : la page et ses minuteurs survivent à un rechargement. Sans vérification en cours : liens vers l'inscription et la connexion.
 API : `POST /auth/shop/verify-email/` → jetons → `/espace-boutique/bienvenue` ; `POST /auth/otp/resend/`.
 Erreurs : `OTP_INVALID` (« Code incorrect, il reste N essais »), `OTP_EXPIRED`, `OTP_TOO_MANY_ATTEMPTS`, `OTP_RESEND_TOO_SOON` (minuteur `retry_after`).
 
@@ -152,6 +154,8 @@ E-mail, mot de passe, « Mot de passe oublié ? ». API : `POST /auth/shop/login
 | `403 SHOP_EXPIRED` | Page **`/compte-expire`** : fond neutre, illustration, « Ce compte a expiré le JJ/MM/AAAA. Pour le recharger, contactez le +222 XX XX XX XX », gros bouton **WhatsApp** (`details.whatsapp_url`). Sans date ou sans numéro, la phrase finit par « contactez l'administrateur ». Page ouverte directement ou rechargée sans `details` : `GET /public/platform-info/`, texte sans date, WhatsApp et e-mail de l'administration (e-mail affiché en texte, jamais en lien `mailto:`, [08](08-securite.md) §3) ; sans WhatsApp renseigné, l'e-mail seul. Lien « Aller à la connexion » |
 | `403 SHOP_BLOCKED` | Page **`/compte-bloque`** : « Votre compte a été bloqué. Contactez l'administration », bouton WhatsApp ; mêmes contacts de repli et même lien « Aller à la connexion » que `/compte-expire` |
 | `429 THROTTLED` | « Trop de tentatives, réessayez dans N s » |
+
+Une connexion réussie mène à l'écran de l'état de la boutique (§4.1) ou au chemin `next`. Bandeaux : « Votre session a expiré » (session terminée) et « Mot de passe modifié » (après §3.4).
 
 ### 3.4 Mot de passe oublié `/mot-de-passe-oublie`
 Trois étapes sur la même page : e-mail (`POST /auth/password/forgot/`), code (`POST /auth/password/verify-code/`), nouveau mot de passe (`POST /auth/password/reset/`), puis retour à la connexion avec le message « Mot de passe modifié ». Le message de l'étape 1 est le même que l'e-mail existe ou non.
